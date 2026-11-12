@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'cargo',
+        'ci',
+        'must_change_password',
+        'is_active',
+        'docente_id',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function docente(): BelongsTo
+    {
+        return $this->belongsTo(Docente::class);
+    }
+
+    public function getActiveCargoAttribute(): string
+    {
+        $token = $this->currentAccessToken();
+        if ($token && isset($token->abilities) && is_array($token->abilities)) {
+            foreach ($token->abilities as $ab) {
+                if (str_starts_with($ab, 'cargo:')) {
+                    return substr($ab, 6);
+                }
+            }
+        }
+        return $this->cargo ?? 'docente_afiliado';
+    }
+
+    public function isPresidente(): bool
+    {
+        return $this->active_cargo === 'presidente';
+    }
+
+    public function isSecretarioGeneral(): bool
+    {
+        return $this->active_cargo === 'secretario_general';
+    }
+
+    public function isSecretarioHacienda(): bool
+    {
+        return $this->active_cargo === 'secretario_hacienda';
+    }
+
+    public function isDocenteAfiliado(): bool
+    {
+        return $this->active_cargo === 'docente_afiliado';
+    }
+}

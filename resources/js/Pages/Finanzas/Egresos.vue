@@ -1,0 +1,449 @@
+<template>
+  <div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h4 class="fw-bold text-navy mb-1"><i class="bi bi-cash-stack me-2"></i>Gestión de Egresos y Saldo Institucional</h4>
+        <p class="text-muted small mb-0">Solicitud, control de comprobantes y autorización de egresos (HU-20, HU-22, HU-23, CU-12, CU-13).</p>
+      </div>
+
+      <button
+        v-if="auth.isSecretarioHacienda || auth.isPresidente"
+        class="btn btn-primary btn-sm"
+        @click="openNuevaSolicitudModal"
+      >
+        <i class="bi bi-plus-circle me-1"></i>Registrar Solicitud de Egreso
+      </button>
+    </div>
+
+    <!-- Banner de Saldo Institucional (FIN-D5) -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+          <small class="text-muted fw-semibold">Total Ingresos Conciliados:</small>
+          <div class="fs-4 fw-bold text-success">Bs {{ Number(saldoData.total_ingresos || 0).toFixed(2) }}</div>
+          <small class="text-muted">Aportes docentes por planilla DAF</small>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+          <small class="text-muted fw-semibold">Egresos Autorizados:</small>
+          <div class="fs-4 fw-bold text-danger">Bs {{ Number(saldoData.total_egresos_autorizados || 0).toFixed(2) }}</div>
+          <small class="text-muted">Desembolsos aprobados por Presidente</small>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white">
+          <small class="text-gold-light fw-semibold">Saldo Disponible:</small>
+          <div class="fs-3 fw-bold text-gold">Bs {{ Number(saldoData.saldo_disponible || 0).toFixed(2) }}</div>
+          <small class="text-white-50">Fondo institucional en caja/banco</small>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4">
+          <small class="text-muted fw-semibold">En Espera de Autorización:</small>
+          <div class="fs-4 fw-bold text-warning-dark">Bs {{ Number(saldoData.egresos_pendientes_monto || 0).toFixed(2) }}</div>
+          <small class="text-muted">{{ saldoData.egresos_pendientes_cantidad || 0 }} solicitudes pendientes</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros de Estado -->
+    <div class="d-flex gap-2 mb-3">
+      <button
+        class="btn btn-sm"
+        :class="filtroEstado === '' ? 'btn-navy' : 'btn-outline-secondary'"
+        @click="filtroEstado = ''; fetchEgresos()"
+      >
+        Todos
+      </button>
+      <button
+        class="btn btn-sm"
+        :class="filtroEstado === 'pendiente' ? 'btn-warning text-dark fw-bold' : 'btn-outline-secondary'"
+        @click="filtroEstado = 'pendiente'; fetchEgresos()"
+      >
+        <i class="bi bi-hourglass-split me-1"></i>Pendientes
+      </button>
+      <button
+        class="btn btn-sm"
+        :class="filtroEstado === 'autorizado' ? 'btn-success' : 'btn-outline-secondary'"
+        @click="filtroEstado = 'autorizado'; fetchEgresos()"
+      >
+        <i class="bi bi-check-circle me-1"></i>Autorizados
+      </button>
+      <button
+        class="btn btn-sm"
+        :class="filtroEstado === 'rechazado' ? 'btn-danger' : 'btn-outline-secondary'"
+        @click="filtroEstado = 'rechazado'; fetchEgresos()"
+      >
+        <i class="bi bi-x-circle me-1"></i>Rechazados
+      </button>
+    </div>
+
+    <!-- Alerta de Error de Carga -->
+    <div v-if="errorEgresos" class="alert alert-danger d-flex align-items-center justify-content-between p-3 rounded-3 mb-4">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>{{ errorEgresos }}</span>
+      </div>
+      <button class="btn btn-outline-danger btn-sm" @click="fetchEgresos(); fetchSaldo()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+      </button>
+    </div>
+
+    <!-- Tabla de Egresos -->
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Fecha</th>
+                <th>Concepto / Justificación</th>
+                <th>Beneficiario</th>
+                <th>Monto</th>
+                <th>Comprobante</th>
+                <th>Estado</th>
+                <th>Registrado Por</th>
+                <th class="text-end pe-3" v-if="auth.isPresidente">Decisión (Presidente)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- ESTADO DE CARGA -->
+              <tr v-if="loadingEgresos">
+                <td :colspan="auth.isPresidente ? 8 : 7" class="text-center py-5">
+                  <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                  <span class="text-muted small">Cargando solicitudes de egreso...</span>
+                </td>
+              </tr>
+
+              <!-- DATOS -->
+              <tr v-else-if="egresos.length > 0" v-for="e in egresos" :key="e.id">
+                <td class="ps-3 small text-muted">{{ formatDate(e.fecha) }}</td>
+                <td>
+                  <div class="fw-semibold small text-dark">{{ e.concepto }}</div>
+                  <div v-if="e.motivo_rechazo" class="text-danger small fst-italic">
+                    <i class="bi bi-info-circle me-1"></i>Motivo rechazo: {{ e.motivo_rechazo }}
+                  </div>
+                </td>
+                <td class="small">{{ e.beneficiario }}</td>
+                <td class="small fw-bold text-dark">Bs {{ Number(e.monto).toFixed(2) }}</td>
+                <td>
+                  <a
+                    v-if="e.comprobante_path"
+                    :href="e.comprobante_path"
+                    target="_blank"
+                    class="btn btn-outline-secondary btn-sm py-0 px-2 small"
+                  >
+                    <i class="bi bi-paperclip me-1"></i>Ver
+                  </a>
+                </td>
+                <td>
+                  <span class="badge" :class="estadoBadgeClass(e.estado)">
+                    {{ estadoLabel(e.estado) }}
+                  </span>
+                </td>
+                <td class="small text-muted">{{ e.registrador?.name || 'Hacienda' }}</td>
+                <td class="text-end pe-3" v-if="auth.isPresidente">
+                  <template v-if="e.estado === 'pendiente'">
+                    <button class="btn btn-success btn-sm me-1 py-0 px-2" @click="handleAutorizar(e)">
+                      <i class="bi bi-check-lg me-1"></i>Autorizar
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm py-0 px-2" @click="openRechazoModal(e)">
+                      <i class="bi bi-x-lg me-1"></i>Rechazar
+                    </button>
+                  </template>
+                  <span v-else class="text-muted small">
+                    <i class="bi bi-lock me-1"></i>Procesado
+                  </span>
+                </td>
+              </tr>
+
+              <!-- ESTADO VACÍO -->
+              <tr v-else>
+                <td :colspan="auth.isPresidente ? 8 : 7" class="text-center py-4 text-muted small">
+                  No se encontraron solicitudes de egreso con los filtros actuales.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Registrar Solicitud de Egreso (HU-20, CU-12) -->
+    <div v-if="showModalSolicitud" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-primary">Nueva Solicitud de Egreso</h5>
+          <button type="button" class="btn-close" @click="showModalSolicitud = false"></button>
+        </div>
+
+        <div v-if="modalEgresoError" class="alert alert-danger py-2 small mb-3">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ modalEgresoError }}
+        </div>
+
+        <form @submit.prevent="handleGuardarSolicitud">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Fecha del Gasto *</label>
+            <input type="date" class="form-control form-control-sm" v-model="formEgreso.fecha" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Concepto / Detalle del Gasto *</label>
+            <input type="text" class="form-control form-control-sm" v-model="formEgreso.concepto" required placeholder="Ej: Compra de insumos de papelería para asamblea" />
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Monto en Bolivianos (Bs) *</label>
+              <input type="number" step="0.01" class="form-control form-control-sm" v-model="formEgreso.monto" required min="0.01" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Beneficiario / Proveedor *</label>
+              <input type="text" class="form-control form-control-sm" v-model="formEgreso.beneficiario" required placeholder="Nombre de empresa o persona" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Comprobante de Respaldo (PDF o imagen) *</label>
+            <input type="file" class="form-control form-control-sm" @change="onFileChange" accept=".pdf,.png,.jpg,.jpeg" required />
+            <small class="text-muted" style="font-size: 0.72rem;">Factura, recibo o comprobante oficial adjunto.</small>
+          </div>
+
+          <div class="alert alert-info py-2 small mb-0">
+            <i class="bi bi-info-circle me-1"></i>
+            Toda solicitud nace con estado <strong>Pendiente de autorización</strong> y no descuenta del saldo hasta que Presidente la apruebe (HU-20).
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-secondary btn-sm" @click="showModalSolicitud = false">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="loadingSolicitud">
+              <span v-if="loadingSolicitud" class="spinner-border spinner-border-sm me-1"></span>
+              Enviar Solicitud
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Rechazo de Egreso con Motivo Obligatorio (HU-23, CU-13) -->
+    <div v-if="showModalRechazo" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-danger"><i class="bi bi-x-circle me-2"></i>Rechazar Solicitud de Egreso</h5>
+          <button type="button" class="btn-close" @click="showModalRechazo = false"></button>
+        </div>
+
+        <div class="mb-3">
+          <p class="small text-muted mb-2">
+            Solicitud #{{ egresoSeleccionado?.id }}: <strong>{{ egresoSeleccionado?.concepto }}</strong> por Bs {{ egresoSeleccionado?.monto }}
+          </p>
+          <label class="form-label small fw-semibold">Motivo del Rechazo (Obligatorio - HU-23):</label>
+          <textarea
+            class="form-control form-control-sm"
+            rows="3"
+            v-model="motivoRechazoInput"
+            required
+            placeholder="Escribe la razón por la cual no se autoriza este gasto..."
+          ></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-secondary btn-sm" @click="showModalRechazo = false">Cancelar</button>
+          <button type="button" class="btn btn-danger btn-sm" :disabled="!motivoRechazoInput.trim() || loadingRechazo" @click="handleRechazar">
+            <span v-if="loadingRechazo" class="spinner-border spinner-border-sm me-1"></span>
+            Confirmar Rechazo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { useAuthStore, api } from '@/stores/auth';
+
+const auth = useAuthStore();
+const egresos = ref<any[]>([]);
+const saldoData = ref<any>({});
+const filtroEstado = ref('');
+const loadingEgresos = ref(true);
+const errorEgresos = ref('');
+
+const showModalSolicitud = ref(false);
+const showModalRechazo = ref(false);
+const egresoSeleccionado = ref<any>(null);
+const motivoRechazoInput = ref('');
+const modalEgresoError = ref('');
+
+const loadingSolicitud = ref(false);
+const loadingRechazo = ref(false);
+
+const formEgreso = ref({
+  fecha: new Date().toISOString().substring(0, 10),
+  concepto: '',
+  monto: '',
+  beneficiario: '',
+});
+const archivoComprobante = ref<File | null>(null);
+
+const estadoBadgeClass = (estado: string) => {
+  switch (estado) {
+    case 'pendiente': return 'bg-warning text-dark';
+    case 'autorizado': return 'bg-success text-white';
+    case 'rechazado': return 'bg-danger text-white';
+    default: return 'bg-secondary';
+  }
+};
+
+const estadoLabel = (estado: string) => {
+  switch (estado) {
+    case 'pendiente': return 'Pendiente de autorización';
+    case 'autorizado': return 'Autorizado';
+    case 'rechazado': return 'Rechazado';
+    default: return estado;
+  }
+};
+
+const fetchSaldo = async () => {
+  try {
+    const res = await api.get('/api/finanzas/saldo');
+    saldoData.value = res.data;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const fetchEgresos = async () => {
+  loadingEgresos.value = true;
+  errorEgresos.value = '';
+  try {
+    const res = await api.get('/api/finanzas/egresos', {
+      params: { estado: filtroEstado.value || undefined },
+    });
+    egresos.value = res.data;
+  } catch (err: any) {
+    console.error(err);
+    errorEgresos.value = err.response?.data?.message || 'Error al conectar para obtener las solicitudes de egreso.';
+  } finally {
+    loadingEgresos.value = false;
+  }
+};
+
+const openNuevaSolicitudModal = () => {
+  modalEgresoError.value = '';
+  formEgreso.value = {
+    fecha: new Date().toISOString().substring(0, 10),
+    concepto: '',
+    monto: '',
+    beneficiario: '',
+  };
+  archivoComprobante.value = null;
+  showModalSolicitud.value = true;
+};
+
+const onFileChange = (e: any) => {
+  if (e.target.files && e.target.files[0]) {
+    archivoComprobante.value = e.target.files[0];
+  }
+};
+
+const handleGuardarSolicitud = async () => {
+  modalEgresoError.value = '';
+  if (!archivoComprobante.value) {
+    modalEgresoError.value = 'Debe adjuntar el comprobante o factura de respaldo.';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('fecha', formEgreso.value.fecha);
+  formData.append('concepto', formEgreso.value.concepto);
+  formData.append('monto', formEgreso.value.monto);
+  formData.append('beneficiario', formEgreso.value.beneficiario);
+  formData.append('comprobante', archivoComprobante.value);
+
+  loadingSolicitud.value = true;
+  try {
+    await api.post('/api/finanzas/egresos', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    showModalSolicitud.value = false;
+    fetchEgresos();
+    fetchSaldo();
+  } catch (err: any) {
+    modalEgresoError.value = err.response?.data?.message || 'Error al guardar la solicitud de egreso.';
+  } finally {
+    loadingSolicitud.value = false;
+  }
+};
+
+const handleAutorizar = async (egreso: any) => {
+  if (!confirm(`¿Autorizar el egreso de Bs ${egreso.monto} para ${egreso.beneficiario}? El monto será descontado del saldo disponible.`)) return;
+
+  try {
+    await api.post(`/api/finanzas/egresos/${egreso.id}/autorizar`);
+    fetchEgresos();
+    fetchSaldo();
+  } catch (err: any) {
+    alert(err.response?.data?.message || 'Error al autorizar el egreso.');
+  }
+};
+
+const openRechazoModal = (egreso: any) => {
+  egresoSeleccionado.value = egreso;
+  motivoRechazoInput.value = '';
+  showModalRechazo.value = true;
+};
+
+const handleRechazar = async () => {
+  if (!egresoSeleccionado.value) return;
+  loadingRechazo.value = true;
+  try {
+    await api.post(`/api/finanzas/egresos/${egresoSeleccionado.value.id}/rechazar`, {
+      motivo_rechazo: motivoRechazoInput.value,
+    });
+    showModalRechazo.value = false;
+    fetchEgresos();
+    fetchSaldo();
+  } catch (err: any) {
+    alert(err.response?.data?.message || 'Error al rechazar el egreso.');
+  } finally {
+    loadingRechazo.value = false;
+  }
+};
+
+const formatDate = (dateStr: string) => {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('es-BO');
+};
+
+onMounted(() => {
+  fetchSaldo();
+  fetchEgresos();
+});
+</script>
+
+<style scoped>
+.bg-navy {
+  background-color: #1e3a5f !important;
+}
+.text-gold {
+  color: #c9a84c !important;
+}
+.text-gold-light {
+  color: #f0c75e !important;
+}
+.text-warning-dark {
+  color: #b45309 !important;
+}
+.btn-navy {
+  background-color: #1e3a5f;
+  color: white;
+}
+</style>
+

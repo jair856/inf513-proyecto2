@@ -1,0 +1,453 @@
+<template>
+  <div>
+    <!-- Encabezado de Página -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h4 class="fw-bold text-navy mb-1">
+          <i class="bi bi-people-fill me-2 text-primary"></i>Gestión de Cuentas y Cargos
+        </h4>
+        <p class="text-muted small mb-0">Creación de cuentas por cargo y asignación de roles directivos (HU-04, CU-04).</p>
+      </div>
+      <div>
+        <button class="btn btn-navy shadow-sm d-flex align-items-center gap-2" @click="openCreateModal">
+          <i class="bi bi-person-plus-fill"></i>
+          <span>Crear Cuenta de Cargo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Alerta de cuenta de cargo creada -->
+    <div v-if="nuevoUsuarioData" class="alert alert-success border-0 shadow-sm alert-dismissible fade show rounded-3 p-3 mb-4" role="alert">
+      <div class="d-flex align-items-start gap-2">
+        <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+        <div>
+          <h6 class="fw-bold mb-1">Cuenta creada exitosamente</h6>
+          <div>Titular: <strong>{{ nuevoUsuarioData.user?.name }}</strong></div>
+          <div>Correo: <strong>{{ nuevoUsuarioData.user?.email || nuevoUsuarioData.email }}</strong></div>
+          <div class="mt-1">
+            Contraseña de Acceso (CI): 
+            <span class="badge bg-dark fs-6 font-monospace">{{ nuevoUsuarioData.ci || nuevoUsuarioData.password || nuevoUsuarioData.temporal_password }}</span>
+          </div>
+          <small class="text-muted d-block mt-1">
+            La contraseña de ingreso para esta cuenta es su Cédula de Identidad (CI).
+          </small>
+        </div>
+      </div>
+      <button type="button" class="btn-close" @click="nuevoUsuarioData = null"></button>
+    </div>
+
+    <!-- Métricas Rápidas -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-box bg-blue-subtle text-primary">
+              <i class="bi bi-people fs-4"></i>
+            </div>
+            <div>
+              <div class="text-muted text-xs fw-semibold">TOTAL DE USUARIOS</div>
+              <div class="fs-4 fw-bold text-navy">{{ usuarios.length }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-box bg-success-subtle text-success">
+              <i class="bi bi-shield-check fs-4"></i>
+            </div>
+            <div>
+              <div class="text-muted text-xs fw-semibold">CUENTAS ACTIVAS</div>
+              <div class="fs-4 fw-bold text-success">{{ usuariosActivosCount }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-box bg-warning-subtle text-warning-emphasis">
+              <i class="bi bi-award-fill fs-4"></i>
+            </div>
+            <div>
+              <div class="text-muted text-xs fw-semibold">MIEMBROS DE DIRECTIVA</div>
+              <div class="fs-4 fw-bold text-navy">{{ directivaCount }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla Principal de Cuentas -->
+    <div class="card shadow-sm border-0 rounded-3 bg-white overflow-hidden">
+      <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold text-navy mb-0">
+          <i class="bi bi-person-lines-fill me-2 text-secondary"></i>Directorio de Usuarios y Cargos
+        </h6>
+        <span class="badge bg-light text-secondary border small fw-normal">{{ usuarios.length }} cuentas registradas</span>
+      </div>
+
+      <!-- Alerta de Error de Carga -->
+      <div v-if="errorMessage" class="alert alert-danger d-flex align-items-center justify-content-between p-3 rounded-3 mb-4">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+        <button class="btn btn-outline-danger btn-sm" @click="cargarUsuarios">
+          <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+        </button>
+      </div>
+
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary text-xs text-uppercase">
+              <tr>
+                <th class="ps-4 py-3">Nombre</th>
+                <th>Correo Electrónico</th>
+                <th>Cargo / Rol</th>
+                <th>Docente Vinculado</th>
+                <th>Estado</th>
+                <th class="text-end pe-4">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- ESTADO DE CARGA (SPINNER) -->
+              <tr v-if="loading">
+                <td colspan="6" class="text-center py-5">
+                  <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                  <span class="text-muted small">Cargando directorio de usuarios...</span>
+                </td>
+              </tr>
+
+              <!-- DATOS -->
+              <tr v-else-if="usuarios.length > 0" v-for="u in usuariosOrdenados" :key="u.id">
+                <td class="ps-4 fw-semibold text-dark">{{ u.name }}</td>
+                <td class="text-secondary small">{{ u.email }}</td>
+                <td>
+                  <span class="badge rounded-pill fw-medium px-2 py-1 text-xs" :class="cargoBadgeClass(u.cargo)">
+                    {{ cargoLabel(u.cargo) }}
+                  </span>
+                </td>
+                <td>
+                  <span v-if="u.docente" class="text-primary small fw-medium">
+                    <i class="bi bi-mortarboard me-1"></i>{{ u.docente.nombres }} {{ u.docente.apellidos }} ({{ u.docente.codigo_docente }})
+                  </span>
+                  <span v-else class="text-muted small">Sin vincular</span>
+                </td>
+                <td>
+                  <span
+                    class="badge rounded-pill fw-medium px-2 py-1 text-xs"
+                    :class="u.is_active ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'"
+                  >
+                    {{ u.is_active ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </td>
+                <td class="text-end pe-4">
+                  <button
+                    class="btn btn-outline-primary btn-sm me-1 rounded-pill px-2"
+                    title="Reasignar Cargo / Rol"
+                    @click="openReasignarModal(u)"
+                  >
+                    <i class="bi bi-arrow-repeat me-1"></i>Rol
+                  </button>
+                  <button
+                    class="btn btn-sm rounded-pill px-2"
+                    :class="u.is_active ? 'btn-outline-danger' : 'btn-outline-success'"
+                    :title="u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
+                    @click="toggleActivo(u)"
+                  >
+                    <i class="bi" :class="u.is_active ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- ESTADO VACÍO -->
+              <tr v-else>
+                <td colspan="6" class="text-center py-5 text-muted small">
+                  <i class="bi bi-people fs-2 d-block mb-2 text-secondary opacity-50"></i>
+                  No se encontraron usuarios registrados en el sistema.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Crear Cuenta -->
+    <div v-if="showCreateModal" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-navy">
+            <i class="bi bi-person-plus-fill text-primary me-2"></i>Crear Cuenta y Asignar Rol
+          </h5>
+          <button type="button" class="btn-close" @click="showCreateModal = false"></button>
+        </div>
+        <div v-if="modalError" class="alert alert-danger py-2 small mb-3">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ modalError }}
+        </div>
+        <form @submit.prevent="handleCreate">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Nombre del Titular:</label>
+            <input type="text" class="form-control bg-light" v-model="formCreate.name" required placeholder="Ej: Lic. Carlos Perez" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Cédula de Identidad (CI - Contraseña de acceso):</label>
+            <input type="text" class="form-control bg-light" v-model="formCreate.ci" placeholder="Ej: 1234567" />
+            <small class="text-muted text-xs">El CI será su contraseña institucional de ingreso.</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Correo Electrónico:</label>
+            <input type="email" class="form-control bg-light" v-model="formCreate.email" required placeholder="correo@aupfich.org" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Cargo y Rol:</label>
+            <select class="form-select bg-light" v-model="formCreate.cargo" required>
+              <option value="presidente">Presidente</option>
+              <option value="secretario_general">Secretario/a General</option>
+              <option value="secretario_hacienda">Secretario/a de Hacienda</option>
+              <option value="docente_afiliado">Docente Afiliado</option>
+            </select>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+            <button type="button" class="btn btn-light btn-sm" @click="showCreateModal = false">Cancelar</button>
+            <button type="submit" class="btn btn-navy btn-sm" :disabled="loadingAction">
+              <span v-if="loadingAction" class="spinner-border spinner-border-sm me-1"></span>
+              Crear Cuenta
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Reasignar Cargo -->
+    <div v-if="showReasignarModal" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-navy">
+            <i class="bi bi-arrow-repeat text-primary me-2"></i>Reasignar Cargo
+          </h5>
+          <button type="button" class="btn-close" @click="showReasignarModal = false"></button>
+        </div>
+        <div v-if="modalError" class="alert alert-danger py-2 small mb-3">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ modalError }}
+        </div>
+        <form @submit.prevent="handleReasignar">
+          <p class="small text-muted mb-3">
+            Modificar cargo para el usuario: <strong class="text-navy">{{ usuarioSeleccionado?.name }}</strong> ({{ usuarioSeleccionado?.email }})
+          </p>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Nuevo Cargo:</label>
+            <select class="form-select bg-light" v-model="nuevoCargo" required>
+              <option value="presidente">Presidente</option>
+              <option value="secretario_general">Secretario/a General</option>
+              <option value="secretario_hacienda">Secretario/a de Hacienda</option>
+              <option value="docente_afiliado">Docente Afiliado</option>
+            </select>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+            <button type="button" class="btn btn-light btn-sm" @click="showReasignarModal = false">Cancelar</button>
+            <button type="submit" class="btn btn-navy btn-sm" :disabled="loadingAction">
+              <span v-if="loadingAction" class="spinner-border spinner-border-sm me-1"></span>
+              Actualizar Cargo
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue';
+import { api } from '@/stores/auth';
+
+const usuarios = ref<any[]>([]);
+const loading = ref(true);
+const errorMessage = ref('');
+const modalError = ref('');
+const showCreateModal = ref(false);
+const showReasignarModal = ref(false);
+const usuarioSeleccionado = ref<any>(null);
+const nuevoCargo = ref('docente_afiliado');
+const nuevoUsuarioData = ref<any>(null);
+const loadingAction = ref(false);
+
+const formCreate = ref({
+  name: '',
+  email: '',
+  ci: '',
+  cargo: 'secretario_general',
+});
+
+const usuariosActivosCount = computed(() => {
+  return usuarios.value.filter((u) => u.is_active).length;
+});
+
+const directivaCount = computed(() => {
+  return usuarios.value.filter((u) => u.cargo !== 'docente_afiliado').length;
+});
+
+const cargoOrderWeight = (cargo?: string): number => {
+  switch (cargo) {
+    case 'presidente':
+      return 1;
+    case 'secretario_general':
+      return 2;
+    case 'secretario_hacienda':
+      return 3;
+    default:
+      return 4;
+  }
+};
+
+const usuariosOrdenados = computed(() => {
+  return [...usuarios.value].sort((a, b) => {
+    const wA = cargoOrderWeight(a.cargo);
+    const wB = cargoOrderWeight(b.cargo);
+    if (wA !== wB) {
+      return wA - wB;
+    }
+    return (a.id || 0) - (b.id || 0);
+  });
+});
+
+const cargarUsuarios = async () => {
+  loading.value = true;
+  errorMessage.value = '';
+  try {
+    const res = await api.get('/api/usuarios');
+    usuarios.value = res.data;
+  } catch (err: any) {
+    console.error('Error al cargar usuarios:', err);
+    errorMessage.value = err.response?.data?.message || 'No se pudo conectar con el servidor para obtener los usuarios.';
+  } finally {
+    loading.value = false;
+  }
+};
+
+const openCreateModal = () => {
+  modalError.value = '';
+  formCreate.value = { name: '', email: '', ci: '', cargo: 'secretario_general' };
+  showCreateModal.value = true;
+};
+
+const handleCreate = async () => {
+  modalError.value = '';
+  loadingAction.value = true;
+  try {
+    const res = await api.post('/api/usuarios', formCreate.value);
+    showCreateModal.value = false;
+    nuevoUsuarioData.value = res.data;
+    await cargarUsuarios();
+  } catch (err: any) {
+    modalError.value = err.response?.data?.message || 'Error al crear usuario. Verifica los campos ingresados.';
+  } finally {
+    loadingAction.value = false;
+  }
+};
+
+const openReasignarModal = (u: any) => {
+  modalError.value = '';
+  usuarioSeleccionado.value = u;
+  nuevoCargo.value = u.cargo;
+  showReasignarModal.value = true;
+};
+
+const handleReasignar = async () => {
+  if (!usuarioSeleccionado.value) return;
+  modalError.value = '';
+  loadingAction.value = true;
+  try {
+    await api.put(`/api/usuarios/${usuarioSeleccionado.value.id}/cargo`, {
+      cargo: nuevoCargo.value,
+    });
+    showReasignarModal.value = false;
+    await cargarUsuarios();
+  } catch (err: any) {
+    modalError.value = err.response?.data?.message || 'Error al reasignar cargo.';
+  } finally {
+    loadingAction.value = false;
+  }
+};
+
+const toggleActivo = async (u: any) => {
+  const accion = u.is_active ? 'desactivar' : 'activar';
+  if (!confirm(`¿Estás seguro de ${accion} la cuenta de ${u.name}?`)) return;
+  try {
+    await api.post(`/api/usuarios/${u.id}/toggle-activo`);
+    await cargarUsuarios();
+  } catch (err: any) {
+    errorMessage.value = err.response?.data?.message || 'Error al modificar estado del usuario.';
+  }
+};
+
+const cargoLabel = (cargo: string) => {
+  switch (cargo) {
+    case 'presidente':
+      return 'Presidente';
+    case 'secretario_general':
+      return 'Secretario/a General';
+    case 'secretario_hacienda':
+      return 'Secretario/a de Hacienda';
+    case 'docente_afiliado':
+      return 'Docente Afiliado';
+    default:
+      return cargo;
+  }
+};
+
+const cargoBadgeClass = (cargo: string) => {
+  switch (cargo) {
+    case 'presidente':
+      return 'bg-primary-subtle text-primary border border-primary-subtle';
+    case 'secretario_general':
+      return 'bg-info-subtle text-info-emphasis border border-info-subtle';
+    case 'secretario_hacienda':
+      return 'bg-success-subtle text-success border border-success-subtle';
+    default:
+      return 'bg-secondary-subtle text-secondary border border-secondary-subtle';
+  }
+};
+
+onMounted(() => {
+  cargarUsuarios();
+});
+</script>
+
+<style scoped>
+.text-navy {
+  color: #0f1e36 !important;
+}
+
+.btn-navy {
+  background-color: #0f1e36;
+  color: #ffffff;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-navy:hover:not(:disabled) {
+  background-color: #1e3a5f;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.stat-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.text-xs {
+  font-size: 0.72rem;
+}
+</style>

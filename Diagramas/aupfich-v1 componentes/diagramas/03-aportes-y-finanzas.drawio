@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17">
+  <diagram id="diag_03-aportes-y-finanzas" name="03-aportes-y-finanzas">
+    <mxGraphModel dx="1120" dy="740" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="740" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary_2" value="Sistema AUPFICH - Aportes y finanzas" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=14;fontFamily=Helvetica;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="250" y="40" width="820" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_3" value="Secretario/a de Hacienda" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="85" y="190" width="36" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_4" value="Presidente" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="85" y="405" width="36" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_5" value="Docente Afiliado" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="85" y="555" width="36" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_6" value="CU-08 Digitar aportes de la planilla mensual DAF" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" parent="1" vertex="1">
+          <mxGeometry x="320" y="90" width="300" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_7" value="CU-09 Validar total de la planilla y cerrar el mes" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" parent="1" vertex="1">
+          <mxGeometry x="320" y="195" width="300" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_8" value="CU-12 Registrar solicitud de egreso" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" parent="1" vertex="1">
+          <mxGeometry x="320" y="300" width="300" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_9" value="CU-13 Autorizar o rechazar egreso" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" parent="1" vertex="1">
+          <mxGeometry x="320" y="405" width="300" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_10" value="CU-10 Consultar mis aportes" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" parent="1" vertex="1">
+          <mxGeometry x="320" y="510" width="300" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_11" value="CU-11 Emitir certificado digital con código QR" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" parent="1" vertex="1">
+          <mxGeometry x="320" y="600" width="300" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_12" value="CU-07 Buscar docente" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" parent="1" vertex="1">
+          <mxGeometry x="760" y="90" width="250" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_13" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="actor_3" target="uc_6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_14" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="actor_3" target="uc_7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_15" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.75;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="actor_3" target="uc_8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_16" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="actor_4" target="uc_9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_17" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.35;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="actor_5" target="uc_10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_18" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.65;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="actor_5" target="uc_11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="include_19" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="dashed=1;endArrow=open;endFill=0;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=#ffffff;strokeWidth=1.2;endSize=8;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="uc_6" target="uc_12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

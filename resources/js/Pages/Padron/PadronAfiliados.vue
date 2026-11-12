@@ -1,0 +1,423 @@
+<template>
+  <div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h4 class="fw-bold text-navy mb-1"><i class="bi bi-person-lines-fill me-2"></i>Padrón de Docentes Afiliados</h4>
+        <p class="text-muted small mb-0">Registro oficial, búsqueda rápida y control de estados de afiliación (HU-07, HU-08, HU-10).</p>
+      </div>
+      <button
+        v-if="auth.isSecretarioGeneral || auth.isPresidente"
+        class="btn btn-primary btn-sm"
+        @click="openRegisterModal"
+      >
+        <i class="bi bi-person-plus-fill me-1"></i>Registrar Nuevo Docente
+      </button>
+    </div>
+
+    <!-- Buscador Rápido de Docentes (HU-10, CU-07) -->
+    <div class="card shadow-sm border-0 rounded-3 mb-4" style="overflow: visible !important;">
+      <div class="card-body p-3" style="overflow: visible !important;">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-6">
+            <BuscadorDocente
+              placeholder="Buscar por nombre completo o número de registro (5 dígitos)..."
+              @select="onDocenteSelected"
+            />
+          </div>
+          <div class="col-md-4">
+            <select class="form-select form-select-sm" v-model="filtroEstado" @change="fetchDocentes(1)">
+              <option value="">Todos los Estados</option>
+              <option value="activo">Solo Activos</option>
+              <option value="inactivo">Solo Inactivos</option>
+            </select>
+          </div>
+          <div class="col-md-2 text-md-end">
+            <button class="btn btn-outline-secondary btn-sm w-100" @click="fetchDocentes(1)">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refrescar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerta de nueva cuenta creada -->
+    <div v-if="nuevoDocenteData" class="alert alert-success alert-dismissible fade show" role="alert">
+      <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Docente Afiliado registrado y cuenta de acceso creada</h6>
+      <div>Docente: <strong>{{ nuevoDocenteData.docente.nombres }} {{ nuevoDocenteData.docente.apellidos }}</strong></div>
+      <div>Código: <strong>{{ nuevoDocenteData.docente.codigo_docente }}</strong> | CI: <strong>{{ nuevoDocenteData.docente.ci }}</strong></div>
+      <div>Correo: <strong>{{ nuevoDocenteData.cuenta.email }}</strong></div>
+      <div>Contraseña asignada (CI): <strong class="badge bg-dark fs-6">{{ nuevoDocenteData.cuenta.ci || nuevoDocenteData.cuenta.password || nuevoDocenteData.cuenta.temporal_password }}</strong></div>
+      <button type="button" class="btn-close" @click="nuevoDocenteData = null"></button>
+    </div>
+
+    <!-- Alerta de Error de Carga -->
+    <div v-if="errorDocentes" class="alert alert-danger d-flex align-items-center justify-content-between p-3 rounded-3 mb-4">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>{{ errorDocentes }}</span>
+      </div>
+      <button class="btn btn-outline-danger btn-sm" @click="fetchDocentes(1)">
+        <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+      </button>
+    </div>
+
+    <!-- Tabla del Padrón -->
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Nº Registro</th>
+                <th>Docente</th>
+                <th>C.I.</th>
+                <th>Carrera / Área</th>
+                <th>Contacto</th>
+                <th>Estado Afiliación</th>
+                <th class="text-end pe-3" v-if="auth.isSecretarioGeneral || auth.isPresidente">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- ESTADO DE CARGA -->
+              <tr v-if="loadingDocentes">
+                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 7 : 6" class="text-center py-5">
+                  <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                  <span class="text-muted small">Cargando padrón de docentes...</span>
+                </td>
+              </tr>
+
+              <!-- DATOS -->
+              <tr v-else-if="docentes.length > 0" v-for="d in docentes" :key="d.id">
+                <td class="ps-3 font-monospace small fw-bold">{{ d.codigo_docente }}</td>
+                <td>
+                  <div class="fw-semibold text-dark">{{ d.nombres }} {{ d.apellidos }}</div>
+                  <small class="text-muted">{{ d.email }}</small>
+                </td>
+                <td class="small">{{ d.ci }}</td>
+                <td class="small">{{ d.carrera }}</td>
+                <td class="small">
+                  <div><i class="bi bi-telephone text-muted me-1"></i>{{ d.celular }}</div>
+                  <div class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
+                </td>
+                <td>
+                  <span class="badge" :class="d.estado === 'activo' ? 'bg-success' : 'bg-secondary'">
+                    {{ d.estado === 'activo' ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td class="text-end pe-3" v-if="auth.isSecretarioGeneral || auth.isPresidente">
+                  <button
+                    class="btn btn-outline-primary btn-sm me-1"
+                    title="Historial de cambios de estado"
+                    @click="verHistorial(d)"
+                  >
+                    <i class="bi bi-clock-history"></i>
+                  </button>
+                  <button
+                    class="btn btn-sm"
+                    :class="d.estado === 'activo' ? 'btn-outline-danger' : 'btn-outline-success'"
+                    :title="d.estado === 'activo' ? 'Pasar a Inactivo' : 'Pasar a Activo'"
+                    @click="openCambioEstadoModal(d)"
+                  >
+                    <i class="bi" :class="d.estado === 'activo' ? 'bi-person-dash' : 'bi-person-check'"></i>
+                    {{ d.estado === 'activo' ? 'Inactivar' : 'Activar' }}
+                  </button>
+                </td>
+              </tr>
+
+              <!-- ESTADO VACÍO -->
+              <tr v-else>
+                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 7 : 6" class="text-center py-4 text-muted small">
+                  No se encontraron docentes en el padrón con los filtros seleccionados.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Registrar Nuevo Docente (HU-07, CU-05) -->
+    <div v-if="showRegisterModal" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom modal-lg shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-primary">
+            <i class="bi bi-person-plus-fill me-2"></i>Registrar Nuevo Docente Afiliado
+          </h5>
+          <button type="button" class="btn-close" @click="showRegisterModal = false"></button>
+        </div>
+
+        <div v-if="modalRegisterError" class="alert alert-danger py-2 small mb-3">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ modalRegisterError }}
+        </div>
+
+        <form @submit.prevent="handleRegister">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Nombres *</label>
+              <input type="text" class="form-control form-control-sm" v-model="formDocente.nombres" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Apellidos *</label>
+              <input type="text" class="form-control form-control-sm" v-model="formDocente.apellidos" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Cédula de Identidad (CI) *</label>
+              <input type="text" class="form-control form-control-sm" v-model="formDocente.ci" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Número de Registro (5 dígitos numéricos) *</label>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                v-model="formDocente.codigo_docente"
+                maxlength="5"
+                pattern="\d{5}"
+                placeholder="Ej: 10024"
+                inputmode="numeric"
+                @input="formDocente.codigo_docente = formDocente.codigo_docente.replace(/\D/g, '')"
+                required
+              />
+              <div class="form-text text-xs text-muted">Debe ser exactamente de 5 dígitos y contener solo números.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Carrera / Área *</label>
+              <input type="text" class="form-control form-control-sm" v-model="formDocente.carrera" required placeholder="Ej: Arquitectura" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Teléfono Celular *</label>
+              <input type="text" class="form-control form-control-sm" v-model="formDocente.celular" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Correo Electrónico *</label>
+              <input type="email" class="form-control form-control-sm" v-model="formDocente.email" required placeholder="docente@uagrm.edu.bo" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Dirección Domiciliaria *</label>
+              <input type="text" class="form-control form-control-sm" v-model="formDocente.direccion" required />
+            </div>
+          </div>
+
+          <div class="alert alert-info py-2 small mt-3 mb-0">
+            <i class="bi bi-info-circle me-1"></i>
+            Al guardar, el docente queda registrado con estado <strong>Activo</strong> y el sistema creará automáticamente su cuenta de usuario con rol <strong>Docente Afiliado</strong> y su CI como contraseña de acceso.
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-secondary btn-sm" @click="showRegisterModal = false">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="loadingRegister">
+              <span v-if="loadingRegister" class="spinner-border spinner-border-sm me-1"></span>
+              Guardar en Padrón
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Cambio de Estado (HU-08, CU-06) -->
+    <div v-if="showCambioEstadoModal" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-primary">Confirmar Cambio de Estado de Afiliación</h5>
+          <button type="button" class="btn-close" @click="showCambioEstadoModal = false"></button>
+        </div>
+        <div class="mb-3">
+          <p class="small mb-2">
+            Docente: <strong>{{ docenteSeleccionado?.nombres }} {{ docenteSeleccionado?.apellidos }}</strong>
+          </p>
+          <p class="small mb-3">
+            Estado actual:
+            <span class="badge" :class="docenteSeleccionado?.estado === 'activo' ? 'bg-success' : 'bg-secondary'">
+              {{ docenteSeleccionado?.estado }}
+            </span>
+            <i class="bi bi-arrow-right mx-2"></i>
+            Nuevo estado:
+            <span class="badge" :class="nuevoEstadoDeseado === 'activo' ? 'bg-success' : 'bg-secondary'">
+              {{ nuevoEstadoDeseado }}
+            </span>
+          </p>
+
+          <label class="form-label small fw-semibold">Motivo del cambio (opcional):</label>
+          <textarea class="form-control form-control-sm" rows="3" v-model="motivoCambio" placeholder="Ej: Solicitud de licencia temporal, jubilación, reincorporación..."></textarea>
+          <small class="text-muted d-block mt-1">Este cambio quedará registrado en el historial con fecha y usuario responsable (HU-08).</small>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-secondary btn-sm" @click="showCambioEstadoModal = false">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" @click="handleCambiarEstado" :disabled="loadingEstado">
+            <span v-if="loadingEstado" class="spinner-border spinner-border-sm me-1"></span>
+            Confirmar Cambio
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Historial de Estados (PAD-D2) -->
+    <div v-if="showHistorialModal" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-primary">Historial de Estados de Afiliación</h5>
+          <button type="button" class="btn-close" @click="showHistorialModal = false"></button>
+        </div>
+        <div class="mb-3">
+          <h6 class="fw-bold mb-2">{{ docenteSeleccionado?.nombres }} {{ docenteSeleccionado?.apellidos }}</h6>
+          <div v-if="historialList.length > 0" class="list-group">
+            <div v-for="h in historialList" :key="h.id" class="list-group-item p-2">
+              <div class="d-flex justify-content-between">
+                <span class="small fw-semibold">
+                  {{ h.estado_anterior }} &rarr; <span class="badge bg-primary">{{ h.estado_nuevo }}</span>
+                </span>
+                <small class="text-muted">{{ formatDate(h.fecha) }}</small>
+              </div>
+              <small class="text-muted d-block">Responsable: {{ h.responsable?.name || 'N/A' }}</small>
+              <small v-if="h.motivo" class="text-secondary d-block fst-italic">"{{ h.motivo }}"</small>
+            </div>
+          </div>
+          <div v-else class="text-muted small text-center py-3">
+            No registra cambios de estado previos.
+          </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+          <button type="button" class="btn btn-secondary btn-sm" @click="showHistorialModal = false">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { useAuthStore, api } from '@/stores/auth';
+import BuscadorDocente from '@/components/BuscadorDocente.vue';
+
+const auth = useAuthStore();
+const docentes = ref<any[]>([]);
+const loadingDocentes = ref(true);
+const errorDocentes = ref('');
+const filtroEstado = ref('');
+
+const showRegisterModal = ref(false);
+const showCambioEstadoModal = ref(false);
+const showHistorialModal = ref(false);
+
+const docenteSeleccionado = ref<any>(null);
+const nuevoEstadoDeseado = ref('inactivo');
+const motivoCambio = ref('');
+const historialList = ref<any[]>([]);
+
+const loadingRegister = ref(false);
+const loadingEstado = ref(false);
+const modalRegisterError = ref('');
+const nuevoDocenteData = ref<any>(null);
+
+const formDocente = ref({
+  nombres: '',
+  apellidos: '',
+  ci: '',
+  codigo_docente: '',
+  carrera: '',
+  celular: '',
+  direccion: '',
+  email: '',
+});
+
+const fetchDocentes = async (page = 1) => {
+  loadingDocentes.value = true;
+  errorDocentes.value = '';
+  try {
+    const res = await api.get('/api/docentes', {
+      params: {
+        page,
+        estado: filtroEstado.value || undefined,
+      },
+    });
+    docentes.value = res.data.data || res.data;
+  } catch (err: any) {
+    console.error(err);
+    errorDocentes.value = err.response?.data?.message || 'Error al conectar para obtener el padrón de docentes.';
+  } finally {
+    loadingDocentes.value = false;
+  }
+};
+
+const onDocenteSelected = (docente: any) => {
+  docentes.value = [docente];
+};
+
+const openRegisterModal = () => {
+  modalRegisterError.value = '';
+  formDocente.value = {
+    nombres: '',
+    apellidos: '',
+    ci: '',
+    codigo_docente: '',
+    carrera: '',
+    celular: '',
+    direccion: '',
+    email: '',
+  };
+  showRegisterModal.value = true;
+};
+
+const handleRegister = async () => {
+  modalRegisterError.value = '';
+  loadingRegister.value = true;
+  try {
+    const res = await api.post('/api/docentes', formDocente.value);
+    nuevoDocenteData.value = {
+      docente: res.data.docente,
+      cuenta: res.data.cuenta,
+    };
+    showRegisterModal.value = false;
+    fetchDocentes();
+  } catch (err: any) {
+    modalRegisterError.value = err.response?.data?.message || 'Error al registrar el docente. Verifica los datos ingresados.';
+  } finally {
+    loadingRegister.value = false;
+  }
+};
+
+const openCambioEstadoModal = (docente: any) => {
+  docenteSeleccionado.value = docente;
+  nuevoEstadoDeseado.value = docente.estado === 'activo' ? 'inactivo' : 'activo';
+  motivoCambio.value = '';
+  showCambioEstadoModal.value = true;
+};
+
+const handleCambiarEstado = async () => {
+  if (!docenteSeleccionado.value) return;
+  loadingEstado.value = true;
+  try {
+    await api.post(`/api/docentes/${docenteSeleccionado.value.id}/cambiar-estado`, {
+      nuevo_estado: nuevoEstadoDeseado.value,
+      motivo: motivoCambio.value,
+    });
+    showCambioEstadoModal.value = false;
+    fetchDocentes();
+  } catch (err: any) {
+    alert(err.response?.data?.message || 'Error al cambiar el estado.');
+  } finally {
+    loadingEstado.value = false;
+  }
+};
+
+const verHistorial = async (docente: any) => {
+  docenteSeleccionado.value = docente;
+  try {
+    const res = await api.get(`/api/docentes/${docente.id}/historial-estados`);
+    historialList.value = res.data;
+    showHistorialModal.value = true;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const formatDate = (dateStr: string) => {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return d.toLocaleString('es-BO');
+};
+
+onMounted(() => fetchDocentes());
+</script>
+
+
+

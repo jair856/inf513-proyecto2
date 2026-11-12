@@ -1,0 +1,147 @@
+import { defineStore } from 'pinia';
+import { ref, computed } from 'vue';
+import axios from 'axios';
+
+// Instancia global de Axios
+export const api = axios.create({
+  baseURL: '',
+  headers: {
+    Accept: 'application/json',
+  },
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('aupfich_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+export const useAuthStore = defineStore('auth', () => {
+  const user = ref<any>(null);
+  const token = ref<string | null>(localStorage.getItem('aupfich_token'));
+  const sessionTimeoutMinutes = 15;
+  let inactivityTimer: any = null;
+
+  const isLoggedIn = computed(() => !!token.value && !!user.value);
+  const isPresidente = computed(() => user.value?.cargo === 'presidente');
+  const isSecretarioGeneral = computed(() => user.value?.cargo === 'secretario_general');
+  const isSecretarioHacienda = computed(() => user.value?.cargo === 'secretario_hacienda');
+  const isDocenteAfiliado = computed(() => user.value?.cargo === 'docente_afiliado');
+  const hasDirectivaRole = computed(() => {
+    return !!user.value?.cargo_institucional && user.value?.cargo_institucional !== 'docente_afiliado';
+  });
+  const mustChangePassword = computed(() => false);
+
+  // Reiniciar temporizador de inactividad de 15 minutos (HU-03, CU-03)
+  const resetInactivityTimer = () => {
+    if (inactivityTimer) clearTimeout(inactivityTimer);
+    if (!token.value) return;
+
+    inactivityTimer = setTimeout(() => {
+      logout('Tu sesión se ha cerrado por 15 minutos de inactividad.');
+    }, sessionTimeoutMinutes * 60 * 1000);
+  };
+
+  const setupActivityListeners = () => {
+    window.addEventListener('mousemove', resetInactivityTimer);
+    window.addEventListener('keydown', resetInactivityTimer);
+    window.addEventListener('click', resetInactivityTimer);
+    window.addEventListener('scroll', resetInactivityTimer);
+    resetInactivityTimer();
+  };
+
+  const removeActivityListeners = () => {
+    window.removeEventListener('mousemove', resetInactivityTimer);
+    window.removeEventListener('keydown', resetInactivityTimer);
+    window.removeEventListener('click', resetInactivityTimer);
+    window.removeEventListener('scroll', resetInactivityTimer);
+    if (inactivityTimer) clearTimeout(inactivityTimer);
+  };
+
+  const login = async (arg1: any, arg2?: string) => {
+    let payload: any = {};
+    if (typeof arg1 === 'object') {
+      payload = arg1;
+    } else {
+      payload = { email: arg1, password: arg2 };
+    }
+    const res = await api.post('/api/auth/login', payload);
+    token.value = res.data.token;
+    user.value = res.data.user;
+    localStorage.setItem('aupfich_token', res.data.token);
+    setupActivityListeners();
+    return res.data;
+  };
+
+  const fetchMe = async () => {
+    if (!token.value) return null;
+    try {
+      const res = await api.get('/api/auth/me');
+      user.value = res.data;
+      setupActivityListeners();
+      return res.data;
+    } catch {
+      logout();
+      return null;
+    }
+  };
+
+  const changePassword = async (current_password: string, new_password: string, new_password_confirmation: string) => {
+    const res = await api.post('/api/auth/change-password', {
+      current_password,
+      new_password,
+      new_password_confirmation,
+    });
+    if (user.value) {
+      user.value.must_change_password = false;
+    }
+    return res.data;
+  };
+
+  const switchRole = async (targetCargo: string) => {
+    const res = await api.post('/api/auth/switch-role', { cargo: targetCargo });
+    token.value = res.data.token;
+    localStorage.setItem('aupfich_token', res.data.token);
+    user.value = res.data.user;
+    return res.data;
+  };
+
+  const logout = async (message?: string) => {
+    try {
+      if (token.value) {
+        await api.post('/api/auth/logout');
+      }
+    } catch {}
+
+    token.value = null;
+    user.value = null;
+    localStorage.removeItem('aupfich_token');
+    removeActivityListeners();
+
+    if (message) {
+      alert(message);
+    }
+    window.location.href = '/login';
+  };
+
+  return {
+    user,
+    token,
+    isLoggedIn,
+    isPresidente,
+    isSecretarioGeneral,
+    isSecretarioHacienda,
+    isDocenteAfiliado,
+    hasDirectivaRole,
+    mustChangePassword,
+    login,
+    fetchMe,
+    changePassword,
+    switchRole,
+    logout,
+    resetInactivityTimer,
+  };
+});
+
