@@ -47,6 +47,7 @@ final class AuthorizationRouteMatrix
             'documentos.listar' => ['method' => 'GET', 'uri' => 'api/documentos', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'documentos.crear-acta' => ['method' => 'POST', 'uri' => 'api/documentos', 'roles' => ['presidente', 'secretario_general'], 'status' => 201],
             'documentos.crear-balance' => ['method' => 'POST', 'uri' => 'api/documentos', 'roles' => ['presidente', 'secretario_hacienda'], 'status' => 201],
+            'documentos.crear-resolucion' => ['method' => 'POST', 'uri' => 'api/documentos', 'roles' => ['presidente', 'secretario_general'], 'status' => 201],
             'documentos.reservado' => ['method' => 'POST', 'uri' => 'api/documentos/{documento}/toggle-reservado', 'roles' => ['presidente'], 'status' => 200],
             'avisos.listar' => ['method' => 'GET', 'uri' => 'api/avisos', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'avisos.pendientes' => ['method' => 'GET', 'uri' => 'api/avisos/pendientes', 'roles' => ['presidente'], 'status' => 200],

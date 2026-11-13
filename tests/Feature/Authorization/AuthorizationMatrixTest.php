@@ -93,7 +93,7 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'egresos.autorizar' => $this->postJson("/api/finanzas/egresos/{$egreso->id}/autorizar"),
             'egresos.rechazar' => $this->postJson("/api/finanzas/egresos/{$egreso->id}/rechazar", ['motivo_rechazo' => 'Motivo QA']),
             'documentos.listar' => $this->getJson('/api/documentos'),
-            'documentos.crear-acta', 'documentos.crear-balance' => $this->post('/api/documentos', ['titulo' => 'QA', 'tipo' => $endpoint === 'documentos.crear-acta' ? 'acta' : 'balance', 'fecha' => now()->toDateString(), 'gestion' => 2050, 'archivo' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf')]),
+            'documentos.crear-acta', 'documentos.crear-balance', 'documentos.crear-resolucion' => $this->post('/api/documentos', ['titulo' => 'QA', 'tipo' => match ($endpoint) { 'documentos.crear-acta' => 'acta', 'documentos.crear-balance' => 'balance', default => 'resolucion' }, 'fecha' => now()->toDateString(), 'gestion' => 2050, 'archivo' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf')]),
             'documentos.reservado' => $this->postJson("/api/documentos/{$documento->id}/toggle-reservado", ['es_reservado' => true, 'cargos_habilitados' => ['secretario_general']]),
             'avisos.listar' => $this->getJson('/api/avisos'),
             'avisos.pendientes' => $this->getJson('/api/avisos/pendientes'),
