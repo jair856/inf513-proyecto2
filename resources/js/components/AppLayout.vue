@@ -321,7 +321,7 @@ const cambiarRolActivo = async () => {
 const cargarNotificaciones = async () => {
   try {
     const res = await api.get('/api/notificaciones');
-    notificaciones.value = res.data;
+    notificaciones.value = res.data.notificaciones;
   } catch (err) {
     console.error('Error al cargar notificaciones:', err);
   }
