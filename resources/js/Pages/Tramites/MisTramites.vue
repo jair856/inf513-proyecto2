@@ -331,7 +331,10 @@ const handleEnviarReclamo = async () => {
 
   const formData = new FormData();
   formData.append('motivo', formReclamo.value.motivo);
-  formData.append('meses_reclamados', JSON.stringify(mesesPayload));
+  mesesPayload.forEach((mes, index) => {
+    formData.append(`meses_reclamados[${index}][mes]`, String(mes.mes));
+    formData.append(`meses_reclamados[${index}][gestion]`, String(mes.gestion));
+  });
   if (reclamoFile.value) {
     formData.append('archivo_respaldo', reclamoFile.value);
   }
