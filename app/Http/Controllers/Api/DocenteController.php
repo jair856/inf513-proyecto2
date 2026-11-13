@@ -162,6 +162,14 @@ class DocenteController extends Controller
             ], 422);
         }
 
+        $cuentaDocente = $docente->user;
+        if ($nuevoEstado === 'activo' && $cuentaDocente
+            && ($titular = User::titularActivoDeCargo($cuentaDocente->cargo, $cuentaDocente->id))) {
+            return response()->json([
+                'message' => "No se puede activar al docente: el cargo {$cuentaDocente->cargo} ya está ocupado por {$titular->name} ({$titular->email}).",
+            ], 422);
+        }
+
         $docente->estado = $nuevoEstado;
         $docente->save();
 
@@ -176,12 +184,12 @@ class DocenteController extends Controller
         ]);
 
         // Si pasa a inactivo, desactivar su cuenta y revocar sus tokens
-        if ($docente->user) {
-            $docente->user->is_active = ($nuevoEstado === 'activo');
-            $docente->user->save();
+        if ($cuentaDocente) {
+            $cuentaDocente->is_active = ($nuevoEstado === 'activo');
+            $cuentaDocente->save();
 
             if ($nuevoEstado === 'inactivo') {
-                $docente->user->tokens()->delete();
+                $cuentaDocente->tokens()->delete();
             }
         }
 

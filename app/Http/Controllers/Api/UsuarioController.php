@@ -7,6 +7,7 @@ use App\Http\Requests\RegistroUsuarioRequest;
 use App\Models\Docente;
 use App\Models\User;
 use App\Services\AuditoriaService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,14 @@ class UsuarioController extends Controller
     public function store(RegistroUsuarioRequest $request): JsonResponse
     {
         $this->authorize('create', User::class);
+
+        $titular = User::titularActivoDeCargo($request->cargo);
+        if ($titular) {
+            return response()->json([
+                'message' => "No se puede crear la cuenta: el cargo {$request->cargo} ya está ocupado por {$titular->name} ({$titular->email}).",
+            ], 422);
+        }
+
         $ci = $request->ci;
         if (!$ci && $request->docente_id) {
             $docente = Docente::find($request->docente_id);
@@ -132,23 +141,32 @@ class UsuarioController extends Controller
             }
         }
 
-        DB::transaction(function () use ($titularesAnteriores, $user, $nuevoCargo) {
-            foreach ($titularesAnteriores as $titular) {
-                // Los titulares inactivos sin docente no bloquean ni se reasignan.
-                // Riesgo pendiente: reactivar uno puede dejar dos titulares activos del mismo cargo.
-                if (!$titular->docente_id) {
-                    continue;
+        try {
+            DB::transaction(function () use ($titularesAnteriores, $user, $nuevoCargo) {
+                foreach ($titularesAnteriores as $titular) {
+                    // Los titulares inactivos sin docente no bloquean ni se reasignan.
+                    if (!$titular->docente_id) {
+                        continue;
+                    }
+
+                    $titular->cargo = 'docente_afiliado';
+                    $titular->save();
+                    $titular->tokens()->delete();
                 }
 
-                $titular->cargo = 'docente_afiliado';
-                $titular->save();
-                $titular->tokens()->delete();
-            }
+                $user->cargo = $nuevoCargo;
+                $user->save();
+                $user->tokens()->delete();
+            });
+        } catch (UniqueConstraintViolationException) {
+            $titular = User::titularActivoDeCargo($nuevoCargo, $user->id);
 
-            $user->cargo = $nuevoCargo;
-            $user->save();
-            $user->tokens()->delete();
-        });
+            return response()->json([
+                'message' => $titular
+                    ? "No se pudo reasignar el cargo: ya está ocupado por {$titular->name} ({$titular->email})."
+                    : 'No se pudo reasignar el cargo porque ya existe otra persona activa con ese cargo.',
+            ], 422);
+        }
 
         AuditoriaService::registrar(
             'Reasignación de cargo y rol',
@@ -178,6 +196,12 @@ class UsuarioController extends Controller
                     'message' => 'No se puede desactivar al único Presidente activo.',
                 ], 422);
             }
+        }
+
+        if (!$user->is_active && ($titular = User::titularActivoDeCargo($user->cargo, $user->id))) {
+            return response()->json([
+                'message' => "No se puede reactivar la cuenta: el cargo {$user->cargo} ya está ocupado por {$titular->name} ({$titular->email}).",
+            ], 422);
         }
 
         $user->is_active = !$user->is_active;

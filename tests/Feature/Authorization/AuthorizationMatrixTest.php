@@ -20,11 +20,6 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
 
     $docente = AuthorizationTestHelper::docente();
 
-    $actor = AuthorizationTestHelper::authenticate(
-        in_array('docente_afiliado', $allowedCargos, true) ? 'docente_afiliado' : 'presidente',
-        $docente
-    );
-
     $target = AuthorizationTestHelper::user('docente_afiliado', $docente);
     $backup = Backup::create([
         'tipo' => 'manual', 'alcance' => 'diario', 'nombre_archivo' => 'qa.zip',
@@ -35,7 +30,7 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
     file_put_contents($this->app->storagePath('app/backups/qa.zip'), 'qa');
 
     $run = function (string $cargo) use ($endpoint, $allowedCargos, $allowedStatus, $docente, $target, $backup): void {
-        $actor = AuthorizationTestHelper::authenticate($cargo, $docente);
+        $actor = AuthorizationTestHelper::authenticate($cargo, $docente, false);
         $ownNotification = NotificacionPortal::create([
             'user_id' => $actor->id, 'titulo' => 'QA', 'mensaje' => 'Prueba', 'leido' => false,
         ]);

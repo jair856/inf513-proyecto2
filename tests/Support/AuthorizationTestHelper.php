@@ -11,7 +11,7 @@ final class AuthorizationTestHelper
 {
     private static int $sequence = 0;
 
-    public static function user(string $cargo, ?Docente $docente = null): User
+    public static function user(string $cargo, ?Docente $docente = null, bool $isActive = true): User
     {
         self::$sequence++;
 
@@ -22,14 +22,14 @@ final class AuthorizationTestHelper
             'ci' => (string) (7000000 + self::$sequence),
             'cargo' => $cargo,
             'docente_id' => $docente?->id,
-            'is_active' => true,
+            'is_active' => $isActive,
             'must_change_password' => false,
         ]);
     }
 
-    public static function authenticate(string $cargo, ?Docente $docente = null): User
+    public static function authenticate(string $cargo, ?Docente $docente = null, bool $isActive = true): User
     {
-        $user = self::user($cargo, $docente);
+        $user = self::user($cargo, $docente, $isActive);
         Sanctum::actingAs($user, ["cargo:{$cargo}"]);
 
         return $user;

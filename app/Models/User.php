@@ -12,6 +12,12 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    private const CARGOS_DIRECTIVOS = [
+        'presidente',
+        'secretario_general',
+        'secretario_hacienda',
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -42,6 +48,19 @@ class User extends Authenticatable
     public function docente(): BelongsTo
     {
         return $this->belongsTo(Docente::class);
+    }
+
+    public static function titularActivoDeCargo(string $cargo, ?int $excluirUserId = null): ?self
+    {
+        if (!in_array($cargo, self::CARGOS_DIRECTIVOS, true)) {
+            return null;
+        }
+
+        return self::query()
+            ->where('cargo', $cargo)
+            ->where('is_active', true)
+            ->when($excluirUserId !== null, fn ($query) => $query->where('id', '!=', $excluirUserId))
+            ->first();
     }
 
     public function getActiveCargoAttribute(): string

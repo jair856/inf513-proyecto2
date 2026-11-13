@@ -17,6 +17,16 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $emailsDirectiva = [
+            'presidente@aupfich.org',
+            'general@aupfich.org',
+            'hacienda@aupfich.org',
+        ];
+
+        if (User::whereIn('email', $emailsDirectiva)->count() === count($emailsDirectiva)) {
+            return;
+        }
+
         // 1. Docentes de la Directiva y Afiliados Principales
         $docenteMendoza = Docente::create([
             'nombres' => 'Carlos',
