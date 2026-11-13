@@ -2,15 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Aviso;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class StoreAvisoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
+        Gate::authorize('create', Aviso::class);
 
-        return $user?->isSecretarioGeneral() ?? false;
+        return true;
     }
 
     public function rules(): array

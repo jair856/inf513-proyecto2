@@ -2,13 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Tramite;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class StoreTramiteRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isDocenteAfiliado() ?? false;
+        Gate::authorize($this->route()->getActionMethod(), Tramite::class);
+
+        return true;
     }
 
     public function rules(): array

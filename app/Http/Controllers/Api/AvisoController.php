@@ -7,11 +7,14 @@ use App\Http\Requests\StoreAvisoRequest;
 use App\Models\Aviso;
 use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AvisoController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Listado general de avisos según el rol.
      */
@@ -42,10 +45,7 @@ class AvisoController extends Controller
      */
     public function pendientes(Request $request): JsonResponse
     {
-        $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
-        }
+        $this->authorize('pendientes', Aviso::class);
 
         $pendientes = Aviso::with('redactor')
             ->where('estado', 'pendiente_aprobacion')
@@ -61,12 +61,8 @@ class AvisoController extends Controller
      */
     public function store(StoreAvisoRequest $request): JsonResponse
     {
+        $this->authorize('create', Aviso::class);
         $user = $request->user();
-        if (!$user->isSecretarioGeneral()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a General puede redactar avisos.',
-            ], 403);
-        }
 
         $estado = $request->guardar_como_borrador ? 'borrador' : 'pendiente_aprobacion';
 
@@ -108,18 +104,8 @@ class AvisoController extends Controller
      */
     public function update(Request $request, Aviso $aviso): JsonResponse
     {
+        $this->authorize('update', $aviso);
         $user = $request->user();
-        if (!$user->isSecretarioGeneral()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a General puede editar avisos.',
-            ], 403);
-        }
-
-        if ((int) $aviso->redactado_por !== (int) $user->id) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo el autor puede editar este aviso.',
-            ], 403);
-        }
 
         if (!in_array($aviso->estado, ['borrador', 'devuelto'], true)) {
             return response()->json([
@@ -171,10 +157,8 @@ class AvisoController extends Controller
      */
     public function aprobar(Request $request, Aviso $aviso): JsonResponse
     {
+        $this->authorize('aprobar', $aviso);
         $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado: solo Presidente puede aprobar avisos.'], 403);
-        }
 
         if ($aviso->estado !== 'pendiente_aprobacion') {
             return response()->json([
@@ -204,10 +188,8 @@ class AvisoController extends Controller
      */
     public function devolver(Request $request, Aviso $aviso): JsonResponse
     {
+        $this->authorize('devolver', $aviso);
         $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado: solo Presidente puede devolver avisos.'], 403);
-        }
 
         if ($aviso->estado !== 'pendiente_aprobacion') {
             return response()->json([
