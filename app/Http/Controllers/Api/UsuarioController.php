@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\AuditoriaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
@@ -91,6 +92,12 @@ class UsuarioController extends Controller
             ], 422);
         }
 
+        if ($nuevoCargo === 'docente_afiliado' && !$user->docente_id) {
+            return response()->json([
+                'message' => 'No se puede asignar el cargo Docente Afiliado: la cuenta no tiene un registro de docente asociado.',
+            ], 422);
+        }
+
         if ($user->is_active && $user->cargo === 'presidente' && $nuevoCargo !== 'presidente') {
             $presidentesActivos = User::where('cargo', 'presidente')
                 ->where('is_active', true)
@@ -110,21 +117,41 @@ class UsuarioController extends Controller
         }
 
         // Si se asigna un cargo directivo, reasignar al anterior titular a docente_afiliado
+        $titularesAnteriores = collect();
+
         if (in_array($nuevoCargo, ['presidente', 'secretario_general', 'secretario_hacienda'])) {
             $titularesAnteriores = User::where('cargo', $nuevoCargo)
                 ->where('id', '!=', $user->id)
                 ->get();
 
+            $titularActivoSinDocente = $titularesAnteriores->first(
+                fn (User $titular) => $titular->is_active && !$titular->docente_id
+            );
+
+            if ($titularActivoSinDocente) {
+                return response()->json([
+                    'message' => "No se puede reasignar el cargo: el titular anterior activo {$titularActivoSinDocente->name} ({$titularActivoSinDocente->email}) no tiene un registro de docente asociado. Desactívelo o vincúlelo a un docente antes de continuar.",
+                ], 422);
+            }
+        }
+
+        DB::transaction(function () use ($titularesAnteriores, $user, $nuevoCargo) {
             foreach ($titularesAnteriores as $titular) {
+                // Los titulares inactivos sin docente no bloquean ni se reasignan.
+                // Riesgo pendiente: reactivar uno puede dejar dos titulares activos del mismo cargo.
+                if (!$titular->docente_id) {
+                    continue;
+                }
+
                 $titular->cargo = 'docente_afiliado';
                 $titular->save();
                 $titular->tokens()->delete();
             }
-        }
 
-        $user->cargo = $nuevoCargo;
-        $user->save();
-        $user->tokens()->delete();
+            $user->cargo = $nuevoCargo;
+            $user->save();
+            $user->tokens()->delete();
+        });
 
         AuditoriaService::registrar(
             'Reasignación de cargo y rol',

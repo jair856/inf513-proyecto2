@@ -108,6 +108,13 @@ export const useAuthStore = defineStore('auth', () => {
     return res.data;
   };
 
+  const clearSession = () => {
+    token.value = null;
+    user.value = null;
+    localStorage.removeItem('aupfich_token');
+    removeActivityListeners();
+  };
+
   const logout = async (message?: string) => {
     try {
       if (token.value) {
@@ -115,10 +122,7 @@ export const useAuthStore = defineStore('auth', () => {
       }
     } catch {}
 
-    token.value = null;
-    user.value = null;
-    localStorage.removeItem('aupfich_token');
-    removeActivityListeners();
+    clearSession();
 
     if (message) {
       alert(message);
@@ -140,8 +144,39 @@ export const useAuthStore = defineStore('auth', () => {
     fetchMe,
     changePassword,
     switchRole,
+    clearSession,
     logout,
     resetInactivityTimer,
   };
 });
+
+let redirectingToLogin = false;
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: any) => {
+    const status = error.response?.status;
+    const url = String(error.config?.url ?? '');
+    const isLoginRequest = url.includes('/api/auth/login');
+    const isLogoutRequest = url.includes('/api/auth/logout');
+
+    if (
+      status === 401 &&
+      !isLoginRequest &&
+      !isLogoutRequest &&
+      !redirectingToLogin &&
+      window.location.pathname !== '/login'
+    ) {
+      redirectingToLogin = true;
+      try {
+        useAuthStore().clearSession();
+      } catch {
+        localStorage.removeItem('aupfich_token');
+      }
+      window.location.href = '/login';
+    }
+
+    return Promise.reject(error);
+  }
+);
 
