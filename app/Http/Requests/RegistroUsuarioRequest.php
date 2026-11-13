@@ -2,13 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class RegistroUsuarioRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isPresidente();
+        Gate::authorize('create', User::class);
+
+        return true;
     }
 
     public function rules(): array

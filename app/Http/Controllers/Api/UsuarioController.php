@@ -19,9 +19,7 @@ class UsuarioController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        if ($denied = $this->denyUnlessPresidente($request)) {
-            return $denied;
-        }
+        $this->authorize('index', User::class);
 
         $users = User::with('docente')
             ->orderByRaw("
@@ -42,6 +40,7 @@ class UsuarioController extends Controller
      */
     public function store(RegistroUsuarioRequest $request): JsonResponse
     {
+        $this->authorize('create', User::class);
         $ci = $request->ci;
         if (!$ci && $request->docente_id) {
             $docente = Docente::find($request->docente_id);
@@ -75,9 +74,7 @@ class UsuarioController extends Controller
      */
     public function updateCargo(Request $request, User $user): JsonResponse
     {
-        if ($denied = $this->denyUnlessPresidente($request)) {
-            return $denied;
-        }
+        $this->authorize('updateCargo', $user);
 
         $request->validate([
             'cargo' => 'required|in:presidente,secretario_general,secretario_hacienda,docente_afiliado',
@@ -169,9 +166,7 @@ class UsuarioController extends Controller
      */
     public function toggleActivo(Request $request, User $user): JsonResponse
     {
-        if ($denied = $this->denyUnlessPresidente($request)) {
-            return $denied;
-        }
+        $this->authorize('toggleActivo', $user);
 
         if ($user->is_active && $user->cargo === 'presidente') {
             $presidentesActivos = User::where('cargo', 'presidente')
@@ -203,15 +198,5 @@ class UsuarioController extends Controller
         ]);
     }
 
-    private function denyUnlessPresidente(Request $request): ?JsonResponse
-    {
-        if (!$request->user()?->isPresidente()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Presidente puede gestionar usuarios.',
-            ], 403);
-        }
-
-        return null;
-    }
 }
 

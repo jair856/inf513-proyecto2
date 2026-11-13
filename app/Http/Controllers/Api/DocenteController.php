@@ -21,12 +21,7 @@ class DocenteController extends Controller
      */
     public function search(Request $request): JsonResponse
     {
-        $user = $request->user();
-        if ($user->isDocenteAfiliado()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo el personal administrativo puede realizar búsquedas en el padrón.',
-            ], 403);
-        }
+        $this->authorize('search', Docente::class);
 
         $term = trim((string) $request->input('q', ''));
         if (strlen($term) < 2) {
@@ -68,12 +63,7 @@ class DocenteController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $user = $request->user();
-        if ($user->isDocenteAfiliado()) {
-            return response()->json([
-                'message' => 'Acceso denegado.',
-            ], 403);
-        }
+        $this->authorize('index', Docente::class);
 
         $query = Docente::query()->with('user');
 
@@ -106,6 +96,7 @@ class DocenteController extends Controller
      */
     public function store(RegistroDocenteRequest $request): JsonResponse
     {
+        $this->authorize('create', Docente::class);
         return DB::transaction(function () use ($request) {
             $docente = Docente::create([
                 'nombres' => $request->nombres,
@@ -154,12 +145,8 @@ class DocenteController extends Controller
      */
     public function cambiarEstado(Request $request, Docente $docente): JsonResponse
     {
+        $this->authorize('cambiarEstado', $docente);
         $user = $request->user();
-        if (!$user->isSecretarioGeneral()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a General puede cambiar el estado de afiliación.',
-            ], 403);
-        }
 
         $request->validate([
             'nuevo_estado' => 'required|in:activo,inactivo',
@@ -214,12 +201,7 @@ class DocenteController extends Controller
      */
     public function historialEstados(Request $request, Docente $docente): JsonResponse
     {
-        $user = $request->user();
-        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a General o Presidente pueden consultar el historial.',
-            ], 403);
-        }
+        $this->authorize('historialEstados', $docente);
 
         $historial = $docente->historialEstados()
             ->with('responsable')

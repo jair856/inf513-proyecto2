@@ -38,9 +38,7 @@ class NotificacionController extends Controller
      */
     public function marcarLeida(Request $request, NotificacionPortal $notificacion): JsonResponse
     {
-        if ((int) $notificacion->user_id !== (int) $request->user()->id) {
-            return response()->json(['message' => 'No autorizado.'], 403);
-        }
+        $this->authorize('marcarLeida', $notificacion);
 
         $notificacion->leido = true;
         $notificacion->save();

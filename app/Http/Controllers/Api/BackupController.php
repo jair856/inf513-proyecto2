@@ -19,10 +19,7 @@ class BackupController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado: solo Presidente puede acceder a las copias de seguridad.'], 403);
-        }
+        $this->authorize('index', Backup::class);
 
         $backups = Backup::with('responsable')
             ->orderBy('created_at', 'desc')
@@ -37,10 +34,8 @@ class BackupController extends Controller
      */
     public function generarManual(Request $request): JsonResponse
     {
+        $this->authorize('generarManual', Backup::class);
         $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
-        }
 
         $request->validate([
             'password' => 'required|string',
@@ -80,10 +75,8 @@ class BackupController extends Controller
      */
     public function descargar(Request $request, Backup $backup): BinaryFileResponse|JsonResponse
     {
+        $this->authorize('descargar', $backup);
         $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
-        }
 
         $storagePath = storage_path('app/' . $backup->archivo_path);
         if (!file_exists($storagePath)) {

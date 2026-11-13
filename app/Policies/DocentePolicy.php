@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Docente;
+use App\Models\User;
+use Illuminate\Auth\Access\Response;
+
+class DocentePolicy
+{
+    public function search(User $user): Response
+    {
+        return !$user->isDocenteAfiliado()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: solo el personal administrativo puede realizar búsquedas en el padrón.');
+    }
+
+    public function index(User $user): Response
+    {
+        return !$user->isDocenteAfiliado()
+            ? Response::allow()
+            : Response::deny('Acceso denegado.');
+    }
+
+    public function create(User $user): Response
+    {
+        return $user->isSecretarioGeneral()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: solo Secretario/a General puede registrar docentes.');
+    }
+
+    public function cambiarEstado(User $user, Docente $docente): Response
+    {
+        return $user->isSecretarioGeneral()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: solo Secretario/a General puede cambiar el estado de afiliación.');
+    }
+
+    public function historialEstados(User $user, Docente $docente): Response
+    {
+        return $user->isSecretarioGeneral() || $user->isPresidente()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: solo Secretario/a General o Presidente pueden consultar el historial.');
+    }
+}
