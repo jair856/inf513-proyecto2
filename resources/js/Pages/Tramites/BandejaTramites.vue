@@ -96,6 +96,9 @@
                     <button v-if="auth.isSecretarioGeneral" class="btn btn-outline-primary btn-sm me-1 py-0 px-2" @click="atenderTramite(t)">
                       <i class="bi bi-check-circle me-1"></i>Atender / Resolver
                     </button>
+                    <button v-if="t.estado === 'recibido' && auth.isPresidente" class="btn btn-outline-primary btn-sm me-1 py-0 px-2" @click="iniciarRevision(t)">
+                      <i class="bi bi-play-circle me-1"></i>Iniciar revisión
+                    </button>
                     <button class="btn btn-outline-danger btn-sm py-0 px-2" @click="openRechazoModal(t)">
                       <i class="bi bi-x-circle me-1"></i>Rechazar
                     </button>
@@ -302,6 +305,15 @@ const fetchBandeja = async () => {
     errorBandeja.value = err.response?.data?.message || 'Error al conectar para obtener los trámites.';
   } finally {
     loadingBandeja.value = false;
+  }
+};
+
+const iniciarRevision = async (tramite: any) => {
+  try {
+    await api.post(`/api/tramites/${tramite.id}/iniciar-revision`);
+    await fetchBandeja();
+  } catch (err: any) {
+    alert(err.response?.data?.message || 'Error al iniciar la revisión del trámite.');
   }
 };
 
