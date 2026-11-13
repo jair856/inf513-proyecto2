@@ -20,7 +20,7 @@ class AvisoController extends Controller
         $user = $request->user();
         $query = Aviso::with(['redactor', 'aprobador']);
 
-        if (!$user || $user->isDocenteAfiliado()) {
+        if (!$user || $user->isDocenteAfiliado() || $user->isSecretarioHacienda()) {
             $query->where('estado', 'publicado');
         } elseif ($user->isSecretarioGeneral()) {
             // S. General ve sus borradores, devueltos, pendientes y publicados

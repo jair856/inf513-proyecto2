@@ -1,6 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
+const roleHome = (auth) => {
+  if (auth.isDocenteAfiliado) return '/mis-aportes';
+  if (auth.isSecretarioHacienda) return '/finanzas/planilla-daf';
+  if (auth.isSecretarioGeneral) return '/padron';
+  return '/usuarios';
+};
+
 const routes = [
   {
     path: '/login',
@@ -20,13 +27,7 @@ const routes = [
       {
         path: '',
         name: 'Home',
-        redirect: () => {
-          const auth = useAuthStore();
-          if (auth.isDocenteAfiliado) return '/mis-aportes';
-          if (auth.isSecretarioHacienda) return '/finanzas/planilla-daf';
-          if (auth.isSecretarioGeneral) return '/padron';
-          return '/usuarios';
-        },
+        redirect: () => roleHome(useAuthStore()),
       },
       // M1: Seguridad y Acceso
       {
@@ -37,11 +38,13 @@ const routes = [
         path: 'usuarios',
         name: 'UsuariosRoles',
         component: () => import('@/Pages/Seguridad/UsuariosRoles.vue'),
+        meta: { roles: ['presidente'] },
       },
       {
         path: 'backups',
         name: 'Backups',
         component: () => import('@/Pages/Seguridad/Backups.vue'),
+        meta: { roles: ['presidente'] },
       },
       {
         path: 'auditoria',
@@ -52,22 +55,26 @@ const routes = [
         path: 'padron',
         name: 'PadronAfiliados',
         component: () => import('@/Pages/Padron/PadronAfiliados.vue'),
+        meta: { roles: ['presidente', 'secretario_general', 'secretario_hacienda'] },
       },
       // M3: Aportes y Finanzas
       {
         path: 'finanzas/planilla-daf',
         name: 'PlanillaDaf',
         component: () => import('@/Pages/Finanzas/PlanillaDaf.vue'),
+        meta: { roles: ['secretario_hacienda'] },
       },
       {
         path: 'finanzas/egresos',
         name: 'Egresos',
         component: () => import('@/Pages/Finanzas/Egresos.vue'),
+        meta: { roles: ['presidente', 'secretario_general', 'secretario_hacienda'] },
       },
       {
         path: 'mis-aportes',
         name: 'MisAportes',
         component: () => import('@/Pages/Docente/MisAportes.vue'),
+        meta: { roles: ['docente_afiliado'] },
       },
       {
         path: 'certificado-qr',
@@ -84,11 +91,13 @@ const routes = [
         path: 'comunicacion/redaccion',
         name: 'RedaccionAvisos',
         component: () => import('@/Pages/Comunicacion/RedaccionAvisos.vue'),
+        meta: { roles: ['secretario_general'] },
       },
       {
         path: 'comunicacion/pendientes',
         name: 'AvisosPendientes',
         component: () => import('@/Pages/Comunicacion/AvisosPendientes.vue'),
+        meta: { roles: ['presidente'] },
       },
       {
         path: 'calendario',
@@ -100,11 +109,13 @@ const routes = [
         path: 'mis-tramites',
         name: 'MisTramites',
         component: () => import('@/Pages/Tramites/MisTramites.vue'),
+        meta: { roles: ['docente_afiliado'] },
       },
       {
         path: 'tramites/bandeja',
         name: 'BandejaTramites',
         component: () => import('@/Pages/Tramites/BandejaTramites.vue'),
+        meta: { roles: ['secretario_general', 'presidente'] },
       },
     ],
   },
@@ -138,15 +149,10 @@ router.beforeEach(async (to, _from, next) => {
     return next('/');
   }
 
-  // Planilla DAF y cierre de mes habilitado para Secretario/a de Hacienda y Secretario/a General
-  if (to.path.includes('/finanzas/planilla-daf') && !auth.isSecretarioHacienda && !auth.isSecretarioGeneral) {
-    if (auth.isPresidente) {
-      return next('/finanzas/egresos');
-    }
-    if (auth.isDocenteAfiliado) {
-      return next('/mis-aportes');
-    }
-    return next('/');
+  // Guard por rol: cada pantalla declara sus cargos permitidos en meta.roles.
+  const allowedRoles = to.meta.roles;
+  if (allowedRoles && !allowedRoles.includes(auth.user?.cargo)) {
+    return next(roleHome(auth));
   }
 
   next();
