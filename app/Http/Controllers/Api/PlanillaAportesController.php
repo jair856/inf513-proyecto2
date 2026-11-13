@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CierreMesRequest;
 use App\Models\Aporte;
 use App\Models\Docente;
 use App\Models\MesCerrado;
@@ -17,6 +18,12 @@ class PlanillaAportesController extends Controller
      */
     public function estadoMes(Request $request): JsonResponse
     {
+        if (!$request->user()?->isSecretarioHacienda()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede consultar la planilla.',
+            ], 403);
+        }
+
         $mes = (int) $request->input('mes', now()->month);
         $gestion = (int) $request->input('gestion', now()->year);
 
@@ -45,6 +52,12 @@ class PlanillaAportesController extends Controller
      */
     public function listarAportesMes(Request $request): JsonResponse
     {
+        if (!$request->user()?->isSecretarioHacienda()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede consultar la planilla.',
+            ], 403);
+        }
+
         $mes = (int) $request->input('mes', now()->month);
         $gestion = (int) $request->input('gestion', now()->year);
 
@@ -65,9 +78,9 @@ class PlanillaAportesController extends Controller
     public function storeAporte(Request $request): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioHacienda() && !$user->isSecretarioGeneral()) {
+        if (!$user->isSecretarioHacienda()) {
             return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a de Hacienda o Secretario/a General pueden digitar la planilla de aportes.',
+                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede digitar la planilla de aportes.',
             ], 403);
         }
 
@@ -132,8 +145,8 @@ class PlanillaAportesController extends Controller
     public function destroyAporte(Request $request, Aporte $aporte): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioHacienda() && !$user->isSecretarioGeneral()) {
-            return response()->json(['message' => 'Acceso denegado: solo Secretario/a de Hacienda o Secretario/a General pueden eliminar aportes.'], 403);
+        if (!$user->isSecretarioHacienda()) {
+            return response()->json(['message' => 'Acceso denegado: solo Secretario/a de Hacienda puede eliminar aportes.'], 403);
         }
 
         $mesCerrado = MesCerrado::where('mes', $aporte->mes)->where('gestion', $aporte->gestion)->exists();
@@ -156,20 +169,9 @@ class PlanillaAportesController extends Controller
      * Validación del total de la planilla y cierre del mes (HU-15, CU-09).
      * Rol: Secretario/a de Hacienda.
      */
-    public function validarYCerrarMes(Request $request): JsonResponse
+    public function validarYCerrarMes(CierreMesRequest $request): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioHacienda() && !$user->isSecretarioGeneral()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a de Hacienda o Secretario/a General pueden cerrar el mes.',
-            ], 403);
-        }
-
-        $request->validate([
-            'mes' => 'required|integer|between:1,12',
-            'gestion' => 'required|integer|min:2020|max:2050',
-            'total_impreso' => 'required|numeric|min:0',
-        ]);
 
         $mes = (int) $request->mes;
         $gestion = (int) $request->gestion;
@@ -228,6 +230,12 @@ class PlanillaAportesController extends Controller
     public function misAportes(Request $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user->isDocenteAfiliado()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Docente Afiliado puede consultar sus aportes.',
+            ], 403);
+        }
+
         if (!$user->docente_id) {
             return response()->json([
                 'message' => 'No tiene un registro de docente asociado a su cuenta.',

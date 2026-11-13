@@ -22,7 +22,7 @@
         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
           <small class="text-muted fw-semibold">Docente Titular:</small>
           <div class="fs-5 fw-bold text-navy">{{ reporteData.docente?.nombres }} {{ reporteData.docente?.apellidos }}</div>
-          <small class="text-muted">Código: {{ reporteData.docente?.codigo_docente }} | CI: {{ reporteData.docente?.ci }}</small>
+          <small class="text-muted">Código: {{ reporteData.docente?.codigo_docente }}</small>
         </div>
       </div>
       <div class="col-md-4">

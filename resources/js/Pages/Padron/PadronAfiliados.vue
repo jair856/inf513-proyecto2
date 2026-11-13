@@ -6,7 +6,7 @@
         <p class="text-muted small mb-0">Registro oficial, búsqueda rápida y control de estados de afiliación (HU-07, HU-08, HU-10).</p>
       </div>
       <button
-        v-if="auth.isSecretarioGeneral || auth.isPresidente"
+        v-if="auth.isSecretarioGeneral"
         class="btn btn-primary btn-sm"
         @click="openRegisterModal"
       >
@@ -44,9 +44,11 @@
     <div v-if="nuevoDocenteData" class="alert alert-success alert-dismissible fade show" role="alert">
       <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Docente Afiliado registrado y cuenta de acceso creada</h6>
       <div>Docente: <strong>{{ nuevoDocenteData.docente.nombres }} {{ nuevoDocenteData.docente.apellidos }}</strong></div>
-      <div>Código: <strong>{{ nuevoDocenteData.docente.codigo_docente }}</strong> | CI: <strong>{{ nuevoDocenteData.docente.ci }}</strong></div>
+      <div>Código: <strong>{{ nuevoDocenteData.docente.codigo_docente }}</strong></div>
       <div>Correo: <strong>{{ nuevoDocenteData.cuenta.email }}</strong></div>
-      <div>Contraseña asignada (CI): <strong class="badge bg-dark fs-6">{{ nuevoDocenteData.cuenta.ci || nuevoDocenteData.cuenta.password || nuevoDocenteData.cuenta.temporal_password }}</strong></div>
+      <small class="text-muted d-block mt-1">
+        El CI registrado será su contraseña inicial de acceso.
+      </small>
       <button type="button" class="btn-close" @click="nuevoDocenteData = null"></button>
     </div>
 
@@ -70,7 +72,6 @@
               <tr>
                 <th class="ps-3">Nº Registro</th>
                 <th>Docente</th>
-                <th>C.I.</th>
                 <th>Carrera / Área</th>
                 <th>Contacto</th>
                 <th>Estado Afiliación</th>
@@ -80,7 +81,7 @@
             <tbody>
               <!-- ESTADO DE CARGA -->
               <tr v-if="loadingDocentes">
-                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 7 : 6" class="text-center py-5">
+                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 6 : 5" class="text-center py-5">
                   <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
                   <span class="text-muted small">Cargando padrón de docentes...</span>
                 </td>
@@ -93,7 +94,6 @@
                   <div class="fw-semibold text-dark">{{ d.nombres }} {{ d.apellidos }}</div>
                   <small class="text-muted">{{ d.email }}</small>
                 </td>
-                <td class="small">{{ d.ci }}</td>
                 <td class="small">{{ d.carrera }}</td>
                 <td class="small">
                   <div><i class="bi bi-telephone text-muted me-1"></i>{{ d.celular }}</div>
@@ -113,6 +113,7 @@
                     <i class="bi bi-clock-history"></i>
                   </button>
                   <button
+                    v-if="auth.isSecretarioGeneral"
                     class="btn btn-sm"
                     :class="d.estado === 'activo' ? 'btn-outline-danger' : 'btn-outline-success'"
                     :title="d.estado === 'activo' ? 'Pasar a Inactivo' : 'Pasar a Activo'"
@@ -126,7 +127,7 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 7 : 6" class="text-center py-4 text-muted small">
+                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 6 : 5" class="text-center py-4 text-muted small">
                   No se encontraron docentes en el padrón con los filtros seleccionados.
                 </td>
               </tr>

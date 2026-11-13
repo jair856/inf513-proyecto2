@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreAvisoRequest;
 use App\Models\Aviso;
 use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
@@ -58,23 +59,14 @@ class AvisoController extends Controller
      * Redacción de comunicado o convocatoria (HU-38, HU-39, CU-18).
      * Rol: Secretario/a General o Presidente.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreAvisoRequest $request): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado: solo Secretario/a General puede redactar avisos.'], 403);
+        if (!$user->isSecretarioGeneral()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Secretario/a General puede redactar avisos.',
+            ], 403);
         }
-
-        $request->validate([
-            'tipo' => 'required|in:comunicado,convocatoria,actividad,aviso',
-            'titulo' => 'required|string|max:200',
-            'contenido' => 'required|string',
-            'fecha_evento' => 'nullable|required_if:tipo,convocatoria,actividad|date',
-            'hora_evento' => 'nullable|string|max:30',
-            'lugar_evento' => 'nullable|string|max:150',
-            'orden_del_dia' => 'nullable|required_if:tipo,convocatoria|string',
-            'guardar_como_borrador' => 'nullable|boolean',
-        ]);
 
         $estado = $request->guardar_como_borrador ? 'borrador' : 'pendiente_aprobacion';
 
@@ -117,8 +109,22 @@ class AvisoController extends Controller
     public function update(Request $request, Aviso $aviso): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
+        if (!$user->isSecretarioGeneral()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Secretario/a General puede editar avisos.',
+            ], 403);
+        }
+
+        if ((int) $aviso->redactado_por !== (int) $user->id) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo el autor puede editar este aviso.',
+            ], 403);
+        }
+
+        if (!in_array($aviso->estado, ['borrador', 'devuelto'], true)) {
+            return response()->json([
+                'message' => 'Solo se pueden editar avisos en estado borrador o devuelto.',
+            ], 422);
         }
 
         $request->validate([
@@ -170,6 +176,12 @@ class AvisoController extends Controller
             return response()->json(['message' => 'Acceso denegado: solo Presidente puede aprobar avisos.'], 403);
         }
 
+        if ($aviso->estado !== 'pendiente_aprobacion') {
+            return response()->json([
+                'message' => 'Solo se pueden aprobar avisos pendientes de aprobación.',
+            ], 422);
+        }
+
         $aviso->estado = 'publicado';
         $aviso->aprobado_por = $user->id;
         $aviso->fecha_publicacion = now();
@@ -195,6 +207,12 @@ class AvisoController extends Controller
         $user = $request->user();
         if (!$user->isPresidente()) {
             return response()->json(['message' => 'Acceso denegado: solo Presidente puede devolver avisos.'], 403);
+        }
+
+        if ($aviso->estado !== 'pendiente_aprobacion') {
+            return response()->json([
+                'message' => 'Solo se pueden devolver avisos pendientes de aprobación.',
+            ], 422);
         }
 
         $request->validate([

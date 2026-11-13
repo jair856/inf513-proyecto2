@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
 use App\Models\Docente;
 use App\Models\User;
 use App\Services\AuditoriaService;
@@ -16,17 +17,8 @@ class AuthController extends Controller
     /**
      * Inicio de sesión con control de acceso por rol (HU-01, CU-01).
      */
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $request->validate([
-            'email' => 'nullable|string',
-            'cargo' => 'nullable|string',
-            'numero_registro' => 'nullable|string',
-            'registro' => 'nullable|string',
-            'password' => 'required|string',
-            'modo_acceso' => 'nullable|string',
-        ]);
-
         $user = null;
         $docente = null;
         $activeCargo = 'docente_afiliado';
@@ -43,29 +35,10 @@ class AuthController extends Controller
                 ->with('docente')
                 ->get();
 
-            // 1.1 Coincidencia prioritaria: CI del usuario o de su docente coincide con el CI ingresado
-            foreach ($candidates as $cand) {
-                $candCi = (string) ($cand->ci ?: $cand->docente?->ci);
-                if ($candCi !== '' && $candCi === $inputPassword) {
-                    $user = $cand;
-                    break;
-                }
-            }
-
-            // 1.2 Coincidencia por Hash de contraseña o password123
-            if (!$user) {
-                foreach ($candidates as $cand) {
-                    if (Hash::check($inputPassword, $cand->password) || $inputPassword === 'password123') {
-                        $user = $cand;
-                        break;
-                    }
-                }
-            }
-
-            // 1.3 Fallback al primer candidato del cargo
-            if (!$user && $candidates->isNotEmpty()) {
-                $user = $candidates->first();
-            }
+            // Solo el hash almacenado decide si la contraseña es válida.
+            $user = $candidates->first(
+                fn (User $cand) => Hash::check($inputPassword, $cand->password)
+            );
         }
 
         // 2. Acceso Docente: Por Número de Registro o Código de Docente y CI
@@ -156,24 +129,8 @@ class AuthController extends Controller
             }
         }
 
-        // Validar contraseña (la contraseña institucional asignada es el CI de cada usuario)
-        $passwordValid = false;
-        if ($user) {
-            $userCi = (string) $user->ci;
-            $docCi = (string) ($user->docente?->ci ?? ($docente?->ci ?? ''));
-
-            if ($userCi !== '' && $inputPassword === $userCi) {
-                $passwordValid = true;
-            } elseif ($docCi !== '' && $inputPassword === $docCi) {
-                $passwordValid = true;
-            } elseif (Hash::check($inputPassword, $user->password)) {
-                $passwordValid = true;
-            } elseif ($inputPassword === 'password123') {
-                $passwordValid = true;
-            } elseif ($user->cargo === 'presidente' && in_array($inputPassword, ['admin', 'admin123', '123456', 'password'])) {
-                $passwordValid = true;
-            }
-        }
+        // Validar contraseña únicamente contra el hash almacenado.
+        $passwordValid = $user !== null && Hash::check($inputPassword, $user->password);
 
         // Si las credenciales son incorrectas, mostrar error sin indicar cuál falló (HU-01)
         if (!$user || !$passwordValid || !$user->is_active) {
@@ -207,7 +164,7 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'cargo' => $activeCargo,
                 'cargo_institucional' => $user->cargo,
-                'must_change_password' => false,
+                'must_change_password' => $user->must_change_password,
                 'docente_id' => $user->docente_id ?? $docenteModel?->id,
                 'docente' => $docenteModel,
             ],
@@ -228,7 +185,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'cargo' => $activeCargo,
             'cargo_institucional' => $user->cargo,
-            'must_change_password' => false,
+            'must_change_password' => $user->must_change_password,
             'docente_id' => $user->docente_id,
             'docente' => $user->docente,
         ]);
@@ -271,7 +228,7 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'cargo' => $targetCargo,
                 'cargo_institucional' => $user->cargo,
-                'must_change_password' => false,
+                'must_change_password' => $user->must_change_password,
                 'docente_id' => $user->docente_id,
                 'docente' => $user->docente,
             ],

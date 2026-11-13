@@ -56,7 +56,7 @@
       </div>
     </div>
 
-    <!-- Formulario de Digitación (solo si el mes está abierto y es Hacienda o Secretaría General) -->
+    <!-- Formulario de Digitación (solo si el mes está abierto y es Secretaría de Hacienda) -->
     <div v-if="!estadoMesData.esta_cerrado && canManagePlanilla" class="card shadow-sm border-0 rounded-3 mb-4" style="overflow: visible !important;">
       <div class="card-header bg-white py-3 border-bottom">
         <h6 class="fw-bold text-navy mb-0"><i class="bi bi-pencil-square me-2"></i>Registrar Aporte de la Planilla Impresa DAF</h6>
@@ -81,8 +81,6 @@
                 </div>
                 <div class="small text-secondary mt-1">
                   <span class="badge bg-primary font-monospace me-2">Reg: {{ docenteSeleccionado.codigo_docente }}</span>
-                  <span>CI: <strong class="text-dark">{{ docenteSeleccionado.ci }}</strong></span>
-                  <span class="mx-1">•</span>
                   <span>{{ docenteSeleccionado.carrera }}</span>
                 </div>
               </div>
@@ -143,7 +141,6 @@
                 <th class="ps-3">#</th>
                 <th>Nº Registro</th>
                 <th>Docente Afiliado</th>
-                <th>C.I.</th>
                 <th>Carrera</th>
                 <th>Monto</th>
                 <th>Digitado Por</th>
@@ -154,7 +151,7 @@
             <tbody>
               <!-- ESTADO DE CARGA -->
               <tr v-if="loadingMes">
-                <td :colspan="!estadoMesData.esta_cerrado && canManagePlanilla ? 9 : 8" class="text-center py-5">
+                <td :colspan="!estadoMesData.esta_cerrado && canManagePlanilla ? 8 : 7" class="text-center py-5">
                   <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
                   <span class="text-muted small">Cargando aportes de la planilla DAF...</span>
                 </td>
@@ -165,7 +162,6 @@
                 <td class="ps-3 small text-muted">{{ idx + 1 }}</td>
                 <td class="small font-monospace fw-bold">{{ a.docente?.codigo_docente }}</td>
                 <td class="fw-semibold small">{{ a.docente?.nombres }} {{ a.docente?.apellidos }}</td>
-                <td class="small">{{ a.docente?.ci }}</td>
                 <td class="small">{{ a.docente?.carrera }}</td>
                 <td class="small fw-bold text-success">Bs {{ Number(a.monto).toFixed(2) }}</td>
                 <td class="small text-muted">{{ a.digitador?.name || 'Hacienda' }}</td>
@@ -179,7 +175,7 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td :colspan="!estadoMesData.esta_cerrado && canManagePlanilla ? 9 : 8" class="text-center py-4 text-muted small">
+                <td :colspan="!estadoMesData.esta_cerrado && canManagePlanilla ? 8 : 7" class="text-center py-4 text-muted small">
                   No hay aportes digitados todavía para este mes y gestión.
                 </td>
               </tr>
@@ -252,7 +248,7 @@ import { useAuthStore, api } from '@/stores/auth';
 import BuscadorDocente from '@/components/BuscadorDocente.vue';
 
 const auth = useAuthStore();
-const canManagePlanilla = computed(() => auth.isSecretarioHacienda || auth.isSecretarioGeneral);
+const canManagePlanilla = computed(() => auth.isSecretarioHacienda);
 const buscadorRef = ref<any>(null);
 
 const meses = [

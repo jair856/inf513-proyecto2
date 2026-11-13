@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreEgresoRequest;
 use App\Models\Aporte;
 use App\Models\Egreso;
 use App\Services\ArchivoService;
@@ -19,8 +20,8 @@ class EgresoController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        if ($user->isDocenteAfiliado()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
+        if (!$user->isPresidente() && !$user->isSecretarioGeneral() && !$user->isSecretarioHacienda()) {
+            return response()->json(['message' => 'Acceso denegado: no puede consultar egresos.'], 403);
         }
 
         $query = Egreso::with(['registrador', 'autorizador']);
@@ -37,8 +38,13 @@ class EgresoController extends Controller
     /**
      * Saldo institucional disponible (FIN-D5).
      */
-    public function saldo(): JsonResponse
+    public function saldo(Request $request): JsonResponse
     {
+        $user = $request->user();
+        if (!$user->isPresidente() && !$user->isSecretarioGeneral() && !$user->isSecretarioHacienda()) {
+            return response()->json(['message' => 'Acceso denegado: no puede consultar el saldo.'], 403);
+        }
+
         $totalAportes = (float) Aporte::where('estado', 'conciliado')->sum('monto');
         $totalEgresosAutorizados = (float) Egreso::where('estado', 'autorizado')->sum('monto');
         $saldoDisponible = round($totalAportes - $totalEgresosAutorizados, 2);
@@ -60,22 +66,14 @@ class EgresoController extends Controller
      * Rol: Secretario/a de Hacienda.
      * Nace «Pendiente de autorización» y no afecta el saldo. Avisa a Presidente.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreEgresoRequest $request): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioHacienda() && !$user->isPresidente()) {
+        if (!$user->isSecretarioHacienda()) {
             return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede registrar solicitudes de egreso.',
+                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede registrar egresos.',
             ], 403);
         }
-
-        $request->validate([
-            'fecha' => 'required|date',
-            'concepto' => 'required|string|max:255',
-            'monto' => 'required|numeric|min:0.01',
-            'beneficiario' => 'required|string|max:150',
-            'comprobante' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
-        ]);
 
         // Guardar comprobante adjunto (SRV-03)
         $comprobantePath = ArchivoService::guardar(

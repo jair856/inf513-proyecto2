@@ -32,7 +32,7 @@ export const useAuthStore = defineStore('auth', () => {
   const hasDirectivaRole = computed(() => {
     return !!user.value?.cargo_institucional && user.value?.cargo_institucional !== 'docente_afiliado';
   });
-  const mustChangePassword = computed(() => false);
+  const mustChangePassword = computed(() => !!user.value?.must_change_password);
 
   // Reiniciar temporizador de inactividad de 15 minutos (HU-03, CU-03)
   const resetInactivityTimer = () => {

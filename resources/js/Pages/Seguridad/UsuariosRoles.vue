@@ -24,12 +24,8 @@
           <h6 class="fw-bold mb-1">Cuenta creada exitosamente</h6>
           <div>Titular: <strong>{{ nuevoUsuarioData.user?.name }}</strong></div>
           <div>Correo: <strong>{{ nuevoUsuarioData.user?.email || nuevoUsuarioData.email }}</strong></div>
-          <div class="mt-1">
-            Contraseña de Acceso (CI): 
-            <span class="badge bg-dark fs-6 font-monospace">{{ nuevoUsuarioData.ci || nuevoUsuarioData.password || nuevoUsuarioData.temporal_password }}</span>
-          </div>
           <small class="text-muted d-block mt-1">
-            La contraseña de ingreso para esta cuenta es su Cédula de Identidad (CI).
+            El CI registrado será la contraseña inicial de acceso.
           </small>
         </div>
       </div>

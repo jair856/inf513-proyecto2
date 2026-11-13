@@ -23,6 +23,10 @@ class Docente extends Model
         'estado',
     ];
 
+    protected $hidden = [
+        'ci',
+    ];
+
     public function user(): HasOne
     {
         return $this->hasOne(User::class);

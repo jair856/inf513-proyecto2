@@ -61,10 +61,6 @@
             <i class="bi bi-people-fill"></i>
             <span>Padrón de Afiliados</span>
           </router-link>
-          <router-link to="/finanzas/planilla-daf" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-receipt-cutoff"></i>
-            <span>Planillas DAF & Cierre</span>
-          </router-link>
           <router-link to="/documentos" class="nav-item-link" @click="mobileOpen = false">
             <i class="bi bi-folder2-open"></i>
             <span>Actas y Resoluciones</span>

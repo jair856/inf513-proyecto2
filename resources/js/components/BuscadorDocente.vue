@@ -29,8 +29,6 @@
           <span class="badge bg-primary font-monospace px-2 py-1">Reg: {{ docente.codigo_docente }}</span>
         </div>
         <div class="text-secondary small d-flex flex-wrap gap-2 align-items-center">
-          <span><i class="bi bi-person-vcard text-primary me-1"></i>CI: <strong class="text-dark">{{ docente.ci }}</strong></span>
-          <span class="text-muted">|</span>
           <span><i class="bi bi-mortarboard text-secondary me-1"></i>{{ docente.carrera }}</span>
         </div>
       </button>

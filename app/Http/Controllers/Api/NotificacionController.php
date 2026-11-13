@@ -10,12 +10,13 @@ use Illuminate\Http\Request;
 class NotificacionController extends Controller
 {
     /**
-     * Listar notificaciones del portal para el usuario actual o su cargo.
+     * Listar notificaciones del portal dirigidas al usuario actual.
      */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
 
+        // Lectura: propias y las dirigidas al cargo (solo visibilidad, no marcado).
         $notificaciones = NotificacionPortal::where(function ($q) use ($user) {
             $q->where('user_id', $user->id)
               ->orWhere('cargo_destino', $user->cargo);
@@ -37,6 +38,10 @@ class NotificacionController extends Controller
      */
     public function marcarLeida(Request $request, NotificacionPortal $notificacion): JsonResponse
     {
+        if ((int) $notificacion->user_id !== (int) $request->user()->id) {
+            return response()->json(['message' => 'No autorizado.'], 403);
+        }
+
         $notificacion->leido = true;
         $notificacion->save();
 
@@ -50,12 +55,9 @@ class NotificacionController extends Controller
     {
         $user = $request->user();
 
-        NotificacionPortal::where(function ($q) use ($user) {
-            $q->where('user_id', $user->id)
-              ->orWhere('cargo_destino', $user->cargo);
-        })
-        ->where('leido', false)
-        ->update(['leido' => true]);
+        NotificacionPortal::where('user_id', $user->id)
+            ->where('leido', false)
+            ->update(['leido' => true]);
 
         return response()->json(['message' => 'Todas las notificaciones fueron marcadas como leídas.']);
     }

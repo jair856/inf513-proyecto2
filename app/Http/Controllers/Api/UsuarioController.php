@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RegistroUsuarioRequest;
 use App\Models\Docente;
 use App\Models\User;
 use App\Services\AuditoriaService;
@@ -15,8 +16,12 @@ class UsuarioController extends Controller
     /**
      * Listado de cuentas y cargos (HU-04). Solo Presidente.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        if ($denied = $this->denyUnlessPresidente($request)) {
+            return $denied;
+        }
+
         $users = User::with('docente')
             ->orderByRaw("
                 CASE cargo 
@@ -34,23 +39,12 @@ class UsuarioController extends Controller
     /**
      * Creación de cuenta y asignación de rol a un cargo (HU-04, CU-04).
      */
-    public function store(Request $request): JsonResponse
+    public function store(RegistroUsuarioRequest $request): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:150',
-            'email' => 'required|email|unique:users,email',
-            'ci' => 'nullable|string|max:20',
-            'cargo' => 'required|in:presidente,secretario_general,secretario_hacienda,docente_afiliado',
-            'docente_id' => 'nullable|exists:docentes,id',
-        ]);
-
         $ci = $request->ci;
         if (!$ci && $request->docente_id) {
             $docente = Docente::find($request->docente_id);
             $ci = $docente?->ci;
-        }
-        if (!$ci) {
-            $ci = (string) rand(1000000, 9999999);
         }
 
         $user = User::create([
@@ -59,21 +53,19 @@ class UsuarioController extends Controller
             'ci' => $ci,
             'password' => Hash::make($ci),
             'cargo' => $request->cargo,
-            'must_change_password' => false,
+            'must_change_password' => true,
             'is_active' => true,
             'docente_id' => $request->docente_id,
         ]);
 
         AuditoriaService::registrar(
             'Creación de cuenta de cargo',
-            "Se creó la cuenta para el cargo {$request->cargo} ({$request->email}) con contraseña CI."
+            "Se creó la cuenta para el cargo {$request->cargo} ({$request->email})."
         );
 
         return response()->json([
-            'message' => 'Cuenta creada exitosamente. La contraseña es su CI.',
-            'user' => $user,
-            'ci' => $ci,
-            'password' => $ci,
+            'message' => 'Cuenta creada exitosamente. El CI registrado será su contraseña inicial de acceso.',
+            'user' => $user->makeHidden('ci'),
         ], 201);
     }
 
@@ -82,6 +74,10 @@ class UsuarioController extends Controller
      */
     public function updateCargo(Request $request, User $user): JsonResponse
     {
+        if ($denied = $this->denyUnlessPresidente($request)) {
+            return $denied;
+        }
+
         $request->validate([
             'cargo' => 'required|in:presidente,secretario_general,secretario_hacienda,docente_afiliado',
         ]);
@@ -89,15 +85,46 @@ class UsuarioController extends Controller
         $cargoAnterior = $user->cargo;
         $nuevoCargo = $request->cargo;
 
+        if ($cargoAnterior === $nuevoCargo) {
+            return response()->json([
+                'message' => 'El usuario ya tiene el cargo indicado.',
+            ], 422);
+        }
+
+        if ($user->is_active && $user->cargo === 'presidente' && $nuevoCargo !== 'presidente') {
+            $presidentesActivos = User::where('cargo', 'presidente')
+                ->where('is_active', true)
+                ->count();
+
+            if ($presidentesActivos <= 1) {
+                return response()->json([
+                    'message' => 'No se puede degradar al único Presidente activo.',
+                ], 422);
+            }
+        }
+
+        if ($nuevoCargo === 'presidente' && !$user->is_active) {
+            return response()->json([
+                'message' => 'No se puede asignar el cargo de Presidente a una cuenta inactiva.',
+            ], 422);
+        }
+
         // Si se asigna un cargo directivo, reasignar al anterior titular a docente_afiliado
         if (in_array($nuevoCargo, ['presidente', 'secretario_general', 'secretario_hacienda'])) {
-            User::where('cargo', $nuevoCargo)
+            $titularesAnteriores = User::where('cargo', $nuevoCargo)
                 ->where('id', '!=', $user->id)
-                ->update(['cargo' => 'docente_afiliado']);
+                ->get();
+
+            foreach ($titularesAnteriores as $titular) {
+                $titular->cargo = 'docente_afiliado';
+                $titular->save();
+                $titular->tokens()->delete();
+            }
         }
 
         $user->cargo = $nuevoCargo;
         $user->save();
+        $user->tokens()->delete();
 
         AuditoriaService::registrar(
             'Reasignación de cargo y rol',
@@ -105,7 +132,7 @@ class UsuarioController extends Controller
         );
 
         return response()->json([
-            'message' => 'Cargo reasignado correctamente.',
+            'message' => 'Cargo reasignado correctamente. Las sesiones del usuario fueron revocadas.',
             'user' => $user->load('docente'),
         ]);
     }
@@ -113,10 +140,30 @@ class UsuarioController extends Controller
     /**
      * Cambiar estado activo/inactivo de la cuenta.
      */
-    public function toggleActivo(User $user): JsonResponse
+    public function toggleActivo(Request $request, User $user): JsonResponse
     {
+        if ($denied = $this->denyUnlessPresidente($request)) {
+            return $denied;
+        }
+
+        if ($user->is_active && $user->cargo === 'presidente') {
+            $presidentesActivos = User::where('cargo', 'presidente')
+                ->where('is_active', true)
+                ->count();
+
+            if ($presidentesActivos <= 1) {
+                return response()->json([
+                    'message' => 'No se puede desactivar al único Presidente activo.',
+                ], 422);
+            }
+        }
+
         $user->is_active = !$user->is_active;
         $user->save();
+
+        if (!$user->is_active) {
+            $user->tokens()->delete();
+        }
 
         AuditoriaService::registrar(
             'Cambio de estado de cuenta',
@@ -127,6 +174,17 @@ class UsuarioController extends Controller
             'message' => 'Estado de cuenta actualizado.',
             'is_active' => $user->is_active,
         ]);
+    }
+
+    private function denyUnlessPresidente(Request $request): ?JsonResponse
+    {
+        if (!$request->user()?->isPresidente()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Presidente puede gestionar usuarios.',
+            ], 403);
+        }
+
+        return null;
     }
 }
 

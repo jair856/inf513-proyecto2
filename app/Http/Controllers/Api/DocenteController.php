@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RegistroDocenteRequest;
 use App\Models\Docente;
 use App\Models\DocenteEstadoHistorial;
 use App\Models\User;
@@ -101,37 +102,11 @@ class DocenteController extends Controller
     /**
      * Registro de docente afiliado (HU-07, CU-05).
      * Rol: Secretario/a General.
-     * Crea cuenta de usuario con rol Docente Afiliado y contraseña temporal.
+     * Crea cuenta de usuario con rol Docente Afiliado usando el CI como contraseña inicial.
      */
-    public function store(Request $request): JsonResponse
+    public function store(RegistroDocenteRequest $request): JsonResponse
     {
-        $user = $request->user();
-        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a General puede registrar docentes.',
-            ], 403);
-        }
-
-        $request->validate([
-            'nombres' => 'required|string|max:100',
-            'apellidos' => 'required|string|max:100',
-            'ci' => 'required|string|max:25|unique:docentes,ci',
-            'codigo_docente' => [
-                'required',
-                'string',
-                'regex:/^\d{5}$/',
-                'unique:docentes,codigo_docente',
-            ],
-            'carrera' => 'required|string|max:150',
-            'celular' => 'required|string|max:30',
-            'direccion' => 'required|string|max:255',
-            'email' => 'required|email|max:150|unique:docentes,email|unique:users,email',
-        ], [
-            'codigo_docente.regex' => 'El número de registro debe contener exactamente 5 dígitos numéricos (ej. 10024).',
-            'codigo_docente.unique' => 'Este número de registro ya está asignado a otro docente.',
-        ]);
-
-        return DB::transaction(function () use ($request, $user) {
+        return DB::transaction(function () use ($request) {
             $docente = Docente::create([
                 'nombres' => $request->nombres,
                 'apellidos' => $request->apellidos,
@@ -146,30 +121,28 @@ class DocenteController extends Controller
 
             $ciPassword = (string) $docente->ci;
 
-            // Crear cuenta con rol Docente Afiliado (PAD-01 -> SEG-05) con contraseña su CI
+            // Crear cuenta con rol Docente Afiliado (PAD-01 -> SEG-05) usando el CI como contraseña inicial
             $cuentaDocente = User::create([
                 'name' => "{$docente->nombres} {$docente->apellidos}",
                 'email' => $docente->email,
                 'password' => Hash::make($ciPassword),
                 'ci' => $ciPassword,
                 'cargo' => 'docente_afiliado',
-                'must_change_password' => false,
+                'must_change_password' => true,
                 'is_active' => true,
                 'docente_id' => $docente->id,
             ]);
 
             AuditoriaService::registrar(
                 'Registro de docente afiliado',
-                "Docente: {$docente->nombre_completo} (CI: {$docente->ci}, Código: {$docente->codigo_docente}) registrado con estado Activo."
+                "Docente: {$docente->nombre_completo} (Código: {$docente->codigo_docente}) registrado con estado Activo."
             );
 
             return response()->json([
-                'message' => 'Docente afiliado registrado con éxito y cuenta de acceso creada.',
-                'docente' => $docente,
+                'message' => 'Docente afiliado registrado con éxito y cuenta de acceso creada. El CI registrado será su contraseña inicial de acceso.',
+                'docente' => $docente->makeHidden('ci'),
                 'cuenta' => [
                     'email' => $cuentaDocente->email,
-                    'ci' => $ciPassword,
-                    'password' => $ciPassword,
                 ],
             ], 201);
         });
@@ -182,7 +155,7 @@ class DocenteController extends Controller
     public function cambiarEstado(Request $request, Docente $docente): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
+        if (!$user->isSecretarioGeneral()) {
             return response()->json([
                 'message' => 'Acceso denegado: solo Secretario/a General puede cambiar el estado de afiliación.',
             ], 403);
@@ -215,10 +188,14 @@ class DocenteController extends Controller
             'motivo' => $request->motivo,
         ]);
 
-        // Si pasa a inactivo, desactivar su cuenta de usuario
+        // Si pasa a inactivo, desactivar su cuenta y revocar sus tokens
         if ($docente->user) {
             $docente->user->is_active = ($nuevoEstado === 'activo');
             $docente->user->save();
+
+            if ($nuevoEstado === 'inactivo') {
+                $docente->user->tokens()->delete();
+            }
         }
 
         AuditoriaService::registrar(
@@ -235,8 +212,15 @@ class DocenteController extends Controller
     /**
      * Historial de cambios de estado del docente (PAD-D2).
      */
-    public function historialEstados(Docente $docente): JsonResponse
+    public function historialEstados(Request $request, Docente $docente): JsonResponse
     {
+        $user = $request->user();
+        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Secretario/a General o Presidente pueden consultar el historial.',
+            ], 403);
+        }
+
         $historial = $docente->historialEstados()
             ->with('responsable')
             ->orderBy('fecha', 'desc')

@@ -7,7 +7,7 @@
       </div>
 
       <button
-        v-if="auth.isSecretarioHacienda || auth.isPresidente"
+        v-if="auth.isSecretarioHacienda"
         class="btn btn-primary btn-sm"
         @click="openNuevaSolicitudModal"
       >

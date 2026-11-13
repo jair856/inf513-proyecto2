@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreDocumentoRequest;
 use App\Models\Documento;
 use App\Services\ArchivoService;
 use App\Services\AuditoriaService;
@@ -61,29 +62,9 @@ class DocumentoController extends Controller
      * Publicación de actas, resoluciones o balances (HU-33, HU-34, CU-15, CU-16).
      * Rol: Secretario/a General (actas, resoluciones), Secretario/a de Hacienda (balances), Presidente.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreDocumentoRequest $request): JsonResponse
     {
         $user = $request->user();
-        if ($user->isDocenteAfiliado()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
-        }
-
-        $request->validate([
-            'titulo' => 'required|string|max:200',
-            'tipo' => 'required|in:acta,resolucion,balance',
-            'fecha' => 'required|date',
-            'gestion' => 'required|integer|min:2020|max:2050',
-            'etiquetas' => 'nullable|string|max:255',
-            'archivo' => 'required|file|mimes:pdf|max:20480', // Obligatorio formato PDF
-        ]);
-
-        // Restricción por rol: S. Hacienda sube balances; S. General actas/resoluciones
-        if ($request->tipo === 'balance' && !$user->isSecretarioHacienda() && !$user->isPresidente()) {
-            return response()->json(['message' => 'Solo Secretario/a de Hacienda o Presidente pueden publicar balances.'], 403);
-        }
-        if (in_array($request->tipo, ['acta', 'resolucion']) && !$user->isSecretarioGeneral() && !$user->isPresidente()) {
-            return response()->json(['message' => 'Solo Secretario/a General o Presidente pueden publicar actas o resoluciones.'], 403);
-        }
 
         $archivoPath = ArchivoService::guardar($request->file('archivo'), 'documentos_institucionales', ['pdf']);
 

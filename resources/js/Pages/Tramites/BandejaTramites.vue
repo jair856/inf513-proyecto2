@@ -63,7 +63,7 @@
                 <td class="ps-3 font-monospace small fw-bold text-primary">{{ t.numero_seguimiento }}</td>
                 <td>
                   <div class="fw-semibold small text-dark">{{ t.docente?.nombres }} {{ t.docente?.apellidos }}</div>
-                  <small class="text-muted">CI: {{ t.docente?.ci }} | {{ t.docente?.carrera }}</small>
+                  <small class="text-muted">{{ t.docente?.carrera }}</small>
                 </td>
                 <td>
                   <span class="badge" :class="t.tipo === 'certificacion_gremial' ? 'bg-primary' : 'bg-warning text-dark'">
@@ -93,7 +93,7 @@
                 <td class="text-end pe-3">
                   <!-- Si está en trámite -->
                   <template v-if="t.estado === 'recibido' || t.estado === 'en_revision'">
-                    <button class="btn btn-outline-primary btn-sm me-1 py-0 px-2" @click="atenderTramite(t)">
+                    <button v-if="auth.isSecretarioGeneral" class="btn btn-outline-primary btn-sm me-1 py-0 px-2" @click="atenderTramite(t)">
                       <i class="bi bi-check-circle me-1"></i>Atender / Resolver
                     </button>
                     <button class="btn btn-outline-danger btn-sm py-0 px-2" @click="openRechazoModal(t)">
@@ -245,8 +245,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { api } from '@/stores/auth';
+import { useAuthStore, api } from '@/stores/auth';
 
+const auth = useAuthStore();
 const tramites = ref<any[]>([]);
 const loadingBandeja = ref(true);
 const errorBandeja = ref('');

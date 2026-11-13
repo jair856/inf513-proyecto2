@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreTramiteRequest;
 use App\Models\Tramite;
 use App\Services\ArchivoService;
 use App\Services\AuditoriaService;
@@ -20,6 +21,12 @@ class TramiteController extends Controller
     public function misTramites(Request $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user->isDocenteAfiliado()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Docente Afiliado puede consultar sus trámites.',
+            ], 403);
+        }
+
         if (!$user->docente_id) {
             return response()->json(['message' => 'No tiene un registro de docente asociado.'], 422);
         }
@@ -35,18 +42,18 @@ class TramiteController extends Controller
      * Solicitud de certificación gremial (HU-48, CU-21).
      * Rol: Docente Afiliado. No hay opción anónima (RN-03).
      */
-    public function solicitarCertificacion(Request $request): JsonResponse
+    public function solicitarCertificacion(StoreTramiteRequest $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user->isDocenteAfiliado()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Docente Afiliado puede solicitar certificaciones.',
+            ], 403);
+        }
+
         if (!$user->docente_id) {
             return response()->json(['message' => 'Solo los docentes afiliados pueden solicitar certificaciones.'], 422);
         }
-
-        $request->validate([
-            'tipo_certificacion' => 'required|string|max:100',
-            'motivo' => 'required|string|min:5|max:500',
-            'archivo_respaldo' => 'nullable|file|mimes:pdf,jpg,png|max:10240',
-        ]);
 
         $respaldoPath = null;
         if ($request->hasFile('archivo_respaldo')) {
@@ -90,18 +97,18 @@ class TramiteController extends Controller
      * Registro de reclamo ante la DAF (HU-49, CU-22).
      * Rol: Docente Afiliado.
      */
-    public function registrarReclamo(Request $request): JsonResponse
+    public function registrarReclamo(StoreTramiteRequest $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user->isDocenteAfiliado()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Docente Afiliado puede registrar reclamos.',
+            ], 403);
+        }
+
         if (!$user->docente_id) {
             return response()->json(['message' => 'Solo docentes afiliados pueden registrar reclamos.'], 422);
         }
-
-        $request->validate([
-            'motivo' => 'required|string|min:10|max:1000',
-            'meses_reclamados' => 'required|array|min:1',
-            'archivo_respaldo' => 'nullable|file|mimes:pdf,jpg,png|max:10240',
-        ]);
 
         $respaldoPath = null;
         if ($request->hasFile('archivo_respaldo')) {
@@ -197,8 +204,22 @@ class TramiteController extends Controller
     public function resolverCertificacion(Request $request, Tramite $tramite): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
+        if (!$user->isSecretarioGeneral()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Secretario/a General puede resolver certificaciones.',
+            ], 403);
+        }
+
+        if ($tramite->tipo !== 'certificacion_gremial') {
+            return response()->json([
+                'message' => 'Este trámite no corresponde a una certificación gremial.',
+            ], 422);
+        }
+
+        if (!in_array($tramite->estado, ['recibido', 'en_revision'], true)) {
+            return response()->json([
+                'message' => 'Solo se pueden resolver certificaciones recibidas o en revisión.',
+            ], 422);
         }
 
         $request->validate([
@@ -244,8 +265,22 @@ class TramiteController extends Controller
     public function resolverReclamo(Request $request, Tramite $tramite): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
-            return response()->json(['message' => 'Acceso denegado.'], 403);
+        if (!$user->isSecretarioGeneral()) {
+            return response()->json([
+                'message' => 'Acceso denegado: solo Secretario/a General puede resolver reclamos.',
+            ], 403);
+        }
+
+        if ($tramite->tipo !== 'reclamo_daf') {
+            return response()->json([
+                'message' => 'Este trámite no corresponde a un reclamo DAF.',
+            ], 422);
+        }
+
+        if (!in_array($tramite->estado, ['recibido', 'en_revision'], true)) {
+            return response()->json([
+                'message' => 'Solo se pueden resolver reclamos recibidos o en revisión.',
+            ], 422);
         }
 
         $request->validate([
@@ -292,6 +327,12 @@ class TramiteController extends Controller
         $user = $request->user();
         if (!$user->isSecretarioGeneral() && !$user->isPresidente()) {
             return response()->json(['message' => 'Acceso denegado.'], 403);
+        }
+
+        if (in_array($tramite->estado, ['resuelto', 'rechazado'], true)) {
+            return response()->json([
+                'message' => 'No se puede rechazar un trámite ya resuelto o rechazado.',
+            ], 422);
         }
 
         $request->validate([
