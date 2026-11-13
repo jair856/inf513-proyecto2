@@ -87,3 +87,5 @@ Antes de dar por terminada una tarea:
 
 1. Revisar el **diff** para eliminar código innecesario (cambio más pequeño posible que resuelve el tema).
 2. Probar el **flujo real en el navegador** antes de considerar la tarea completa.
+
+Antes de proponer un commit, ejecutar `php artisan test`. Las pruebas usan SQLite en memoria; nunca ejecutar migrate:fresh ni RefreshDatabase contra la base de desarrollo.
