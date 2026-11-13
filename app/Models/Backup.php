@@ -25,5 +25,9 @@ class Backup extends Model
     {
         return $this->belongsTo(User::class, 'responsable_id');
     }
+
+    protected $hidden = [
+        'archivo_path',
+    ];
 }
 
