@@ -13,60 +13,11 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\AuthorizationTestHelper;
 
-dataset('authorization endpoints', [
-    'auth.me' => ['auth.me', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'auth.logout' => ['auth.logout', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'auth.switch-role' => ['auth.switch-role', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'auth.change-password' => ['auth.change-password', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'notificaciones.listar' => ['notificaciones.listar', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'notificaciones.marcar-propia' => ['notificaciones.marcar-propia', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'notificaciones.marcar-ajena' => ['notificaciones.marcar-ajena', [], 200],
-    'notificaciones.marcar-todas' => ['notificaciones.marcar-todas', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'usuarios.listar' => ['usuarios.listar', ['presidente'], 200],
-    'usuarios.crear' => ['usuarios.crear', ['presidente'], 201],
-    'usuarios.cambiar-cargo' => ['usuarios.cambiar-cargo', ['presidente'], 200],
-    'usuarios.activar-desactivar' => ['usuarios.activar-desactivar', ['presidente'], 200],
-    'docentes.buscar' => ['docentes.buscar', ['presidente', 'secretario_general', 'secretario_hacienda'], 200],
-    'docentes.listar' => ['docentes.listar', ['presidente', 'secretario_general', 'secretario_hacienda'], 200],
-    'docentes.registrar' => ['docentes.registrar', ['secretario_general'], 201],
-    'docentes.cambiar-estado' => ['docentes.cambiar-estado', ['secretario_general'], 200],
-    'docentes.historial' => ['docentes.historial', ['presidente', 'secretario_general'], 200],
-    'backups.listar' => ['backups.listar', ['presidente'], 200],
-    'backups.generar' => ['backups.generar', ['presidente'], 201],
-    'backups.descargar' => ['backups.descargar', ['presidente'], 200],
-    'aportes.estado-mes' => ['aportes.estado-mes', ['secretario_hacienda'], 200],
-    'aportes.listar-mes' => ['aportes.listar-mes', ['secretario_hacienda'], 200],
-    'aportes.crear' => ['aportes.crear', ['secretario_hacienda'], 201],
-    'aportes.eliminar' => ['aportes.eliminar', ['secretario_hacienda'], 200],
-    'aportes.cerrar-mes' => ['aportes.cerrar-mes', ['secretario_hacienda'], 200],
-    'aportes.propios' => ['aportes.propios', ['docente_afiliado'], 200],
-    'egresos.saldo' => ['egresos.saldo', ['presidente', 'secretario_general', 'secretario_hacienda'], 200],
-    'egresos.listar' => ['egresos.listar', ['presidente', 'secretario_general', 'secretario_hacienda'], 200],
-    'egresos.crear' => ['egresos.crear', ['secretario_hacienda'], 201],
-    'egresos.autorizar' => ['egresos.autorizar', ['presidente'], 200],
-    'egresos.rechazar' => ['egresos.rechazar', ['presidente'], 200],
-    'documentos.listar' => ['documentos.listar', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'documentos.crear-acta' => ['documentos.crear-acta', ['presidente', 'secretario_general'], 201],
-    'documentos.crear-balance' => ['documentos.crear-balance', ['presidente', 'secretario_hacienda'], 201],
-    'documentos.reservado' => ['documentos.reservado', ['presidente'], 200],
-    'avisos.listar' => ['avisos.listar', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'avisos.pendientes' => ['avisos.pendientes', ['presidente'], 200],
-    'avisos.crear' => ['avisos.crear', ['secretario_general'], 201],
-    'avisos.editar-propio' => ['avisos.editar-propio', ['secretario_general'], 200],
-    'avisos.aprobar' => ['avisos.aprobar', ['presidente'], 200],
-    'avisos.devolver' => ['avisos.devolver', ['presidente'], 200],
-    'avisos.calendario' => ['avisos.calendario', ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 200],
-    'tramites.propio' => ['tramites.propio', ['docente_afiliado'], 200],
-    'tramites.crear-certificacion' => ['tramites.crear-certificacion', ['docente_afiliado'], 201],
-    'tramites.crear-reclamo' => ['tramites.crear-reclamo', ['docente_afiliado'], 201],
-    'tramites.bandeja' => ['tramites.bandeja', ['presidente', 'secretario_general'], 200],
-    'tramites.iniciar-revision' => ['tramites.iniciar-revision', ['presidente', 'secretario_general'], 200],
-    'tramites.resolver-certificacion' => ['tramites.resolver-certificacion', ['secretario_general'], 200],
-    'tramites.resolver-reclamo' => ['tramites.resolver-reclamo', ['secretario_general'], 200],
-    'tramites.rechazar' => ['tramites.rechazar', ['presidente', 'secretario_general'], 200],
-]);
+dataset('authorization endpoints', \Tests\Support\AuthorizationRouteMatrix::pestDataset());
+it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del token', function (string $endpoint, array $allowedCargos, int $allowedStatus, string $matrixMethod, string $matrixUri): void {
+    expect($matrixMethod)->toBeIn(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+    expect($matrixUri)->toStartWith('api/');
 
-it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del token', function (string $endpoint, array $allowedCargos, int $allowedStatus): void {
     $docente = AuthorizationTestHelper::docente();
 
     $actor = AuthorizationTestHelper::authenticate(
