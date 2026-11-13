@@ -280,7 +280,7 @@ const mensajeErrorDescarga = async (error: any): Promise<string> => {
     }
   }
 
-  if (message === 'Unauthenticated.') {
+  if (error.response?.status === 401) {
     return 'Tu sesión ya no está activa. Inicia sesión nuevamente.';
   }
 
