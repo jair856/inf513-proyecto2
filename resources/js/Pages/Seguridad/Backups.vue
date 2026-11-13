@@ -85,6 +85,10 @@
         </button>
       </div>
 
+      <div v-if="errorDescarga" class="alert alert-danger py-2 small mb-3" role="alert">
+        {{ errorDescarga }}
+      </div>
+
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
@@ -133,14 +137,17 @@
                 </td>
                 <td class="small text-muted">{{ b.responsable?.name || 'Sistema (Automático)' }}</td>
                 <td class="text-end pe-4">
-                  <a
+                  <button
                     v-if="b.estado === 'exitoso'"
-                    :href="`/api/backups/${b.id}/descargar`"
+                    type="button"
+                    :disabled="descargandoBackupId === b.id"
                     class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                    @click="descargarBackup(b)"
                     title="Descargar archivo .zip"
                   >
-                    <i class="bi bi-download me-1"></i>Descargar
-                  </a>
+                    <span v-if="descargandoBackupId === b.id" class="spinner-border spinner-border-sm me-1"></span>
+                    <i v-else class="bi bi-download me-1"></i>{{ descargandoBackupId === b.id ? 'Descargando…' : 'Descargar' }}
+                  </button>
                   <span v-else class="text-danger small" :title="b.error_mensaje">Error</span>
                 </td>
               </tr>
@@ -191,7 +198,7 @@
             <input
               type="password"
               class="form-control bg-light"
-              v-model="formBackup.password_confirmacion"
+              v-model="formBackup.password"
               required
               placeholder="Ingresa tu CI para autorizar"
             />
@@ -223,10 +230,12 @@ const errorBackups = ref('');
 const showModal = ref(false);
 const loading = ref(false);
 const errorMsg = ref('');
+const errorDescarga = ref('');
+const descargandoBackupId = ref<number | null>(null);
 
 const formBackup = ref({
   alcance: 'mensual',
-  password_confirmacion: '',
+  password: '',
 });
 
 const cargarBackups = async () => {
@@ -249,13 +258,55 @@ const handleGenerar = async () => {
   try {
     const res = await api.post('/api/backups/generar-manual', formBackup.value);
     showModal.value = false;
-    formBackup.value.password_confirmacion = '';
+    formBackup.value.password = '';
     await cargarBackups();
     alert(`Copia generada exitosamente: ${res.data.backup.nombre_archivo}`);
   } catch (err: any) {
     errorMsg.value = err.response?.data?.message || 'Error al generar la copia de seguridad.';
   } finally {
     loading.value = false;
+  }
+};
+
+const mensajeErrorDescarga = async (error: any): Promise<string> => {
+  let message = error.response?.data?.message;
+
+  if (error.response?.data instanceof Blob) {
+    try {
+      const body = JSON.parse(await error.response.data.text());
+      message = body.message;
+    } catch {
+      // Usar el mensaje genérico en español si la respuesta no es JSON.
+    }
+  }
+
+  if (message === 'Unauthenticated.') {
+    return 'Tu sesión ya no está activa. Inicia sesión nuevamente.';
+  }
+
+  return message || 'No se pudo descargar la copia de seguridad. Intenta nuevamente.';
+};
+
+const descargarBackup = async (backup: any): Promise<void> => {
+  errorDescarga.value = '';
+  descargandoBackupId.value = backup.id;
+
+  try {
+    const response = await api.get(`/api/backups/${backup.id}/descargar`, {
+      responseType: 'blob',
+    });
+    const objectUrl = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = backup.nombre_archivo;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  } catch (error: any) {
+    errorDescarga.value = await mensajeErrorDescarga(error);
+  } finally {
+    descargandoBackupId.value = null;
   }
 };
 
