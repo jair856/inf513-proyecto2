@@ -7,14 +7,11 @@ use App\Http\Requests\StoreAvisoRequest;
 use App\Models\Aviso;
 use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AvisoController extends Controller
 {
-    use AuthorizesRequests;
-
     /**
      * Listado general de avisos según el rol.
      */

@@ -64,6 +64,7 @@ class DocumentoController extends Controller
      */
     public function store(StoreDocumentoRequest $request): JsonResponse
     {
+        $this->authorize('create', [Documento::class, $request->tipo]);
         $user = $request->user();
 
         $archivoPath = ArchivoService::guardar($request->file('archivo'), 'documentos_institucionales', ['pdf']);
@@ -98,12 +99,7 @@ class DocumentoController extends Controller
      */
     public function toggleReservado(Request $request, Documento $documento): JsonResponse
     {
-        $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Presidente puede cambiar la condición de reservado.',
-            ], 403);
-        }
+        $this->authorize('toggleReservado', $documento);
 
         $request->validate([
             'es_reservado' => 'required|boolean',

@@ -2,22 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Documento;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class StoreDocumentoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-        if (!$user || $user->isDocenteAfiliado()) {
-            return false;
-        }
+        Gate::authorize('create', [Documento::class, $this->input('tipo')]);
 
-        return match ($this->input('tipo')) {
-            'balance' => $user->isSecretarioHacienda() || $user->isPresidente(),
-            'acta', 'resolucion' => $user->isSecretarioGeneral() || $user->isPresidente(),
-            default => true,
-        };
+        return true;
     }
 
     public function rules(): array

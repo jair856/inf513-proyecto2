@@ -2,15 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Egreso;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class StoreEgresoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
+        Gate::authorize('create', Egreso::class);
 
-        return $user?->isSecretarioHacienda() ?? false;
+        return true;
     }
 
     public function rules(): array

@@ -18,11 +18,7 @@ class PlanillaAportesController extends Controller
      */
     public function estadoMes(Request $request): JsonResponse
     {
-        if (!$request->user()?->isSecretarioHacienda()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede consultar la planilla.',
-            ], 403);
-        }
+        $this->authorize('estadoMes', Aporte::class);
 
         $mes = (int) $request->input('mes', now()->month);
         $gestion = (int) $request->input('gestion', now()->year);
@@ -52,11 +48,7 @@ class PlanillaAportesController extends Controller
      */
     public function listarAportesMes(Request $request): JsonResponse
     {
-        if (!$request->user()?->isSecretarioHacienda()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede consultar la planilla.',
-            ], 403);
-        }
+        $this->authorize('listarAportesMes', Aporte::class);
 
         $mes = (int) $request->input('mes', now()->month);
         $gestion = (int) $request->input('gestion', now()->year);
@@ -77,12 +69,8 @@ class PlanillaAportesController extends Controller
      */
     public function storeAporte(Request $request): JsonResponse
     {
+        $this->authorize('create', Aporte::class);
         $user = $request->user();
-        if (!$user->isSecretarioHacienda()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede digitar la planilla de aportes.',
-            ], 403);
-        }
 
         $request->validate([
             'docente_id' => 'required|exists:docentes,id',
@@ -144,10 +132,8 @@ class PlanillaAportesController extends Controller
      */
     public function destroyAporte(Request $request, Aporte $aporte): JsonResponse
     {
+        $this->authorize('delete', $aporte);
         $user = $request->user();
-        if (!$user->isSecretarioHacienda()) {
-            return response()->json(['message' => 'Acceso denegado: solo Secretario/a de Hacienda puede eliminar aportes.'], 403);
-        }
 
         $mesCerrado = MesCerrado::where('mes', $aporte->mes)->where('gestion', $aporte->gestion)->exists();
         if ($mesCerrado) {
@@ -229,12 +215,8 @@ class PlanillaAportesController extends Controller
      */
     public function misAportes(Request $request): JsonResponse
     {
+        $this->authorize('misAportes', Aporte::class);
         $user = $request->user();
-        if (!$user->isDocenteAfiliado()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Docente Afiliado puede consultar sus aportes.',
-            ], 403);
-        }
 
         if (!$user->docente_id) {
             return response()->json([

@@ -19,10 +19,7 @@ class EgresoController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $user = $request->user();
-        if (!$user->isPresidente() && !$user->isSecretarioGeneral() && !$user->isSecretarioHacienda()) {
-            return response()->json(['message' => 'Acceso denegado: no puede consultar egresos.'], 403);
-        }
+        $this->authorize('index', Egreso::class);
 
         $query = Egreso::with(['registrador', 'autorizador']);
 
@@ -40,10 +37,7 @@ class EgresoController extends Controller
      */
     public function saldo(Request $request): JsonResponse
     {
-        $user = $request->user();
-        if (!$user->isPresidente() && !$user->isSecretarioGeneral() && !$user->isSecretarioHacienda()) {
-            return response()->json(['message' => 'Acceso denegado: no puede consultar el saldo.'], 403);
-        }
+        $this->authorize('saldo', Egreso::class);
 
         $totalAportes = (float) Aporte::where('estado', 'conciliado')->sum('monto');
         $totalEgresosAutorizados = (float) Egreso::where('estado', 'autorizado')->sum('monto');
@@ -68,12 +62,8 @@ class EgresoController extends Controller
      */
     public function store(StoreEgresoRequest $request): JsonResponse
     {
+        $this->authorize('create', Egreso::class);
         $user = $request->user();
-        if (!$user->isSecretarioHacienda()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Secretario/a de Hacienda puede registrar egresos.',
-            ], 403);
-        }
 
         // Guardar comprobante adjunto (SRV-03)
         $comprobantePath = ArchivoService::guardar(
@@ -118,12 +108,8 @@ class EgresoController extends Controller
      */
     public function autorizar(Request $request, Egreso $egreso): JsonResponse
     {
+        $this->authorize('autorizar', $egreso);
         $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Presidente puede autorizar solicitudes de egreso.',
-            ], 403);
-        }
 
         if ($egreso->estado !== 'pendiente') {
             return response()->json([
@@ -153,12 +139,8 @@ class EgresoController extends Controller
      */
     public function rechazar(Request $request, Egreso $egreso): JsonResponse
     {
+        $this->authorize('rechazar', $egreso);
         $user = $request->user();
-        if (!$user->isPresidente()) {
-            return response()->json([
-                'message' => 'Acceso denegado: solo Presidente puede rechazar solicitudes de egreso.',
-            ], 403);
-        }
 
         if ($egreso->estado !== 'pendiente') {
             return response()->json([

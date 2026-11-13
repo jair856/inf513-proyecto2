@@ -8,15 +8,12 @@ use App\Models\Tramite;
 use App\Services\ArchivoService;
 use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class TramiteController extends Controller
 {
-    use AuthorizesRequests;
-
     /**
      * Consulta del estado de mis trámites (HU-50, CU-23).
      * Rol: Docente Afiliado.
