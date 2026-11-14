@@ -52,6 +52,10 @@
             <i class="bi bi-inbox-fill"></i>
             <span>Bandeja de Trámites</span>
           </router-link>
+          <router-link to="/calendario" class="nav-item-link" @click="mobileOpen = false">
+            <i class="bi bi-calendar3"></i>
+            <span>Calendario Institucional</span>
+          </router-link>
         </template>
 
         <!-- ROL: SECRETARIO/A GENERAL -->
@@ -72,6 +76,10 @@
           <router-link to="/tramites/bandeja" class="nav-item-link" @click="mobileOpen = false">
             <i class="bi bi-inbox-fill"></i>
             <span>Bandeja de Trámites</span>
+          </router-link>
+          <router-link to="/finanzas/egresos" class="nav-item-link" @click="mobileOpen = false">
+            <i class="bi bi-cash-stack"></i>
+            <span>Egresos</span>
           </router-link>
           <router-link to="/calendario" class="nav-item-link" @click="mobileOpen = false">
             <i class="bi bi-calendar3"></i>
