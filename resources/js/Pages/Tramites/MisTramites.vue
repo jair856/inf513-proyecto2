@@ -78,9 +78,9 @@
                 <td class="small">
                   <!-- Si está resuelto y tiene archivo de resolución -->
                   <div v-if="t.archivo_resolucion">
-                    <a :href="t.archivo_resolucion" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2">
+                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" @click="abrirResolucion(t.id)">
                       <i class="bi bi-file-earmark-pdf me-1"></i>Descargar Certificación
-                    </a>
+                    </button>
                   </div>
                   <!-- Si es reclamo resuelto -->
                   <div v-else-if="t.respuesta">
@@ -206,6 +206,7 @@
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '@/stores/auth';
+import { abrirArchivo } from '@/composables/useArchivo';
 
 const route = useRoute();
 const tramites = ref<any[]>([]);
@@ -267,6 +268,10 @@ const fetchTramites = async () => {
   } finally {
     loadingTramites.value = false;
   }
+};
+
+const abrirResolucion = (id: number) => {
+  abrirArchivo(`/api/tramites/${id}/resolucion`);
 };
 
 const openCertModal = () => {
