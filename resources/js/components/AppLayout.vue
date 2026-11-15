@@ -345,7 +345,7 @@ const marcarTodasLeidas = async () => {
 };
 
 const handleNotifClick = async (n: any) => {
-  if (!n.leido) {
+  if (!n.leido && n.user_id != null && Number(n.user_id) === Number(auth.user?.id)) {
     try {
       await api.post(`/api/notificaciones/${n.id}/leer`);
       n.leido = true;
@@ -353,8 +353,8 @@ const handleNotifClick = async (n: any) => {
   }
 
   showNotifDropdown.value = false;
-  if (n.enlace_accion) {
-    router.push(n.enlace_accion);
+  if (n.enlace) {
+    router.push(n.enlace);
   }
 };
 
