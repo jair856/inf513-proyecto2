@@ -11,6 +11,7 @@ use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class EgresoController extends Controller
 {
@@ -30,6 +31,23 @@ class EgresoController extends Controller
         $egresos = $query->orderBy('fecha', 'desc')->orderBy('id', 'desc')->get();
 
         return response()->json($egresos);
+    }
+
+    /**
+     * Descarga protegida del comprobante adjunto al egreso.
+     */
+    public function comprobante(Egreso $egreso): BinaryFileResponse|JsonResponse
+    {
+        $this->authorize('descargarComprobante', $egreso);
+
+        return ArchivoService::respuestaArchivo(
+            $egreso->comprobante_path,
+            ['comprobantes_egresos'],
+            ['pdf', 'jpg', 'jpeg', 'png'],
+            'comprobante-egreso-' . $egreso->id,
+            'El egreso no tiene un comprobante adjunto.',
+            'El comprobante de egreso no se encuentra disponible en el servidor.'
+        );
     }
 
     /**

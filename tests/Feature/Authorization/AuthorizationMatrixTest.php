@@ -32,6 +32,8 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
 
     Storage::disk('local')->put('public/respaldos_tramites/qa.pdf', "%PDF-1.4\n%%EOF\n");
     Storage::disk('local')->put('public/certificaciones_resueltas/qa.pdf', "%PDF-1.4\n%%EOF\n");
+    Storage::disk('local')->put('public/comprobantes_egresos/qa.pdf', "%PDF-1.4\n%%EOF\n");
+    Storage::disk('local')->put('public/documentos_institucionales/qa.pdf', "%PDF-1.4\n%%EOF\n");
 
     $run = function (string $cargo) use ($endpoint, $allowedCargos, $allowedStatus, $docente, $target, $backup): void {
         $actor = AuthorizationTestHelper::authenticate($cargo, $docente, false);
@@ -47,11 +49,19 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
         ]);
         $egreso = Egreso::create([
             'fecha' => now()->toDateString(), 'concepto' => 'QA', 'monto' => 1,
-            'beneficiario' => 'QA', 'comprobante_path' => 'qa.pdf', 'estado' => 'pendiente',
+            'beneficiario' => 'QA',
+            'comprobante_path' => $endpoint === 'egresos.comprobante'
+                ? '/storage/comprobantes_egresos/qa.pdf'
+                : 'qa.pdf',
+            'estado' => 'pendiente',
         ]);
         $documento = Documento::create([
             'titulo' => 'QA', 'tipo' => 'acta', 'fecha' => now()->toDateString(),
-            'gestion' => 2050, 'archivo_path' => 'qa.pdf', 'publicado' => true,
+            'gestion' => 2050,
+            'archivo_path' => $endpoint === 'documentos.archivo'
+                ? '/storage/documentos_institucionales/qa.pdf'
+                : 'qa.pdf',
+            'publicado' => true,
         ]);
         $aviso = Aviso::create([
             'tipo' => 'comunicado', 'titulo' => 'QA', 'contenido' => 'Prueba',
@@ -104,9 +114,11 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'egresos.crear' => $this->post('/api/finanzas/egresos', ['fecha' => now()->toDateString(), 'concepto' => 'QA', 'monto' => 1, 'beneficiario' => 'QA', 'comprobante' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf')]),
             'egresos.autorizar' => $this->postJson("/api/finanzas/egresos/{$egreso->id}/autorizar"),
             'egresos.rechazar' => $this->postJson("/api/finanzas/egresos/{$egreso->id}/rechazar", ['motivo_rechazo' => 'Motivo QA']),
+            'egresos.comprobante' => $this->get("/api/finanzas/egresos/{$egreso->id}/comprobante"),
             'documentos.listar' => $this->getJson('/api/documentos'),
             'documentos.crear-acta', 'documentos.crear-balance', 'documentos.crear-resolucion' => $this->post('/api/documentos', ['titulo' => 'QA', 'tipo' => match ($endpoint) { 'documentos.crear-acta' => 'acta', 'documentos.crear-balance' => 'balance', default => 'resolucion' }, 'fecha' => now()->toDateString(), 'gestion' => 2050, 'archivo' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf')]),
             'documentos.reservado' => $this->postJson("/api/documentos/{$documento->id}/toggle-reservado", ['es_reservado' => true, 'cargos_habilitados' => ['secretario_general']]),
+            'documentos.archivo' => $this->get("/api/documentos/{$documento->id}/archivo"),
             'avisos.listar' => $this->getJson('/api/avisos'),
             'avisos.pendientes' => $this->getJson('/api/avisos/pendientes'),
             'avisos.crear' => $this->postJson('/api/avisos', ['tipo' => 'comunicado', 'titulo' => 'QA', 'contenido' => 'Prueba']),

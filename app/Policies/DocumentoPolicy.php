@@ -33,4 +33,16 @@ class DocumentoPolicy
             ? Response::allow()
             : Response::deny('Acceso denegado: solo Presidente puede cambiar la condición de reservado.');
     }
+
+    public function descargarArchivo(User $user, Documento $documento): Response
+    {
+        $visible = Documento::query()
+            ->whereKey($documento->getKey())
+            ->visiblesPara($user)
+            ->exists();
+
+        return $visible
+            ? Response::allow()
+            : Response::deny('Acceso denegado: no tiene permiso para descargar este documento.');
+    }
 }

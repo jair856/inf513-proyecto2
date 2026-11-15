@@ -75,6 +75,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Egresos y Saldo
         Route::get('/saldo', [EgresoController::class, 'saldo']);
         Route::get('/egresos', [EgresoController::class, 'index']);
+        Route::get('/egresos/{egreso}/comprobante', [EgresoController::class, 'comprobante'])->name('egresos.comprobante');
         Route::post('/egresos', [EgresoController::class, 'store']); // HU-20
         Route::post('/egresos/{egreso}/autorizar', [EgresoController::class, 'autorizar']); // HU-22 (Presidente)
         Route::post('/egresos/{egreso}/rechazar', [EgresoController::class, 'rechazar']); // HU-23 (Presidente)
@@ -84,6 +85,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('documentos')->group(function () {
         Route::get('/', [DocumentoController::class, 'index']); // HU-35
         Route::post('/', [DocumentoController::class, 'store']); // HU-33, HU-34
+        Route::get('/{documento}/archivo', [DocumentoController::class, 'archivo'])->name('documentos.archivo');
         Route::post('/{documento}/toggle-reservado', [DocumentoController::class, 'toggleReservado']); // HU-32 (Presidente)
     });
 

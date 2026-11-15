@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,30 +37,36 @@ class Documento extends Model
         return $this->belongsTo(User::class, 'subido_por');
     }
 
+    public function scopeVisiblesPara(Builder $query, ?User $user): Builder
+    {
+        if ($user?->isPresidente()) {
+            return $query;
+        }
+
+        if ($user === null || $user->isDocenteAfiliado()) {
+            return $query->where('publicado', true)
+                ->where('es_reservado', false);
+        }
+
+        return $query->where(function (Builder $query) use ($user): void {
+            $query->where('es_reservado', false);
+
+            if ($user->isSecretarioGeneral()) {
+                $query->orWhereJsonContains('cargos_habilitados', 'secretario_general');
+            }
+
+            if ($user->isSecretarioHacienda()) {
+                $query->orWhereJsonContains('cargos_habilitados', 'secretario_hacienda');
+            }
+        });
+    }
+
     public function esVisiblePara(?User $user): bool
     {
-        if (!$this->publicado) {
-            return false;
-        }
-
-        // Si no es reservado, es público
-        if (!$this->es_reservado) {
-            return true;
-        }
-
-        // Si es reservado, Docente Afiliado nunca lo ve
-        if (!$user || $user->isDocenteAfiliado()) {
-            return false;
-        }
-
-        // Presidente siempre lo ve
-        if ($user->isPresidente()) {
-            return true;
-        }
-
-        // Verificar cargos expresamente habilitados
-        $habilitados = $this->cargos_habilitados ?? [];
-        return in_array($user->cargo, $habilitados);
+        return static::query()
+            ->whereKey($this->getKey())
+            ->visiblesPara($user)
+            ->exists();
     }
 }
 

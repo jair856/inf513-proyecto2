@@ -29,6 +29,13 @@ class EgresoPolicy
             : Response::deny('Acceso denegado: solo Secretario/a de Hacienda puede registrar egresos.');
     }
 
+    public function descargarComprobante(User $user, Egreso $egreso): Response
+    {
+        return $user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: no tiene permiso para descargar este comprobante.');
+    }
+
     public function autorizar(User $user, Egreso $egreso): Response
     {
         return $user->isPresidente()

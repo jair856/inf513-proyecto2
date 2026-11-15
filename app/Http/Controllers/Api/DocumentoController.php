@@ -9,6 +9,7 @@ use App\Services\ArchivoService;
 use App\Services\AuditoriaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DocumentoController extends Controller
 {
@@ -19,20 +20,7 @@ class DocumentoController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = Documento::with('autor');
-
-        // Regla de visibilidad según rol
-        if (!$user || $user->isDocenteAfiliado()) {
-            $query->where('publicado', true)->where('es_reservado', false);
-        } elseif (!$user->isPresidente()) {
-            // Secretario/a General o Hacienda: ven públicos + los reservados donde su cargo esté habilitado
-            $cargo = $user->cargo;
-            $query->where(function ($q) use ($cargo) {
-                $q->where('es_reservado', false)
-                  ->orWhereJsonContains('cargos_habilitados', $cargo);
-            });
-        }
-        // Presidente ve todo
+        $query = Documento::with('autor')->visiblesPara($user);
 
         // Filtros de búsqueda (HU-35: palabra, tipo, fecha, etiqueta)
         if ($request->has('q') && strlen($request->q) > 0) {
@@ -56,6 +44,23 @@ class DocumentoController extends Controller
         $documentos = $query->orderBy('fecha', 'desc')->orderBy('id', 'desc')->get();
 
         return response()->json($documentos);
+    }
+
+    /**
+     * Descarga protegida del archivo de un documento institucional.
+     */
+    public function archivo(Documento $documento): BinaryFileResponse|JsonResponse
+    {
+        $this->authorize('descargarArchivo', $documento);
+
+        return ArchivoService::respuestaArchivo(
+            $documento->archivo_path,
+            ['documentos_institucionales'],
+            ['pdf'],
+            'documento-' . $documento->id,
+            'El documento no tiene un archivo asociado.',
+            'El archivo del documento no se encuentra disponible en el servidor.'
+        );
     }
 
     /**
