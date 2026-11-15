@@ -79,9 +79,9 @@
                     </span>
                   </div>
                   <div v-if="t.archivo_respaldo" class="mt-1">
-                    <a :href="t.archivo_respaldo" target="_blank" class="small text-decoration-none">
+                    <button type="button" class="btn btn-link p-0 small text-decoration-none" @click="abrirRespaldo(t.id)">
                       <i class="bi bi-paperclip me-1"></i>Ver Respaldo
-                    </a>
+                    </button>
                   </div>
                 </td>
                 <td class="small text-muted">{{ formatDate(t.created_at) }}</td>
@@ -105,9 +105,9 @@
                   </template>
                   <!-- Si ya está resuelto -->
                   <template v-else-if="t.estado === 'resuelto'">
-                    <a v-if="t.archivo_resolucion" :href="t.archivo_resolucion" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2 me-1">
+                    <button type="button" v-if="t.archivo_resolucion" class="btn btn-outline-success btn-sm py-0 px-2 me-1" @click="abrirResolucion(t.id)">
                       <i class="bi bi-file-earmark-pdf me-1"></i>PDF
-                    </a>
+                    </button>
                     <span v-else class="badge bg-light text-success border">Resuelto</span>
                   </template>
                   <span v-else class="badge bg-light text-danger border">Rechazado</span>
@@ -249,6 +249,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
+import { abrirArchivo } from '@/composables/useArchivo';
 
 const auth = useAuthStore();
 const tramites = ref<any[]>([]);
@@ -268,6 +269,14 @@ const respuestaInput = ref('');
 const motivoRechazoInput = ref('');
 
 const loadingResolucion = ref(false);
+
+const abrirRespaldo = (id: number) => {
+  abrirArchivo(`/api/tramites/${id}/respaldo`);
+};
+
+const abrirResolucion = (id: number) => {
+  abrirArchivo(`/api/tramites/${id}/resolucion`);
+};
 
 const estadoBadgeClass = (estado: string) => {
   switch (estado) {

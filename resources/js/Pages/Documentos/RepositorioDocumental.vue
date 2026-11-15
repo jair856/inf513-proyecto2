@@ -122,13 +122,13 @@
                   </span>
                 </td>
                 <td class="text-end pe-3">
-                  <a
-                    :href="doc.archivo_path"
-                    target="_blank"
+                  <button
+                    type="button"
                     class="btn btn-outline-primary btn-sm me-1 py-0 px-2"
+                    @click="abrirDocumento(doc.id)"
                   >
                     <i class="bi bi-file-earmark-pdf me-1"></i>Ver PDF
-                  </a>
+                  </button>
 
                   <!-- Botón Restringir Reservado (Solo Presidente, HU-32) -->
                   <button
@@ -262,6 +262,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
+import { abrirArchivo } from '@/composables/useArchivo';
 
 const auth = useAuthStore();
 const documentos = ref<any[]>([]);
@@ -281,6 +282,10 @@ const cargosHabilitadosInput = ref<string[]>([]);
 const loadingUpload = ref(false);
 const loadingReservado = ref(false);
 const modalUploadError = ref('');
+
+const abrirDocumento = (id: number) => {
+  abrirArchivo(`/api/documentos/${id}/archivo`);
+};
 
 const formDoc = ref({
   titulo: '',

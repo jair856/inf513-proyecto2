@@ -131,14 +131,14 @@
                 <td class="small">{{ e.beneficiario }}</td>
                 <td class="small fw-bold text-dark">Bs {{ Number(e.monto).toFixed(2) }}</td>
                 <td>
-                  <a
+                  <button
+                    type="button"
                     v-if="e.comprobante_path"
-                    :href="e.comprobante_path"
-                    target="_blank"
                     class="btn btn-outline-secondary btn-sm py-0 px-2 small"
+                    @click="abrirComprobante(e.id)"
                   >
                     <i class="bi bi-paperclip me-1"></i>Ver
-                  </a>
+                  </button>
                 </td>
                 <td>
                   <span class="badge" :class="estadoBadgeClass(e.estado)">
@@ -266,6 +266,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
+import { abrirArchivo } from '@/composables/useArchivo';
 
 const auth = useAuthStore();
 const egresos = ref<any[]>([]);
@@ -282,6 +283,10 @@ const modalEgresoError = ref('');
 
 const loadingSolicitud = ref(false);
 const loadingRechazo = ref(false);
+
+const abrirComprobante = (id: number) => {
+  abrirArchivo(`/api/finanzas/egresos/${id}/comprobante`);
+};
 
 const formEgreso = ref({
   fecha: new Date().toISOString().substring(0, 10),
