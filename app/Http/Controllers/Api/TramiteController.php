@@ -11,6 +11,7 @@ use App\Services\NotificacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TramiteController extends Controller
 {
@@ -134,6 +135,40 @@ class TramiteController extends Controller
             'numero_seguimiento' => $numeroSeguimiento,
             'tramite' => $tramite,
         ], 201);
+    }
+
+    /**
+     * Descarga protegida del respaldo adjunto al trámite.
+     */
+    public function respaldo(Tramite $tramite): BinaryFileResponse|JsonResponse
+    {
+        $this->authorize('descargarRespaldo', $tramite);
+
+        return ArchivoService::respuestaArchivo(
+            $tramite->archivo_respaldo,
+            ['respaldos_tramites'],
+            ['pdf', 'jpg', 'jpeg', 'png'],
+            'respaldo-' . $tramite->numero_seguimiento,
+            'El trámite no tiene un archivo de respaldo asociado.',
+            'El archivo de respaldo no se encuentra disponible en el servidor.'
+        );
+    }
+
+    /**
+     * Descarga protegida de la resolución adjunta al trámite.
+     */
+    public function resolucion(Tramite $tramite): BinaryFileResponse|JsonResponse
+    {
+        $this->authorize('descargarResolucion', $tramite);
+
+        return ArchivoService::respuestaArchivo(
+            $tramite->archivo_resolucion,
+            ['certificaciones_resueltas'],
+            ['pdf'],
+            'resolucion-' . $tramite->numero_seguimiento,
+            'El trámite no tiene una resolución adjunta.',
+            'El archivo de resolución no se encuentra disponible en el servidor.'
+        );
     }
 
     /**

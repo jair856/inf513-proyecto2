@@ -11,6 +11,7 @@ use App\Models\Tramite;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\AuthorizationTestHelper;
 
 dataset('authorization endpoints', \Tests\Support\AuthorizationRouteMatrix::pestDataset());
@@ -28,6 +29,9 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
     $this->app->storagePath('app/backups');
     \Illuminate\Support\Facades\File::ensureDirectoryExists($this->app->storagePath('app/backups'));
     file_put_contents($this->app->storagePath('app/backups/qa.zip'), 'qa');
+
+    Storage::disk('local')->put('public/respaldos_tramites/qa.pdf', "%PDF-1.4\n%%EOF\n");
+    Storage::disk('local')->put('public/certificaciones_resueltas/qa.pdf', "%PDF-1.4\n%%EOF\n");
 
     $run = function (string $cargo) use ($endpoint, $allowedCargos, $allowedStatus, $docente, $target, $backup): void {
         $actor = AuthorizationTestHelper::authenticate($cargo, $docente, false);
@@ -53,10 +57,18 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'tipo' => 'comunicado', 'titulo' => 'QA', 'contenido' => 'Prueba',
             'estado' => $endpoint === 'avisos.editar-propio' ? 'borrador' : 'pendiente_aprobacion', 'redactado_por' => $actor->id,
         ]);
+        $archivoRespaldo = $endpoint === 'tramites.respaldo'
+            ? '/storage/respaldos_tramites/qa.pdf'
+            : null;
+        $archivoResolucion = $endpoint === 'tramites.resolucion'
+            ? '/storage/certificaciones_resueltas/qa.pdf'
+            : null;
         $tramite = Tramite::create([
             'numero_seguimiento' => 'QA-'.bin2hex(random_bytes(5)), 'docente_id' => $docente->id,
             'tipo' => $endpoint === 'tramites.resolver-reclamo' ? 'reclamo_daf' : 'certificacion_gremial', 'tipo_certificacion' => 'Trabajo', 'motivo' => 'Motivo de prueba',
             'meses_reclamados' => [1],
+            'archivo_respaldo' => $archivoRespaldo,
+            'archivo_resolucion' => $archivoResolucion,
             'estado' => 'recibido',
         ]);
 
@@ -110,6 +122,8 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'tramites.resolver-certificacion' => $this->post("/api/tramites/{$tramite->id}/resolver-certificacion", ['archivo_resolucion' => UploadedFile::fake()->create('resolucion.pdf', 1, 'application/pdf')]),
             'tramites.resolver-reclamo' => $this->postJson("/api/tramites/{$tramite->id}/resolver-reclamo", ['resultado_reclamo' => 'corregido', 'respuesta' => 'Se verificó y corrigió el aporte']),
             'tramites.rechazar' => $this->postJson("/api/tramites/{$tramite->id}/rechazar", ['respuesta' => 'No corresponde según antecedentes']),
+            'tramites.respaldo' => $this->get("/api/tramites/{$tramite->id}/respaldo"),
+            'tramites.resolucion' => $this->get("/api/tramites/{$tramite->id}/resolucion"),
         };
 
         $expected = $endpoint === 'notificaciones.marcar-ajena'

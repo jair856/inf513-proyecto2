@@ -63,4 +63,29 @@ class TramitePolicy
             ? Response::allow()
             : Response::deny('Acceso denegado.');
     }
+
+    public function descargarRespaldo(User $user, Tramite $tramite): Response
+    {
+        return $this->puedeDescargarArchivo($user, $tramite)
+            ? Response::allow()
+            : Response::deny('Acceso denegado: no tiene permiso para descargar este archivo.');
+    }
+
+    public function descargarResolucion(User $user, Tramite $tramite): Response
+    {
+        return $this->puedeDescargarArchivo($user, $tramite)
+            ? Response::allow()
+            : Response::deny('Acceso denegado: no tiene permiso para descargar este archivo.');
+    }
+
+    private function puedeDescargarArchivo(User $user, Tramite $tramite): bool
+    {
+        if ($user->isPresidente() || $user->isSecretarioGeneral()) {
+            return true;
+        }
+
+        return $user->isDocenteAfiliado()
+            && $user->docente_id !== null
+            && (int) $user->docente_id === (int) $tramite->docente_id;
+    }
 }

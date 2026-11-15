@@ -105,6 +105,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/certificacion', [TramiteController::class, 'solicitarCertificacion']); // HU-48
         Route::post('/reclamo', [TramiteController::class, 'registrarReclamo']); // HU-49
 
+        // Descargas protegidas de archivos adjuntos
+        Route::get('/{tramite}/respaldo', [TramiteController::class, 'respaldo'])->name('tramites.respaldo');
+        Route::get('/{tramite}/resolucion', [TramiteController::class, 'resolucion'])->name('tramites.resolucion');
+
         // Secretaría General
         Route::get('/bandeja', [TramiteController::class, 'bandeja']); // HU-51
         Route::post('/{tramite}/iniciar-revision', [TramiteController::class, 'iniciarRevision']); // HU-51

@@ -64,6 +64,8 @@ final class AuthorizationRouteMatrix
             'tramites.resolver-certificacion' => ['method' => 'POST', 'uri' => 'api/tramites/{tramite}/resolver-certificacion', 'roles' => ['secretario_general'], 'status' => 200],
             'tramites.resolver-reclamo' => ['method' => 'POST', 'uri' => 'api/tramites/{tramite}/resolver-reclamo', 'roles' => ['secretario_general'], 'status' => 200],
             'tramites.rechazar' => ['method' => 'POST', 'uri' => 'api/tramites/{tramite}/rechazar', 'roles' => ['presidente', 'secretario_general'], 'status' => 200],
+            'tramites.respaldo' => ['method' => 'GET', 'uri' => 'api/tramites/{tramite}/respaldo', 'roles' => ['presidente', 'secretario_general', 'docente_afiliado'], 'status' => 200],
+            'tramites.resolucion' => ['method' => 'GET', 'uri' => 'api/tramites/{tramite}/resolucion', 'roles' => ['presidente', 'secretario_general', 'docente_afiliado'], 'status' => 200],
         ];
     }
 
