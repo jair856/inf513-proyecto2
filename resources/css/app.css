@@ -614,3 +614,31 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
   }
   .stat-card:hover { box-shadow: var(--shadow-card); }
 }
+
+/* =============================================
+   SKIP LINK (accesibilidad)
+   ============================================= */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 16px;
+  z-index: 10000;
+  background: var(--color-primary);
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* =============================================
+   BLOQUEO DE SCROLL CON CAJÓN ABIERTO
+   ============================================= */
+.sidebar-body-lock {
+  overflow: hidden;
+}

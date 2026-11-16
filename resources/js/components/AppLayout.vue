@@ -1,17 +1,53 @@
 <template>
+  <!-- Enlace de accesibilidad: saltar al contenido principal -->
+  <a href="#main-content" class="skip-link">Saltar al contenido</a>
+
   <div class="layout-container">
     <!-- BARRA LATERAL (SIDEBAR) -->
-    <aside class="sidebar-executive" :class="{ 'sidebar-open': mobileOpen }">
-      <!-- Identidad y Marca Superior -->
+    <aside
+      id="sidebar"
+      class="sidebar-executive"
+      :class="{ 'sidebar-open': mobileOpen }"
+    >
+      <!-- Cabecera: logo + botón cerrar -->
       <div class="sidebar-header">
         <div class="brand-box">
-          <div class="brand-text">
-            <h1 class="brand-title">AUPFICH</h1>
-            <p class="brand-sub">Asociación Universitaria de Profesores de la Facultad Integral del Chaco</p>
+          <img
+            :src="logoUrl"
+            alt="AUP, Asociación Universitaria de Profesores FICH-UAGRM"
+            class="sidebar-logo"
+            width="120"
+            height="120"
+          />
+        </div>
+        <button
+          class="d-lg-none btn-close-sidebar"
+          aria-label="Cerrar menú"
+          ref="btnCerrarRef"
+          @click="closeSidebar"
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Bloque usuario y cambio de cargo (visible en todos los tamaños) -->
+      <div class="sidebar-user-block">
+        <div class="sidebar-user-info">
+          <div class="user-avatar-sidebar">{{ userInitial }}</div>
+          <div class="user-details">
+            <div class="user-name">{{ auth.user?.name }}</div>
+            <div class="user-cargo">{{ cargoLabel(auth.user?.cargo) }}</div>
           </div>
         </div>
-        <button class="d-lg-none btn-close-sidebar" @click="mobileOpen = false">
-          <i class="bi bi-x-lg"></i>
+        <button
+          v-if="auth.hasDirectivaRole"
+          type="button"
+          class="btn-switch-role"
+          :title="auth.isDocenteAfiliado ? 'Cambiar a ' + cargoLabel(auth.user?.cargo_institucional) : 'Cambiar a Docente Afiliado'"
+          @click="cambiarRolActivo"
+        >
+          <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+          <span>{{ auth.isDocenteAfiliado ? cargoLabel(auth.user?.cargo_institucional) : 'Modo Docente' }}</span>
         </button>
       </div>
 
@@ -19,116 +55,116 @@
       <nav class="sidebar-nav">
         <!-- ROL: PRESIDENTE -->
         <template v-if="auth.isPresidente">
-          <div class="nav-section-title">SEGURIDAD Y SISTEMA</div>
-          <router-link to="/usuarios" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-shield-lock-fill"></i>
+          <div class="nav-section-title">Seguridad y Sistema</div>
+          <router-link to="/usuarios" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
             <span>Usuarios y Cargos</span>
           </router-link>
-          <router-link to="/backups" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-hdd-network-fill"></i>
+          <router-link to="/backups" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-hdd-network-fill" aria-hidden="true"></i>
             <span>Copias de Seguridad</span>
           </router-link>
 
-          <div class="nav-section-title mt-3">FINANZAS Y CONTROL</div>
-          <router-link to="/finanzas/egresos" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-check-circle-fill"></i>
+          <div class="nav-section-title">Finanzas y Control</div>
+          <router-link to="/finanzas/egresos" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
             <span>Autorización de Egresos</span>
           </router-link>
 
-          <div class="nav-section-title mt-3">GESTIÓN GREMIAL</div>
-          <router-link to="/documentos" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-folder2-open"></i>
+          <div class="nav-section-title">Gestión Gremial</div>
+          <router-link to="/documentos" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i>
             <span>Gestión Documental</span>
           </router-link>
-          <router-link to="/comunicacion/pendientes" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-megaphone-fill"></i>
+          <router-link to="/comunicacion/pendientes" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
             <span>Aprobación de Avisos</span>
           </router-link>
-          <router-link to="/padron" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-people-fill"></i>
+          <router-link to="/padron" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-people-fill" aria-hidden="true"></i>
             <span>Padrón de Docentes</span>
           </router-link>
-          <router-link to="/tramites/bandeja" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-inbox-fill"></i>
+          <router-link to="/tramites/bandeja" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-inbox-fill" aria-hidden="true"></i>
             <span>Bandeja de Trámites</span>
           </router-link>
-          <router-link to="/calendario" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-calendar3"></i>
+          <router-link to="/calendario" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
             <span>Calendario Institucional</span>
           </router-link>
         </template>
 
         <!-- ROL: SECRETARIO/A GENERAL -->
         <template v-else-if="auth.isSecretarioGeneral">
-          <div class="nav-section-title">ADMINISTRACIÓN GENERAL</div>
-          <router-link to="/padron" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-people-fill"></i>
+          <div class="nav-section-title">Administración General</div>
+          <router-link to="/padron" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-people-fill" aria-hidden="true"></i>
             <span>Padrón de Afiliados</span>
           </router-link>
-          <router-link to="/documentos" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-folder2-open"></i>
+          <router-link to="/documentos" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i>
             <span>Actas y Resoluciones</span>
           </router-link>
-          <router-link to="/comunicacion/redaccion" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-megaphone-fill"></i>
+          <router-link to="/comunicacion/redaccion" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
             <span>Redacción de Avisos</span>
           </router-link>
-          <router-link to="/tramites/bandeja" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-inbox-fill"></i>
+          <router-link to="/tramites/bandeja" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-inbox-fill" aria-hidden="true"></i>
             <span>Bandeja de Trámites</span>
           </router-link>
-          <router-link to="/finanzas/egresos" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-cash-stack"></i>
+          <router-link to="/finanzas/egresos" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-cash-stack" aria-hidden="true"></i>
             <span>Egresos</span>
           </router-link>
-          <router-link to="/calendario" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-calendar3"></i>
+          <router-link to="/calendario" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
             <span>Calendario Institucional</span>
           </router-link>
         </template>
 
         <!-- ROL: SECRETARIO/A DE HACIENDA -->
         <template v-else-if="auth.isSecretarioHacienda">
-          <div class="nav-section-title">TESORERÍA Y FINANZAS</div>
-          <router-link to="/finanzas/planilla-daf" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-receipt-cutoff"></i>
-            <span>Planilla DAF & Cierre</span>
+          <div class="nav-section-title">Tesorería y Finanzas</div>
+          <router-link to="/finanzas/planilla-daf" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+            <span>Planilla DAF &amp; Cierre</span>
           </router-link>
-          <router-link to="/finanzas/egresos" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-cash-stack"></i>
+          <router-link to="/finanzas/egresos" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-cash-stack" aria-hidden="true"></i>
             <span>Solicitud de Egresos</span>
           </router-link>
-          <router-link to="/documentos" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-graph-up-arrow"></i>
+          <router-link to="/documentos" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
             <span>Balances y Reportes</span>
           </router-link>
-          <router-link to="/padron" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-people-fill"></i>
+          <router-link to="/padron" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-people-fill" aria-hidden="true"></i>
             <span>Consulta de Padrón</span>
           </router-link>
-          <router-link to="/calendario" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-calendar3"></i>
+          <router-link to="/calendario" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
             <span>Calendario Institucional</span>
           </router-link>
         </template>
 
         <!-- ROL: DOCENTE AFILIADO -->
         <template v-else-if="auth.isDocenteAfiliado">
-          <div class="nav-section-title">PORTAL DEL DOCENTE</div>
-          <router-link to="/mis-aportes" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-wallet2"></i>
+          <div class="nav-section-title">Portal del Docente</div>
+          <router-link to="/mis-aportes" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-wallet2" aria-hidden="true"></i>
             <span>Mis Aportes</span>
           </router-link>
-          <router-link to="/documentos" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-file-earmark-pdf-fill"></i>
+          <router-link to="/documentos" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
             <span>Documentos Públicos</span>
           </router-link>
-          <router-link to="/calendario" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-calendar3"></i>
+          <router-link to="/calendario" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
             <span>Calendario Institucional</span>
           </router-link>
-          <router-link to="/mis-tramites" class="nav-item-link" @click="mobileOpen = false">
-            <i class="bi bi-journal-text"></i>
+          <router-link to="/mis-tramites" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-journal-text" aria-hidden="true"></i>
             <span>Mis Trámites</span>
           </router-link>
         </template>
@@ -140,9 +176,8 @@
           type="button"
           class="btn-sidebar-logout"
           @click="auth.logout()"
-          title="Cerrar Sesión"
         >
-          <i class="bi bi-box-arrow-right"></i>
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
           <span>Cerrar Sesión</span>
         </button>
       </div>
@@ -152,7 +187,7 @@
     <div
       v-if="mobileOpen"
       class="sidebar-overlay d-lg-none"
-      @click="mobileOpen = false"
+      @click="closeSidebar"
     ></div>
 
     <!-- ÁREA PRINCIPAL (CONTENIDO DERECHO) -->
@@ -161,16 +196,20 @@
       <header class="topbar-executive">
         <div class="d-flex align-items-center gap-3">
           <button
-            class="btn btn-icon d-lg-none text-navy"
+            ref="btnAbrirRef"
+            class="btn-menu-toggle d-lg-none"
             type="button"
-            @click="mobileOpen = !mobileOpen"
+            :aria-expanded="mobileOpen"
+            aria-controls="sidebar"
+            @click="openSidebar"
           >
-            <i class="bi bi-list fs-3"></i>
+            <i class="bi bi-list" aria-hidden="true"></i>
+            <span>Menú</span>
           </button>
         </div>
 
         <!-- Acciones Rápidas Superior -->
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
           <!-- Campana de Notificaciones (SRV-02) -->
           <div class="position-relative">
             <!-- Backdrop invisible para cerrar al hacer clic afuera -->
@@ -184,14 +223,15 @@
             <button
               class="btn btn-icon text-secondary position-relative"
               type="button"
+              aria-label="Notificaciones"
+              :aria-expanded="showNotifDropdown"
               style="z-index: 1045;"
               @click="showNotifDropdown = !showNotifDropdown"
             >
-              <i class="bi bi-bell fs-5"></i>
+              <i class="bi bi-bell fs-5" aria-hidden="true"></i>
               <span
                 v-if="noLeidas > 0"
-                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white"
-                style="font-size: 0.65rem;"
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white notif-badge"
               >
                 {{ noLeidas }}
               </span>
@@ -204,7 +244,7 @@
               style="z-index: 1050;"
             >
               <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
-                <span class="fw-bold small text-navy"><i class="bi bi-bell-fill me-1"></i>Notificaciones</span>
+                <span class="fw-bold small text-navy"><i class="bi bi-bell-fill me-1" aria-hidden="true"></i>Notificaciones</span>
                 <button
                   v-if="notificaciones.length > 0"
                   class="btn btn-link btn-sm p-0 text-decoration-none small text-muted"
@@ -215,10 +255,11 @@
               </div>
 
               <div class="notif-scroll">
-                <div
+                <button
                   v-for="n in notificaciones"
                   :key="n.id"
-                  class="p-2 border-bottom notif-item-row"
+                  type="button"
+                  class="notif-item-btn"
                   :class="{ 'unread': !n.leido }"
                   @click="handleNotifClick(n)"
                 >
@@ -227,7 +268,7 @@
                     <small class="text-muted text-xs">{{ formatTime(n.created_at) }}</small>
                   </div>
                   <div class="small text-secondary text-truncate">{{ n.mensaje }}</div>
-                </div>
+                </button>
 
                 <div v-if="notificaciones.length === 0" class="p-4 text-center text-muted small">
                   No tienes notificaciones pendientes.
@@ -236,36 +277,17 @@
             </div>
           </div>
 
-          <!-- Perfil rápido -->
-          <div class="d-flex align-items-center gap-2 border-start ps-3">
+          <!-- Avatar -->
+          <div class="d-flex align-items-center border-start ps-2">
             <div class="user-avatar-circle small-avatar">
               {{ userInitial }}
-            </div>
-            <div class="d-none d-md-block text-start lh-1">
-              <div class="fw-semibold small text-navy mb-1">{{ auth.user?.name }}</div>
-              <div class="d-flex align-items-center gap-1">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle text-xs py-0 px-2 fw-medium">
-                  {{ cargoLabel(auth.user?.cargo) }}
-                </span>
-                <button
-                  v-if="auth.hasDirectivaRole"
-                  type="button"
-                  class="btn btn-link btn-xs p-0 text-muted text-decoration-none ms-1"
-                  style="font-size: 0.72rem;"
-                  :title="auth.isDocenteAfiliado ? 'Cambiar a ' + cargoLabel(auth.user?.cargo_institucional) : 'Cambiar a Docente Afiliado'"
-                  @click="cambiarRolActivo"
-                >
-                  <i class="bi bi-arrow-left-right text-primary me-1"></i>
-                  <span class="text-primary fw-semibold">{{ auth.isDocenteAfiliado ? cargoLabel(auth.user?.cargo_institucional) : 'Modo Docente' }}</span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
       </header>
 
       <!-- Contenedor de la Vista Actual -->
-      <main class="page-content-wrapper">
+      <main id="main-content" class="page-content-wrapper">
         <router-view></router-view>
       </main>
     </div>
@@ -273,7 +295,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore, api } from '@/stores/auth';
 
@@ -283,6 +305,18 @@ const router = useRouter();
 const mobileOpen = ref(false);
 const showNotifDropdown = ref(false);
 const notificaciones = ref<any[]>([]);
+const btnAbrirRef = ref<HTMLElement | null>(null);
+const btnCerrarRef = ref<HTMLElement | null>(null);
+
+// Guardaremos el removeGuard para limpieza
+let removeAfterEach: (() => void) | null = null;
+
+// URL del logo: quita la barra final de basePath antes de concatenar
+const logoUrl = computed(() => {
+  const cfg = (window as any).APP_CONFIG;
+  const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
+  return base + '/images/logo.png';
+});
 
 const userInitial = computed(() => {
   return auth.user?.name ? auth.user.name.charAt(0).toUpperCase() : 'U';
@@ -304,6 +338,36 @@ const cargoLabel = (cargo?: string) => {
       return 'Docente Afiliado';
     default:
       return cargo || 'Usuario';
+  }
+};
+
+// Bloquea el scroll del body al abrir el cajón y lo libera al cerrar
+const lockBody = () => { document.body.classList.add('sidebar-body-lock'); };
+const unlockBody = () => { document.body.classList.remove('sidebar-body-lock'); };
+
+const openSidebar = () => {
+  mobileOpen.value = true;
+  lockBody();
+  // Mueve el foco al botón de cerrar en el próximo tick
+  setTimeout(() => { btnCerrarRef.value?.focus(); }, 50);
+};
+
+const closeSidebar = () => {
+  mobileOpen.value = false;
+  unlockBody();
+  // Devuelve el foco al botón de menú
+  setTimeout(() => { btnAbrirRef.value?.focus(); }, 50);
+};
+
+// Cierra el cajón y/o notificaciones con Escape
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') {
+    if (showNotifDropdown.value) {
+      showNotifDropdown.value = false;
+    }
+    if (mobileOpen.value) {
+      closeSidebar();
+    }
   }
 };
 
@@ -366,10 +430,23 @@ const formatTime = (dateStr: string) => {
 
 onMounted(() => {
   cargarNotificaciones();
-  router.afterEach(() => {
-    mobileOpen.value = false;
+  document.addEventListener('keydown', handleKeydown);
+  removeAfterEach = router.afterEach(() => {
+    if (mobileOpen.value) {
+      mobileOpen.value = false;
+      unlockBody();
+    }
     showNotifDropdown.value = false;
   });
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleKeydown);
+  if (removeAfterEach) {
+    removeAfterEach();
+    removeAfterEach = null;
+  }
+  unlockBody();
 });
 </script>
 
@@ -377,84 +454,150 @@ onMounted(() => {
 .layout-container {
   display: flex;
   min-height: 100vh;
-  background-color: #f8fafc;
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  background-color: var(--color-bg);
 }
 
-/* SIDEBAR ESTILO EJECUTIVO */
+/* SIDEBAR */
 .sidebar-executive {
   width: 260px;
-  background: linear-gradient(180deg, #0f1e36 0%, #152943 100%);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   position: fixed;
   top: 0;
   left: 0;
   bottom: 0;
-  z-index: 1050;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
-  transition: transform 0.25s ease;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1060;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease;
 }
 
 .sidebar-header {
-  padding: 22px 16px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  text-align: center;
+  justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .brand-box {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  width: 100%;
 }
 
-.brand-text {
-  text-align: center;
-  width: 100%;
-}
-
-.brand-title {
-  color: #ffffff;
-  font-size: 1.35rem;
-  font-weight: 800;
-  margin: 0 0 4px 0;
-  line-height: 1.1;
-  letter-spacing: 1.5px;
-  text-align: center;
-}
-
-.brand-sub {
-  color: #94a3b8;
-  font-size: 0.68rem;
-  margin: 0;
-  font-weight: 500;
-  line-height: 1.35;
-  text-align: center;
-  padding: 0 4px;
+.sidebar-logo {
+  max-width: 120px;
+  height: auto;
+  display: block;
 }
 
 .btn-close-sidebar {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
   background: none;
   border: none;
-  color: #94a3b8;
-  font-size: 1.3rem;
+  color: var(--color-muted);
+  font-size: 1.25rem;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
 }
 
+.btn-close-sidebar:hover {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Bloque usuario y cambio de cargo */
+.sidebar-user-block {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.sidebar-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.user-avatar-sidebar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-info-bg);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.user-details {
+  flex: 1;
+  overflow: hidden;
+}
+
+.user-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.user-cargo {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-switch-role {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--color-info-bg);
+  border: 1.5px solid var(--color-primary);
+  border-radius: 8px;
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-switch-role:hover {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* NAV */
 .sidebar-nav {
   flex: 1;
-  padding: 16px 12px;
+  min-height: 0;
+  padding: 12px 10px;
   overflow-y: auto;
 }
 
@@ -462,30 +605,30 @@ onMounted(() => {
   width: 4px;
 }
 .sidebar-nav::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--color-border);
   border-radius: 4px;
 }
 
 .nav-section-title {
-  color: #64748b;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  padding: 4px 10px 8px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 8px 10px 4px;
 }
 
 .nav-item-link {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
-  color: #cbd5e1;
+  padding: 0 14px;
+  min-height: 44px;
+  color: var(--color-text);
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 500;
   border-radius: 8px;
-  margin-bottom: 3px;
-  transition: all 0.18s ease;
+  margin-bottom: 2px;
+  transition: background-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
 }
 
@@ -493,45 +636,49 @@ onMounted(() => {
   font-size: 1.1rem;
   width: 20px;
   text-align: center;
-  color: #94a3b8;
-  transition: color 0.18s ease;
+  color: var(--color-muted);
+  flex-shrink: 0;
+  transition: color 0.15s ease;
 }
 
 .nav-item-link:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: var(--color-bg);
+  color: var(--color-primary);
 }
 
 .nav-item-link:hover i {
-  color: #c9a84c;
+  color: var(--color-primary);
 }
 
 .nav-item-link.router-link-active {
-  background: rgba(201, 168, 76, 0.16);
-  color: #ffffff;
+  background: var(--color-info-bg);
+  color: var(--color-primary);
   font-weight: 600;
-  border-left: 3px solid #c9a84c;
+  border-left: 3px solid var(--color-primary);
+  padding-left: 11px;
 }
 
 .nav-item-link.router-link-active i {
-  color: #eab308;
+  color: var(--color-primary);
 }
 
+/* PIE DEL SIDEBAR */
 .sidebar-footer {
-  padding: 14px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
 }
 
 .btn-sidebar-logout {
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  color: #fca5a5;
-  font-size: 0.88rem;
+  background: transparent;
+  border: 1.5px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
   font-weight: 600;
   border-radius: 8px;
-  padding: 9px 14px;
-  transition: all 0.2s ease;
+  padding: 0 14px;
+  min-height: 44px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -545,14 +692,14 @@ onMounted(() => {
 }
 
 .btn-sidebar-logout:hover {
-  background: #dc2626;
-  border-color: #dc2626;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 /* ÁREA DERECHA */
 .main-wrapper {
+  min-width: 0;
   flex: 1;
   margin-left: 260px;
   display: flex;
@@ -562,32 +709,57 @@ onMounted(() => {
 
 .topbar-executive {
   height: 64px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 28px;
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1050;
 }
 
 .text-navy {
-  color: #0f1e36 !important;
+  color: var(--color-text) !important;
 }
 
 .text-xs {
-  font-size: 0.72rem;
+  font-size: 0.875rem;
+}
+
+/* Botón de menú hamburguesa con texto visible */
+.btn-menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1.5px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0 12px;
+  min-height: 44px;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-menu-toggle i {
+  font-size: 1.25rem;
+}
+
+.btn-menu-toggle:hover {
+  background-color: var(--color-bg);
 }
 
 .user-avatar-circle {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background-color: #f8fafc;
-  border: 1.5px solid #cbd5e1;
-  color: #334155;
+  background-color: var(--color-info-bg);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-primary);
   font-weight: 700;
   font-size: 0.95rem;
   display: flex;
@@ -605,25 +777,40 @@ onMounted(() => {
 .btn-icon {
   background: none;
   border: none;
-  padding: 6px;
+  padding: 0;
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color 0.15s ease;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .btn-icon:hover {
-  background-color: #f1f5f9;
+  background-color: var(--color-bg);
 }
 
 /* NOTIFICACIONES */
 .notif-box {
+  right: 0;
+  left: auto;
   width: 320px;
   max-width: calc(100vw - 32px);
   border-radius: 12px;
   overflow: hidden;
+}
+
+@media (max-width: 575.98px) {
+  .notif-box {
+    position: fixed;
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: none;
+  }
 }
 
 .notif-scroll {
@@ -631,17 +818,34 @@ onMounted(() => {
   overflow-y: auto;
 }
 
-.notif-item-row {
+.notif-item-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  padding: 10px 12px;
+  min-height: 44px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color 0.15s ease;
 }
 
-.notif-item-row:hover {
-  background-color: #f8fafc;
+.notif-item-btn:hover {
+  background-color: var(--color-bg);
 }
 
-.notif-item-row.unread {
-  background-color: #eff6ff;
+.notif-item-btn.unread {
+  background-color: var(--color-info-bg);
+}
+
+.notif-badge {
+  font-size: 0.875rem;
+  min-width: 18px;
+  min-height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* RESPONSIVE */
@@ -662,7 +866,7 @@ onMounted(() => {
     position: fixed;
     inset: 0;
     background: rgba(15, 30, 54, 0.5);
-    z-index: 1040;
+    z-index: 1055;
     backdrop-filter: blur(2px);
   }
 

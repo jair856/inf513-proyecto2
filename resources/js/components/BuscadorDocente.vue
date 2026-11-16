@@ -127,7 +127,7 @@ defineExpose({
 <style scoped>
 .buscador-container {
   position: relative;
-  z-index: 1050;
+  z-index: 30;
 }
 .search-dropdown {
   position: absolute;
