@@ -247,6 +247,83 @@ table.aup-table tbody tr { transition: background-color var(--transition); }
 table.aup-table tbody tr:hover { background: var(--color-bg); }
 table.aup-table tbody tr:last-child td { border-bottom: none; }
 
+@media (max-width: 575.98px) {
+  .tabla-tarjetas thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .tabla-tarjetas,
+  .tabla-tarjetas tbody,
+  .tabla-tarjetas tr,
+  .tabla-tarjetas td {
+    display: block;
+    width: 100%;
+  }
+  .tabla-tarjetas tr {
+    width: auto;
+    margin: 12px;
+    padding: 12px 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .tabla-tarjetas > tbody > tr > td {
+    border: 0;
+    box-shadow: none;
+    border-bottom-width: 0;
+    padding: 6px 0;
+  }
+  .table-hover.tabla-tarjetas > tbody > tr:hover > * {
+    box-shadow: none;
+  }
+  .tabla-tarjetas td.ps-3,
+  .tabla-tarjetas td.pe-3 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .tabla-tarjetas td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+  }
+  .tabla-tarjetas td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 40%;
+    color: var(--color-muted);
+    font-weight: 600;
+    text-align: left;
+  }
+  .tabla-tarjetas td[data-label] > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .tabla-tarjetas td:not([data-label]):not(.celda-acciones) {
+    display: block;
+    text-align: center;
+  }
+  .tabla-tarjetas td:not([data-label]):not(.celda-acciones)::before {
+    content: none;
+  }
+  .tabla-tarjetas td.celda-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-start;
+    margin-top: 6px;
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+  }
+  .tabla-tarjetas td.celda-acciones .btn {
+    min-height: var(--control-h);
+    flex: 1 1 auto;
+  }
+}
+
 /* =============================================
    FORMS
    ============================================= */

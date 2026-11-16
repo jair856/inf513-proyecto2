@@ -67,7 +67,7 @@
     <div class="card shadow-sm border-0 rounded-3">
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
                 <th class="ps-3">Nº Registro</th>
@@ -89,28 +89,32 @@
 
               <!-- DATOS -->
               <tr v-else-if="docentes.length > 0" v-for="d in docentes" :key="d.id">
-                <td class="ps-3 font-monospace small fw-bold">{{ d.codigo_docente }}</td>
-                <td>
-                  <div class="fw-semibold text-dark">{{ d.nombres }} {{ d.apellidos }}</div>
-                  <small class="text-muted">{{ d.email }}</small>
+                <td class="ps-3 font-monospace small fw-bold" data-label="Nº Registro">{{ d.codigo_docente }}</td>
+                <td data-label="Docente">
+                  <div>
+                    <div class="fw-semibold text-dark">{{ d.nombres }} {{ d.apellidos }}</div>
+                    <small class="text-muted">{{ d.email }}</small>
+                  </div>
                 </td>
-                <td class="small">{{ d.carrera }}</td>
-                <td class="small">
-                  <div><i class="bi bi-telephone text-muted me-1"></i>{{ d.celular }}</div>
-                  <div class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
+                <td class="small" data-label="Carrera / Área">{{ d.carrera }}</td>
+                <td class="small" data-label="Contacto">
+                  <div>
+                    <div><i class="bi bi-telephone text-muted me-1"></i>{{ d.celular }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
+                  </div>
                 </td>
-                <td>
+                <td data-label="Estado">
                   <span class="badge" :class="d.estado === 'activo' ? 'bg-success' : 'bg-secondary'">
                     {{ d.estado === 'activo' ? 'Activo' : 'Inactivo' }}
                   </span>
                 </td>
-                <td class="text-end pe-3" v-if="auth.isSecretarioGeneral || auth.isPresidente">
+                <td class="text-end pe-3 celda-acciones" v-if="auth.isSecretarioGeneral || auth.isPresidente">
                   <button
                     class="btn btn-outline-primary btn-sm me-1"
                     title="Historial de cambios de estado"
                     @click="verHistorial(d)"
                   >
-                    <i class="bi bi-clock-history"></i>
+                    <i class="bi bi-clock-history" aria-hidden="true"></i> Historial
                   </button>
                   <button
                     v-if="auth.isSecretarioGeneral"
@@ -119,7 +123,7 @@
                     :title="d.estado === 'activo' ? 'Pasar a Inactivo' : 'Pasar a Activo'"
                     @click="openCambioEstadoModal(d)"
                   >
-                    <i class="bi" :class="d.estado === 'activo' ? 'bi-person-dash' : 'bi-person-check'"></i>
+                    <i class="bi" :class="d.estado === 'activo' ? 'bi-person-dash' : 'bi-person-check'" aria-hidden="true"></i>
                     {{ d.estado === 'activo' ? 'Inactivar' : 'Activar' }}
                   </button>
                 </td>
