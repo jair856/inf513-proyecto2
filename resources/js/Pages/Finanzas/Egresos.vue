@@ -51,7 +51,7 @@
     </div>
 
     <!-- Filtros de Estado -->
-    <div class="d-flex gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2 mb-3">
       <button
         class="btn btn-sm"
         :class="filtroEstado === '' ? 'btn-navy' : 'btn-outline-secondary'"
