@@ -31,7 +31,7 @@
     <div class="card shadow-sm border-0 rounded-3">
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
                 <th class="ps-3">N° Seguimiento</th>
@@ -53,14 +53,17 @@
 
               <!-- DATOS -->
               <tr v-else-if="tramites.length > 0" v-for="t in tramites" :key="t.id">
-                <td class="ps-3 font-monospace small fw-bold text-primary">{{ t.numero_seguimiento }}</td>
-                <td>
+                <td class="ps-3 font-monospace small fw-bold text-primary" data-label="N° Seguimiento">{{ t.numero_seguimiento }}</td>
+                <td data-label="Tipo de Trámite">
+                  <div>
                   <span class="badge" :class="t.tipo === 'certificacion_gremial' ? 'bg-primary' : 'bg-warning text-dark'">
                     {{ t.tipo === 'certificacion_gremial' ? 'Certificación Gremial' : 'Reclamo DAF' }}
                   </span>
                   <div v-if="t.tipo_certificacion" class="small text-muted">{{ t.tipo_certificacion }}</div>
+                  </div>
                 </td>
-                <td class="small">
+                <td class="small" data-label="Motivo / Solicitud">
+                  <div>
                   <div>{{ t.motivo }}</div>
                   <div v-if="t.meses_reclamados && t.meses_reclamados.length > 0" class="text-muted small mt-1">
                     Meses reclamados:
@@ -68,17 +71,18 @@
                       Mes {{ m.mes }}/{{ m.gestion }}
                     </span>
                   </div>
+                  </div>
                 </td>
-                <td class="small text-muted">{{ formatDate(t.created_at) }}</td>
-                <td>
+                <td class="small text-muted" data-label="Fecha Ingreso">{{ formatDate(t.created_at) }}</td>
+                <td data-label="Estado Actual">
                   <span class="badge" :class="estadoBadgeClass(t.estado)">
                     {{ estadoLabel(t.estado) }}
                   </span>
                 </td>
-                <td class="small">
+                <td class="small celda-acciones">
                   <!-- Si está resuelto y tiene archivo de resolución -->
                   <div v-if="t.archivo_resolucion">
-                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" @click="abrirResolucion(t.id)">
+                    <button type="button" class="btn btn-outline-success btn-sm px-2" @click="abrirResolucion(t.id)">
                       <i class="bi bi-file-earmark-pdf me-1"></i>Descargar Certificación
                     </button>
                   </div>
