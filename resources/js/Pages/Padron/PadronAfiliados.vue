@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-person-lines-fill me-2"></i>Padrón de Docentes Afiliados</h4>
-        <p class="text-muted small mb-0">Registro oficial, búsqueda rápida y control de estados de afiliación (HU-07, HU-08, HU-10).</p>
+        <p class="text-muted small mb-0">Registro oficial, búsqueda rápida y control de estados de afiliación.</p>
       </div>
       <button
         v-if="auth.isSecretarioGeneral"
@@ -14,7 +14,7 @@
       </button>
     </div>
 
-    <!-- Buscador Rápido de Docentes (HU-10, CU-07) -->
+    <!-- Buscador Rápido de Docentes -->
     <div class="card shadow-sm border-0 rounded-3 mb-4" style="overflow: visible !important;">
       <div class="card-body p-3" style="overflow: visible !important;">
         <div class="row g-2 align-items-center">
@@ -49,7 +49,7 @@
       <small class="text-muted d-block mt-1">
         El CI registrado será su contraseña inicial de acceso.
       </small>
-      <button type="button" class="btn-close" @click="nuevoDocenteData = null"></button>
+      <button type="button" class="btn-close" aria-label="Cerrar" @click="nuevoDocenteData = null"></button>
     </div>
 
     <!-- Alerta de Error de Carga -->
@@ -100,7 +100,7 @@
                 <td class="small" data-label="Contacto">
                   <div>
                     <div><i class="bi bi-telephone text-muted me-1"></i>{{ d.celular }}</div>
-                    <div class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
+                    <div class="text-muted" style="font-size: var(--text-sm);"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
                   </div>
                 </td>
                 <td data-label="Estado">
@@ -141,14 +141,14 @@
       </div>
     </div>
 
-    <!-- Modal Registrar Nuevo Docente (HU-07, CU-05) -->
+    <!-- Modal Registrar Nuevo Docente -->
     <div v-if="showRegisterModal" class="modal-backdrop-custom">
       <div class="modal-dialog-custom modal-lg shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-primary">
             <i class="bi bi-person-plus-fill me-2"></i>Registrar Nuevo Docente Afiliado
           </h5>
-          <button type="button" class="btn-close" @click="showRegisterModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showRegisterModal = false"></button>
         </div>
 
         <div v-if="modalRegisterError" class="alert alert-danger py-2 small mb-3">
@@ -218,12 +218,12 @@
       </div>
     </div>
 
-    <!-- Modal Cambio de Estado (HU-08, CU-06) -->
+    <!-- Modal Cambio de Estado -->
     <div v-if="showCambioEstadoModal" class="modal-backdrop-custom">
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-primary">Confirmar Cambio de Estado de Afiliación</h5>
-          <button type="button" class="btn-close" @click="showCambioEstadoModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showCambioEstadoModal = false"></button>
         </div>
         <div class="mb-3">
           <p class="small mb-2">
@@ -243,7 +243,7 @@
 
           <label class="form-label small fw-semibold">Motivo del cambio (opcional):</label>
           <textarea class="form-control form-control-sm" rows="3" v-model="motivoCambio" placeholder="Ej: Solicitud de licencia temporal, jubilación, reincorporación..."></textarea>
-          <small class="text-muted d-block mt-1">Este cambio quedará registrado en el historial con fecha y usuario responsable (HU-08).</small>
+          <small class="text-muted d-block mt-1">Este cambio quedará registrado en el historial con fecha y usuario responsable.</small>
         </div>
         <div class="d-flex justify-content-end gap-2 mt-4">
           <button type="button" class="btn btn-secondary btn-sm" @click="showCambioEstadoModal = false">Cancelar</button>
@@ -260,7 +260,7 @@
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-primary">Historial de Estados de Afiliación</h5>
-          <button type="button" class="btn-close" @click="showHistorialModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showHistorialModal = false"></button>
         </div>
         <div class="mb-3">
           <h6 class="fw-bold mb-2">{{ docenteSeleccionado?.nombres }} {{ docenteSeleccionado?.apellidos }}</h6>
