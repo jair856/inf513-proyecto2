@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-folder2-open me-2"></i>Repositorio Documental Institucional</h4>
-        <p class="text-muted small mb-0">Actas, resoluciones y balances oficiales organizados con etiquetas (HU-32 a HU-35).</p>
+        <p class="text-muted small mb-0">Actas, resoluciones y balances oficiales organizados con etiquetas.</p>
       </div>
 
       <button
@@ -15,7 +15,7 @@
       </button>
     </div>
 
-    <!-- Buscador y Filtros (HU-35, CU-17) -->
+    <!-- Buscador y Filtros -->
     <div class="card shadow-sm border-0 rounded-3 mb-4">
       <div class="card-body p-3">
         <div class="row g-2">
@@ -72,7 +72,7 @@
     <div class="card shadow-sm border-0 rounded-3">
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
                 <th class="ps-3">Tipo</th>
@@ -94,17 +94,20 @@
 
               <!-- DATOS -->
               <tr v-else-if="documentos.length > 0" v-for="doc in documentos" :key="doc.id">
-                <td class="ps-3">
+                <td class="ps-3" data-label="Tipo">
                   <span class="badge" :class="tipoBadgeClass(doc.tipo)">
                     {{ tipoLabel(doc.tipo) }}
                   </span>
                 </td>
-                <td>
+                <td data-label="Título del Documento">
+                  <div>
                   <div class="fw-semibold text-dark">{{ doc.titulo }}</div>
                   <small class="text-muted">Publicado por: {{ doc.autor?.name || 'Asociación' }}</small>
+                  </div>
                 </td>
-                <td class="small">{{ formatDate(doc.fecha) }} <span class="badge bg-light text-dark border">{{ doc.gestion }}</span></td>
-                <td>
+                <td class="small" data-label="Fecha / Gestión"><div>{{ formatDate(doc.fecha) }} <span class="badge bg-light text-dark border">{{ doc.gestion }}</span></div></td>
+                <td data-label="Etiquetas">
+                  <div>
                   <span
                     v-for="etiqueta in parseEtiquetas(doc.etiquetas)"
                     :key="etiqueta"
@@ -112,8 +115,9 @@
                   >
                     #{{ etiqueta }}
                   </span>
+                  </div>
                 </td>
-                <td>
+                <td data-label="Condición">
                   <span v-if="doc.es_reservado" class="badge bg-danger">
                     <i class="bi bi-lock-fill me-1"></i>Reservado
                   </span>
@@ -121,19 +125,19 @@
                     <i class="bi bi-globe me-1"></i>Público
                   </span>
                 </td>
-                <td class="text-end pe-3">
+                <td class="text-end pe-3 celda-acciones">
                   <button
                     type="button"
-                    class="btn btn-outline-primary btn-sm me-1 py-0 px-2"
+                    class="btn btn-outline-primary btn-sm me-1 px-2"
                     @click="abrirDocumento(doc.id)"
                   >
                     <i class="bi bi-file-earmark-pdf me-1"></i>Ver PDF
                   </button>
 
-                  <!-- Botón Restringir Reservado (Solo Presidente, HU-32) -->
+                  <!-- Botón Restringir Reservado (Solo Presidente) -->
                   <button
                     v-if="auth.isPresidente"
-                    class="btn btn-sm py-0 px-2"
+                    class="btn btn-sm px-2"
                     :class="doc.es_reservado ? 'btn-outline-success' : 'btn-outline-danger'"
                     :title="doc.es_reservado ? 'Quitar condición de reservado' : 'Marcar como reservado'"
                     @click="openReservadoModal(doc)"
@@ -156,7 +160,7 @@
       </div>
     </div>
 
-    <!-- Modal Publicar Documento (HU-33, HU-34) -->
+    <!-- Modal Publicar Documento -->
     <div v-if="showUploadModal" class="modal-backdrop-custom">
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
@@ -215,7 +219,7 @@
       </div>
     </div>
 
-    <!-- Modal Condición Reservado (HU-32, CU-14) -->
+    <!-- Modal Condición Reservado -->
     <div v-if="showReservadoModal" class="modal-backdrop-custom">
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
