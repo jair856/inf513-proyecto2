@@ -305,6 +305,11 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .tabla-tarjetas td[data-label] .badge {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
   .tabla-tarjetas td:not([data-label]):not(.celda-acciones) {
     display: block;
     text-align: center;
