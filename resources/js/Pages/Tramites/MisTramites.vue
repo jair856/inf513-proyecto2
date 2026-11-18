@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-journal-text me-2"></i>Mis Trámites Gremiales</h4>
-        <p class="text-muted small mb-0">Solicitudes de certificación y reclamos de descuentos ante la DAF (HU-48, HU-49, HU-50).</p>
+        <p class="text-muted small mb-0">Solicitudes de certificación y reclamos de descuentos ante la DAF.</p>
       </div>
 
       <div class="d-flex gap-2">
@@ -109,7 +109,7 @@
       </div>
     </div>
 
-    <!-- Modal Solicitar Certificación Gremial (HU-48, CU-21) -->
+    <!-- Modal Solicitar Certificación Gremial -->
     <div v-if="showCertModal" class="modal-backdrop-custom">
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
@@ -149,7 +149,7 @@
       </div>
     </div>
 
-    <!-- Modal Registrar Reclamo DAF (HU-49, CU-22) -->
+    <!-- Modal Registrar Reclamo DAF -->
     <div v-if="showReclamoModal" class="modal-backdrop-custom">
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
@@ -174,7 +174,7 @@
                 </div>
               </div>
             </div>
-            <small class="text-muted" style="font-size: 0.72rem;">Selecciona uno o varios meses del historial (HU-49).</small>
+            <small class="text-muted" style="font-size: var(--text-sm);">Selecciona uno o varios meses del historial.</small>
           </div>
 
           <div class="mb-3">

@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-wallet2 me-2"></i>Consulta de Mis Aportes</h4>
-        <p class="text-muted small mb-0">Detalle mensual de descuentos realizados por la planilla DAF (HU-17, CU-10).</p>
+        <p class="text-muted small mb-0">Detalle mensual de descuentos realizados por la planilla DAF.</p>
       </div>
 
       <div class="d-flex align-items-center gap-2">
