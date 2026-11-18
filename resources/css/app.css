@@ -293,7 +293,10 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
   }
   .tabla-tarjetas td[data-label]::before {
     content: attr(data-label);
-    flex: 0 0 40%;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    flex: 0 0 auto;
+    max-width: 50%;
     color: var(--color-muted);
     font-weight: 600;
     text-align: left;
