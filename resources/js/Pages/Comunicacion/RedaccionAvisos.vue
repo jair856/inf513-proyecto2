@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-megaphone me-2"></i>Redacción de Comunicados y Convocatorias</h4>
-        <p class="text-muted small mb-0">Emisión de avisos institucionales para aprobación de Presidente (HU-38, HU-39, CU-18).</p>
+        <p class="text-muted small mb-0">Emisión de avisos institucionales para aprobación de Presidente.</p>
       </div>
 
       <button class="btn btn-primary btn-sm" @click="openNuevoModal">
@@ -29,7 +29,7 @@
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
                 <th class="ps-3">Tipo</th>
@@ -51,36 +51,38 @@
 
               <!-- DATOS -->
               <tr v-else-if="avisos.length > 0" v-for="a in avisos" :key="a.id">
-                <td class="ps-3">
+                <td class="ps-3" data-label="Tipo">
                   <span class="badge" :class="getTipoBadgeClass(a.tipo)">
                     {{ getTipoLabel(a.tipo) }}
                   </span>
                 </td>
-                <td>
+                <td data-label="Título">
+                  <div>
                   <div class="fw-semibold small text-dark">{{ a.titulo }}</div>
                   <div class="text-muted small text-truncate" style="max-width: 350px;">{{ a.contenido }}</div>
+                  </div>
                 </td>
-                <td class="small">
+                <td class="small" data-label="Fecha Evento / Publicación">
                   <span v-if="a.fecha_efectiva || a.fecha_evento || a.fecha_publicacion">
                     <i class="bi bi-calendar3 me-1"></i>{{ formatDate(a.fecha_efectiva || a.fecha_evento || a.fecha_publicacion) }}
                   </span>
                   <span v-else class="text-muted">-</span>
                 </td>
-                <td>
+                <td data-label="Estado">
                   <span class="badge" :class="estadoBadgeClass(a.estado)">
                     {{ estadoLabel(a.estado) }}
                   </span>
                 </td>
-                <td class="small">
+                <td class="small" data-label="Observación de Presidente">
                   <div v-if="a.observacion" class="alert alert-danger py-1 px-2 mb-0 small">
                     <i class="bi bi-exclamation-circle me-1"></i>{{ a.observacion }}
                   </div>
                   <span v-else class="text-muted">-</span>
                 </td>
-                <td class="text-end pe-3">
+                <td class="text-end pe-3 celda-acciones">
                   <button
                     v-if="a.estado === 'borrador' || a.estado === 'devuelto'"
-                    class="btn btn-outline-primary btn-sm py-0 px-2"
+                    class="btn btn-outline-primary btn-sm px-2"
                     title="Editar y enviar a aprobación"
                     @click="openEditarModal(a)"
                   >
@@ -137,9 +139,9 @@
             <textarea class="form-control form-control-sm" rows="3" v-model="formAviso.contenido" required placeholder="Texto informativo de la publicación..."></textarea>
           </div>
 
-          <!-- Campos específicos para Convocatoria a Asamblea (HU-39) -->
+          <!-- Campos específicos para Convocatoria a Asamblea -->
           <div v-if="formAviso.tipo === 'convocatoria'" class="p-3 bg-light rounded-3 mb-3 border">
-            <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-people-fill me-1"></i>Datos de la Convocatoria a Asamblea (HU-39)</h6>
+            <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-people-fill me-1"></i>Datos de la Convocatoria a Asamblea</h6>
             <div class="row g-2 mb-2">
               <div class="col-md-4">
                 <label class="form-label small fw-semibold">Fecha del Evento *</label>
@@ -193,7 +195,7 @@
 
           <div class="alert alert-info py-2 small mb-0">
             <i class="bi bi-info-circle me-1"></i>
-            Ninguna publicación se difunde sin la aprobación de Presidente (RN-04). Una vez aprobada, figurará automáticamente en el <strong>Calendario Institucional</strong> y en el portal general para todos los docentes.
+            Ninguna publicación se difunde sin la aprobación de Presidente. Una vez aprobada, figurará automáticamente en el <strong>Calendario Institucional</strong> y en el portal general para todos los docentes.
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
