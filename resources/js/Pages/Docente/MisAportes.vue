@@ -59,7 +59,7 @@
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
                 <th class="ps-3">Mes</th>
@@ -80,21 +80,21 @@
 
               <!-- DATOS -->
               <tr v-else-if="reporteData.meses && reporteData.meses.length > 0" v-for="m in reporteData.meses" :key="m.mes">
-                <td class="ps-3 fw-semibold">{{ m.nombre_mes }}</td>
-                <td class="fw-bold" :class="m.monto > 0 ? 'text-success' : 'text-muted'">
+                <td class="ps-3 fw-semibold" data-label="Mes">{{ m.nombre_mes }}</td>
+                <td class="fw-bold" :class="m.monto > 0 ? 'text-success' : 'text-muted'" data-label="Monto Descontado">
                   Bs {{ Number(m.monto).toFixed(2) }}
                 </td>
-                <td>
+                <td data-label="Estado del Aporte">
                   <span class="badge" :class="estadoBadge(m.estado)">
                     {{ estadoTexto(m.estado) }}
                   </span>
                 </td>
-                <td class="small text-muted">{{ m.fecha_digitacion ? formatDate(m.fecha_digitacion) : '-' }}</td>
-                <td class="text-end pe-3">
+                <td class="small text-muted" data-label="Fecha de Conciliación">{{ m.fecha_digitacion ? formatDate(m.fecha_digitacion) : '-' }}</td>
+                <td class="text-end pe-3 celda-acciones">
                   <router-link
                     v-if="m.estado !== 'conciliado'"
                     :to="`/mis-tramites?nuevo_reclamo=1&mes=${m.mes}`"
-                    class="btn btn-outline-warning btn-sm py-0 px-2 small text-dark"
+                    class="btn btn-outline-warning btn-sm px-2 text-dark"
                     title="Registrar reclamo ante la DAF por omisión"
                   >
                     <i class="bi bi-exclamation-diamond me-1"></i>Reclamar
