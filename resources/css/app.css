@@ -281,7 +281,9 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
     box-shadow: none;
   }
   .tabla-tarjetas td.ps-3,
-  .tabla-tarjetas td.pe-3 {
+  .tabla-tarjetas td.pe-3,
+  .tabla-tarjetas td.ps-4,
+  .tabla-tarjetas td.pe-4 {
     padding-left: 0 !important;
     padding-right: 0 !important;
   }
