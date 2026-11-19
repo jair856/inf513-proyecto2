@@ -108,6 +108,7 @@
                 <td class="small" data-label="Fecha / Gestión"><div>{{ formatDate(doc.fecha) }} <span class="badge bg-light text-dark border">{{ doc.gestion }}</span></div></td>
                 <td data-label="Etiquetas">
                   <div>
+                  <span v-if="parseEtiquetas(doc.etiquetas).length === 0" class="text-muted">-</span>
                   <span
                     v-for="etiqueta in parseEtiquetas(doc.etiquetas)"
                     :key="etiqueta"
