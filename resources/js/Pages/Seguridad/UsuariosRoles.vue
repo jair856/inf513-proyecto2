@@ -6,7 +6,7 @@
         <h4 class="fw-bold text-navy mb-1">
           <i class="bi bi-people-fill me-2 text-primary"></i>Gestión de Cuentas y Cargos
         </h4>
-        <p class="text-muted small mb-0">Creación de cuentas por cargo y asignación de roles directivos (HU-04, CU-04).</p>
+        <p class="text-muted small mb-0">Creación de cuentas por cargo y asignación de roles directivos.</p>
       </div>
       <div>
         <button class="btn btn-navy shadow-sm d-flex align-items-center gap-2" @click="openCreateModal">
@@ -99,7 +99,7 @@
 
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light text-secondary text-xs text-uppercase">
               <tr>
                 <th class="ps-4 py-3">Nombre</th>
@@ -121,20 +121,20 @@
 
               <!-- DATOS -->
               <tr v-else-if="usuarios.length > 0" v-for="u in usuariosOrdenados" :key="u.id">
-                <td class="ps-4 fw-semibold text-dark">{{ u.name }}</td>
-                <td class="text-secondary small">{{ u.email }}</td>
-                <td>
+                <td class="ps-4 fw-semibold text-dark" data-label="Nombre">{{ u.name }}</td>
+                <td class="text-secondary small" data-label="Correo Electrónico"><span>{{ u.email }}</span></td>
+                <td data-label="Cargo / Rol">
                   <span class="badge rounded-pill fw-medium px-2 py-1 text-xs" :class="cargoBadgeClass(u.cargo)">
                     {{ cargoLabel(u.cargo) }}
                   </span>
                 </td>
-                <td>
+                <td data-label="Docente Vinculado">
                   <span v-if="u.docente" class="text-primary small fw-medium">
                     <i class="bi bi-mortarboard me-1"></i>{{ u.docente.nombres }} {{ u.docente.apellidos }} ({{ u.docente.codigo_docente }})
                   </span>
                   <span v-else class="text-muted small">Sin vincular</span>
                 </td>
-                <td>
+                <td data-label="Estado">
                   <span
                     class="badge rounded-pill fw-medium px-2 py-1 text-xs"
                     :class="u.is_active ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'"
@@ -142,13 +142,13 @@
                     {{ u.is_active ? 'Activa' : 'Inactiva' }}
                   </span>
                 </td>
-                <td class="text-end pe-4">
+                <td class="text-end pe-4 celda-acciones">
                   <button
                     class="btn btn-outline-primary btn-sm me-1 rounded-pill px-2"
                     title="Reasignar Cargo / Rol"
                     @click="openReasignarModal(u)"
                   >
-                    <i class="bi bi-arrow-repeat me-1"></i>Rol
+                    <i class="bi bi-arrow-repeat me-1"></i>Cambiar cargo
                   </button>
                   <button
                     class="btn btn-sm rounded-pill px-2"
@@ -156,7 +156,7 @@
                     :title="u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
                     @click="toggleActivo(u)"
                   >
-                    <i class="bi" :class="u.is_active ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>
+                    <i class="bi me-1" :class="u.is_active ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>{{ u.is_active ? 'Desactivar' : 'Activar' }}
                   </button>
                 </td>
               </tr>
