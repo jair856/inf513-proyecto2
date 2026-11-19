@@ -419,7 +419,7 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
    ============================================= */
 .alert {
   padding: 14px 18px; border-radius: var(--radius-sm);
-  font-size: var(--text-sm); display: flex; align-items: flex-start; gap: 10px;
+  font-size: var(--text-sm); display: block;
   margin-bottom: 16px;
 }
 .alert i { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
@@ -646,6 +646,10 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
 
 .modal-dialog-custom.modal-sm {
   max-width: 400px !important;
+}
+
+.modal-dialog-custom .d-flex.justify-content-end {
+  flex-wrap: wrap;
 }
 
 /* =============================================
