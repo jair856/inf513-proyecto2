@@ -84,10 +84,6 @@
             <i class="bi bi-people-fill" aria-hidden="true"></i>
             <span>Padrón de Docentes</span>
           </router-link>
-          <router-link to="/tramites/bandeja" class="nav-item-link" @click="closeSidebar">
-            <i class="bi bi-inbox-fill" aria-hidden="true"></i>
-            <span>Bandeja de Trámites</span>
-          </router-link>
           <router-link to="/calendario" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-calendar3" aria-hidden="true"></i>
             <span>Calendario Institucional</span>
@@ -108,10 +104,6 @@
           <router-link to="/comunicacion/redaccion" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
             <span>Redacción de Avisos</span>
-          </router-link>
-          <router-link to="/tramites/bandeja" class="nav-item-link" @click="closeSidebar">
-            <i class="bi bi-inbox-fill" aria-hidden="true"></i>
-            <span>Bandeja de Trámites</span>
           </router-link>
           <router-link to="/finanzas/egresos" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-cash-stack" aria-hidden="true"></i>
@@ -162,10 +154,6 @@
           <router-link to="/calendario" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-calendar3" aria-hidden="true"></i>
             <span>Calendario Institucional</span>
-          </router-link>
-          <router-link to="/mis-tramites" class="nav-item-link" @click="closeSidebar">
-            <i class="bi bi-journal-text" aria-hidden="true"></i>
-            <span>Mis Trámites</span>
           </router-link>
         </template>
       </nav>

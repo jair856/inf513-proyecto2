@@ -104,19 +104,6 @@ const routes = [
         name: 'Calendario',
         component: () => import('@/Pages/Docente/CalendarioInstitucional.vue'),
       },
-      // M6: Trámites Gremiales
-      {
-        path: 'mis-tramites',
-        name: 'MisTramites',
-        component: () => import('@/Pages/Tramites/MisTramites.vue'),
-        meta: { roles: ['docente_afiliado'] },
-      },
-      {
-        path: 'tramites/bandeja',
-        name: 'BandejaTramites',
-        component: () => import('@/Pages/Tramites/BandejaTramites.vue'),
-        meta: { roles: ['secretario_general', 'presidente'] },
-      },
     ],
   },
 ];

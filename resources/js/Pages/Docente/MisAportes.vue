@@ -91,15 +91,7 @@
                 </td>
                 <td class="small text-muted" data-label="Fecha de Conciliación">{{ m.fecha_digitacion ? formatDate(m.fecha_digitacion) : '-' }}</td>
                 <td class="text-end pe-3 celda-acciones">
-                  <router-link
-                    v-if="m.estado !== 'conciliado'"
-                    :to="`/mis-tramites?nuevo_reclamo=1&mes=${m.mes}`"
-                    class="btn btn-outline-warning btn-sm px-2 text-dark"
-                    title="Registrar reclamo ante la DAF por omisión"
-                  >
-                    <i class="bi bi-exclamation-diamond me-1"></i>Reclamar
-                  </router-link>
-                  <span v-else class="text-success small"><i class="bi bi-check-all me-1"></i>Al día</span>
+                  <span v-if="m.estado === 'conciliado'" class="text-success small"><i class="bi bi-check-all me-1"></i>Al día</span>
                 </td>
               </tr>
 
