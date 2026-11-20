@@ -10,7 +10,11 @@ class NotificacionPortalPolicy
 {
     public function marcarLeida(User $user, NotificacionPortal $notificacion): Response
     {
-        return (int) $notificacion->user_id === (int) $user->id
+        $esPropia = (int) $notificacion->user_id === (int) $user->id;
+        $esDelCargoActivo = $notificacion->cargo_destino !== null
+            && $notificacion->cargo_destino === $user->active_cargo;
+
+        return $esPropia || $esDelCargoActivo
             ? Response::allow()
             : Response::deny('No autorizado.');
     }

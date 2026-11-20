@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\NotificacionPortal;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,14 +17,11 @@ class NotificacionController extends Controller
     {
         $user = $request->user();
 
-        // Lectura: propias y las dirigidas al cargo (solo visibilidad, no marcado).
-        $notificaciones = NotificacionPortal::where(function ($q) use ($user) {
-            $q->where('user_id', $user->id)
-              ->orWhere('cargo_destino', $user->cargo);
-        })
-        ->orderBy('created_at', 'desc')
-        ->limit(20)
-        ->get();
+        // Visibilidad y lectura: propias y las dirigidas al cargo activo.
+        $notificaciones = $this->consultaVisibles($user)
+            ->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
 
         $noLeidas = $notificaciones->where('leido', false)->count();
 
@@ -53,11 +51,25 @@ class NotificacionController extends Controller
     {
         $user = $request->user();
 
-        NotificacionPortal::where('user_id', $user->id)
+        $this->consultaVisibles($user)
             ->where('leido', false)
             ->update(['leido' => true]);
 
         return response()->json(['message' => 'Todas las notificaciones fueron marcadas como leídas.']);
+    }
+
+    /**
+     * Notificaciones propias y las dirigidas al cargo activo del usuario.
+     */
+    private function consultaVisibles(User $user)
+    {
+        return NotificacionPortal::where(function ($query) use ($user) {
+            $query->where('user_id', $user->id)
+                ->orWhere(function ($query) use ($user) {
+                    $query->whereNotNull('cargo_destino')
+                        ->where('cargo_destino', $user->active_cargo);
+                });
+        });
     }
 }
 

@@ -413,7 +413,10 @@ const marcarTodasLeidas = async () => {
 };
 
 const handleNotifClick = async (n: any) => {
-  if (!n.leido && n.user_id != null && Number(n.user_id) === Number(auth.user?.id)) {
+  const esPropia = n.user_id != null && Number(n.user_id) === Number(auth.user?.id);
+  const esDelCargoActivo = n.cargo_destino != null && n.cargo_destino === auth.user?.cargo;
+
+  if (!n.leido && (esPropia || esDelCargoActivo)) {
     try {
       await api.post(`/api/notificaciones/${n.id}/leer`);
       n.leido = true;
