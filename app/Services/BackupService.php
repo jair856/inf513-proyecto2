@@ -32,7 +32,7 @@ class BackupService
             $tablas = [
                 'users', 'docentes', 'docente_estado_historial', 'meses_cerrados',
                 'aportes', 'egresos', 'documentos',
-                'avisos', 'notificaciones_portal'
+                'avisos', 'mensajes_buzon', 'notificaciones_portal'
             ];
 
             $sqlContent = "-- AUPFICH Backup generado automáticamente/manualmente\n";

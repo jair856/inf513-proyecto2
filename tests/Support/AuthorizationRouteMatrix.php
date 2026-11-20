@@ -58,6 +58,10 @@ final class AuthorizationRouteMatrix
             'avisos.aprobar' => ['method' => 'POST', 'uri' => 'api/avisos/{aviso}/aprobar', 'roles' => ['presidente'], 'status' => 200],
             'avisos.devolver' => ['method' => 'POST', 'uri' => 'api/avisos/{aviso}/devolver', 'roles' => ['presidente'], 'status' => 200],
             'avisos.calendario' => ['method' => 'GET', 'uri' => 'api/avisos/calendario', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
+            'buzon.crear' => ['method' => 'POST', 'uri' => 'api/buzon', 'roles' => ['docente_afiliado'], 'status' => 201],
+            'buzon.propios' => ['method' => 'GET', 'uri' => 'api/buzon/mios', 'roles' => ['docente_afiliado'], 'status' => 200],
+            'buzon.listar' => ['method' => 'GET', 'uri' => 'api/buzon', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
+            'buzon.atender' => ['method' => 'POST', 'uri' => 'api/buzon/{mensajeBuzon}/atender', 'roles' => ['secretario_general', 'secretario_hacienda'], 'status' => 200],
         ];
     }
 

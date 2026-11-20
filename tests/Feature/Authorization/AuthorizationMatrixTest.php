@@ -6,6 +6,7 @@ use App\Models\Backup;
 use App\Models\Documento;
 use App\Models\Docente;
 use App\Models\Egreso;
+use App\Models\MensajeBuzon;
 use App\Models\NotificacionPortal;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -64,6 +65,10 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'tipo' => 'comunicado', 'titulo' => 'QA', 'contenido' => 'Prueba',
             'estado' => $endpoint === 'avisos.editar-propio' ? 'borrador' : 'pendiente_aprobacion', 'redactado_por' => $actor->id,
         ]);
+        $mensajeBuzon = MensajeBuzon::create([
+            'user_id' => $target->id, 'tipo' => 'sugerencia', 'asunto' => 'QA',
+            'mensaje' => 'Mensaje de prueba QA', 'estado' => 'pendiente',
+        ]);
         $response = match ($endpoint) {
             'auth.me' => $this->getJson('/api/auth/me'),
             'auth.logout' => $this->postJson('/api/auth/logout'),
@@ -108,6 +113,10 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'avisos.aprobar' => $this->postJson("/api/avisos/{$aviso->id}/aprobar"),
             'avisos.devolver' => $this->postJson("/api/avisos/{$aviso->id}/devolver", ['observacion' => 'Ajustar texto']),
             'avisos.calendario' => $this->getJson('/api/avisos/calendario'),
+            'buzon.crear' => $this->postJson('/api/buzon', ['tipo' => 'sugerencia', 'asunto' => 'QA', 'mensaje' => 'Mensaje de prueba QA.']),
+            'buzon.propios' => $this->getJson('/api/buzon/mios'),
+            'buzon.listar' => $this->getJson('/api/buzon'),
+            'buzon.atender' => $this->postJson("/api/buzon/{$mensajeBuzon->id}/atender", ['estado' => 'en_proceso', 'respuesta' => 'En revisión.']),
         };
 
         $expected = $endpoint === 'notificaciones.marcar-ajena'

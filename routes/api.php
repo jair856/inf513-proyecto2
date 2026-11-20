@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\{
     EgresoController,
     DocumentoController,
     AvisoController,
+    MensajeBuzonController,
     BackupController,
     NotificacionController
 };
@@ -97,5 +98,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/{aviso}/aprobar', [AvisoController::class, 'aprobar']); // HU-44 (Presidente)
         Route::post('/{aviso}/devolver', [AvisoController::class, 'devolver']); // HU-45 (Presidente)
         Route::get('/calendario', [AvisoController::class, 'calendario']); // HU-46 (Docente)
+    });
+
+    // M7: Buzón de mensajes (sugerencias, reclamos y felicitaciones)
+    Route::prefix('buzon')->group(function () {
+        Route::get('/mios', [MensajeBuzonController::class, 'mios']);
+        Route::post('/', [MensajeBuzonController::class, 'store']);
+        Route::get('/', [MensajeBuzonController::class, 'index']);
+        Route::post('/{mensajeBuzon}/atender', [MensajeBuzonController::class, 'atender']);
     });
 });
