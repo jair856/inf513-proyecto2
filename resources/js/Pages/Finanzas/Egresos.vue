@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-cash-stack me-2"></i>Gestión de Egresos y Saldo Institucional</h4>
-        <p class="text-muted small mb-0">Solicitud, control de comprobantes y autorización de egresos (HU-20, HU-22, HU-23, CU-12, CU-13).</p>
+        <p class="text-muted small mb-0">Solicitud, control de comprobantes y autorización de egresos.</p>
       </div>
 
       <button
@@ -97,7 +97,7 @@
     <div class="card shadow-sm border-0 rounded-3">
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
                 <th class="ps-3">Fecha</th>
@@ -121,37 +121,39 @@
 
               <!-- DATOS -->
               <tr v-else-if="egresos.length > 0" v-for="e in egresos" :key="e.id">
-                <td class="ps-3 small text-muted">{{ formatDate(e.fecha) }}</td>
-                <td>
+                <td class="ps-3 small text-muted" data-label="Fecha">{{ formatDate(e.fecha) }}</td>
+                <td data-label="Concepto / Justificación">
+                  <div>
                   <div class="fw-semibold small text-dark">{{ e.concepto }}</div>
                   <div v-if="e.motivo_rechazo" class="text-danger small fst-italic">
                     <i class="bi bi-info-circle me-1"></i>Motivo rechazo: {{ e.motivo_rechazo }}
                   </div>
+                  </div>
                 </td>
-                <td class="small">{{ e.beneficiario }}</td>
-                <td class="small fw-bold text-dark">Bs {{ Number(e.monto).toFixed(2) }}</td>
-                <td>
+                <td class="small" data-label="Beneficiario">{{ e.beneficiario }}</td>
+                <td class="small fw-bold text-dark" data-label="Monto">Bs {{ Number(e.monto).toFixed(2) }}</td>
+                <td data-label="Comprobante">
                   <button
                     type="button"
                     v-if="e.comprobante_path"
-                    class="btn btn-outline-secondary btn-sm py-0 px-2 small"
+                    class="btn btn-outline-secondary btn-sm px-2 small"
                     @click="abrirComprobante(e.id)"
                   >
                     <i class="bi bi-paperclip me-1"></i>Ver
                   </button>
                 </td>
-                <td>
+                <td data-label="Estado">
                   <span class="badge" :class="estadoBadgeClass(e.estado)">
                     {{ estadoLabel(e.estado) }}
                   </span>
                 </td>
-                <td class="small text-muted">{{ e.registrador?.name || 'Hacienda' }}</td>
-                <td class="text-end pe-3" v-if="auth.isPresidente">
+                <td class="small text-muted" data-label="Registrado Por">{{ e.registrador?.name || 'Hacienda' }}</td>
+                <td class="text-end pe-3 celda-acciones" v-if="auth.isPresidente">
                   <template v-if="e.estado === 'pendiente'">
-                    <button class="btn btn-success btn-sm me-1 py-0 px-2" @click="handleAutorizar(e)">
+                    <button class="btn btn-success btn-sm me-1 px-2" @click="handleAutorizar(e)">
                       <i class="bi bi-check-lg me-1"></i>Autorizar
                     </button>
-                    <button class="btn btn-outline-danger btn-sm py-0 px-2" @click="openRechazoModal(e)">
+                    <button class="btn btn-outline-danger btn-sm px-2" @click="openRechazoModal(e)">
                       <i class="bi bi-x-lg me-1"></i>Rechazar
                     </button>
                   </template>
@@ -215,7 +217,7 @@
 
           <div class="alert alert-info py-2 small mb-0">
             <i class="bi bi-info-circle me-1"></i>
-            Toda solicitud nace con estado <strong>Pendiente de autorización</strong> y no descuenta del saldo hasta que Presidente la apruebe (HU-20).
+            Toda solicitud nace con estado <strong>Pendiente de autorización</strong> y no descuenta del saldo hasta que Presidente la apruebe.
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
@@ -241,7 +243,7 @@
           <p class="small text-muted mb-2">
             Solicitud #{{ egresoSeleccionado?.id }}: <strong>{{ egresoSeleccionado?.concepto }}</strong> por Bs {{ egresoSeleccionado?.monto }}
           </p>
-          <label class="form-label small fw-semibold">Motivo del Rechazo (Obligatorio - HU-23):</label>
+          <label class="form-label small fw-semibold">Motivo del Rechazo (Obligatorio):</label>
           <textarea
             class="form-control form-control-sm"
             rows="3"
