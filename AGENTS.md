@@ -4,13 +4,13 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 
 ## Stack
 
-- **Laravel** + **Inertia.js** + **Vue 3** (`<script setup>`, Composition API) + **PostgreSQL**.
+- **Laravel** + **Sanctum (Bearer)** + **Vue 3 SPA** (`<script setup>`, Composition API, Pinia, vue-router, Bootstrap 5 y Bootstrap Icons) + **PostgreSQL**. No usa Inertia. Tailwind está instalado pero inactivo: no activarlo.
 
 ---
 
 ## Backend (laravel-patterns, php-pro, laravel-security)
 
-- **Controladores delgados**: solo reciben la request y devuelven la respuesta Inertia. No contienen lógica de negocio.
+- **Controladores delgados**: solo reciben la request y devuelven la respuesta JSON. No contienen lógica de negocio.
 - **Validación**: toda la validación va en `app/Http/Requests/`.
 - **Lógica de negocio reutilizable**: va en `app/Actions/` o `app/Services/`.
 - **Permisos**: se definen en `app/Policies/`.
@@ -20,9 +20,9 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 ## Seguridad y contraseñas
 
 - El **CI es la contraseña inicial temporal** de usuarios y docentes. Se valida únicamente con `Hash::check()` y se almacena con `Hash::make()`.
-- El **cambio de contraseña desde el perfil será una funcionalidad futura**. En esta fase no se implementa cambio obligatorio, invitaciones ni restablecimiento de contraseña.
+- **Existe el cambio de contraseña**: ruta `auth/change-password` y pantalla `CambiarClave.vue`. `must_change_password` existe pero **no se fuerza todavía**; no se implementan invitaciones ni restablecimiento de contraseña.
 - **Ni el CI ni la contraseña deben devolverse en respuestas HTTP**.
-- El cambio futuro de contraseña deberá **requerir la contraseña actual y la confirmación de la nueva**.
+- El cambio de contraseña debe **requerir la contraseña actual y la confirmación de la nueva**.
 
 ---
 
@@ -36,10 +36,11 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 - **Solo Secretaría General y Presidente** consultan el historial de estados de un docente.
 - **Solo Secretaría General** crea avisos y edita los propios en estado borrador o devuelto.
 - **Solo Presidente** aprueba o devuelve avisos pendientes de aprobación.
-- **Solo Secretaría General y Presidente** ven la bandeja, inician revisión y rechazan trámites.
-- **Solo Secretaría General** resuelve certificaciones y reclamos.
-- **Solo Docente Afiliado** crea y consulta sus propios trámites y aportes.
-- Las notificaciones dirigidas a un cargo son visibles para ese cargo, pero **solo el destinatario directo puede marcarlas como leídas**.
+- El módulo de Trámites fue retirado (decisión del 19/11/2026): no existen certificación gremial, reclamo DAF, Bandeja ni Mis Trámites.
+- **Buzón**: el Docente Afiliado crea mensajes (`POST /api/buzon`) y consulta los propios (`GET /api/buzon/mios`); Presidente, Secretaría General y Hacienda listan (`GET /api/buzon`); solo Secretaría General y Hacienda atienden (`POST /api/buzon/{id}/atender`); el Presidente solo lee. Un mensaje resuelto no admite nueva respuesta (422).
+- **Solo Docente Afiliado** consulta sus propios aportes.
+- Cada cuenta ve las notificaciones propias (`user_id`) y las dirigidas a su **CARGO ACTIVO** (`cargo_destino`); puede marcar como leídas ambas, solo las suyas o las de su cargo activo. En Modo Docente no ve las del cargo institucional.
+- Para decidir permisos usar `isPresidente()`, `isSecretarioGeneral()`, `isSecretarioHacienda()` o `isDocenteAfiliado()` (cargo activo), **nunca** `$user->cargo`. Un solo titular activo por cargo directivo.
 - Cambiar el cargo o desactivar una cuenta **revoca todos los tokens Sanctum** del usuario afectado.
 - El **último Presidente activo** no puede degradarse ni desactivarse a sí mismo.
 - El CI y la contraseña **nunca** se incluyen en respuestas HTTP, tampoco dentro de relaciones anidadas.
@@ -51,13 +52,14 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 - Los diagramas de secuencia **DS-04, DS-06 y DS-07 no son fuente normativa** cuando contradicen los casos de uso.
 - El **diagrama general no es una matriz de permisos**; asocia actores a módulos completos y sobreconcede acceso.
 - Para autorización, la fuente de verdad son los casos de uso, las historias de usuario y las reglas de esta sección.
+- La documentación previa que menciona Trámites está pendiente de corrección.
 
 ---
 
 ## Pendientes V2
 
-- Certificado con verificación QR.
-- Cierre de sesión por inactividad de 15 minutos.
+Ya implementado: cierre de sesión por inactividad de 15 minutos.
+
 - Backups automáticos programados.
 - Envío real de correos de notificación.
 - Pantalla de consulta de auditoría.
@@ -74,10 +76,21 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 
 ## Frontend reutilizable (vue-best-practices, impeccable)
 
-- **Componentes atómicos genéricos**: `resources/js/Components/UI/`.
-- **Componentes de negocio compartidos**: `resources/js/Components/Shared/`.
-- **Lógica compartida**: `resources/js/Composables/`.
+- **Componentes compartidos**: `resources/js/components/`.
+- **Páginas**: `resources/js/Pages/<Carpeta>/`.
+- **Lógica compartida**: `resources/js/composables/` (`useArchivo.ts`, `useAppearance.ts`, `useInitials.ts`).
 - **Prohibido duplicar tablas o formularios entre páginas**: reutilizar componentes existentes.
+- El cliente HTTP único es la instancia `api` de `resources/js/stores/auth.ts`; no crear otra instancia de Axios.
+- Las tablas usan la clase `.tabla-tarjetas` de `resources/css/app.css`.
+- Después de tocar `.vue`, `.js` o `.css`, el desarrollador corre `npm run build`.
+
+---
+
+## Archivos y correo
+
+- Ningún archivo se sirve directamente desde `/storage`; la visualización y descarga pasan por endpoints autenticados. Documentos y comprobantes usan `abrirArchivo(endpoint)` de `resources/js/composables/useArchivo.ts`; la descarga de backups usa `api` y genera su enlace de descarga.
+- `NotificacionService` solo registra `Log::info` y no envía correo real.
+- Los backups son manuales: 10 tablas en un `.zip` con un volcado SQL.
 
 ---
 
@@ -88,4 +101,4 @@ Antes de dar por terminada una tarea:
 1. Revisar el **diff** para eliminar código innecesario (cambio más pequeño posible que resuelve el tema).
 2. Probar el **flujo real en el navegador** antes de considerar la tarea completa.
 
-Antes de proponer un commit, ejecutar `php artisan test`. Las pruebas usan SQLite en memoria; nunca ejecutar migrate:fresh ni RefreshDatabase contra la base de desarrollo.
+El agente NO ejecuta php artisan test, npm run build, migrate ni db:seed ni hace commit: lo hace el desarrollador. Las pruebas usan SQLite en memoria; nunca ejecutar migrate:fresh ni RefreshDatabase contra la base de desarrollo.
