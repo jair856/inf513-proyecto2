@@ -3,10 +3,10 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-receipt me-2"></i>Planilla Mensual DAF y Cierre de Mes</h4>
-        <p class="text-muted small mb-0">Digitación de aportes según planilla impresa y validación de cierre (HU-14, HU-15, CU-08, CU-09).</p>
+        <p class="text-muted small mb-0">Digitación de aportes según planilla impresa y validación de cierre.</p>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
         <!-- Selector Mes y Gestión -->
         <select class="form-select form-select-sm" v-model="mesSeleccionado" @change="cargarDatosMes">
           <option v-for="(nombre, idx) in meses" :key="idx" :value="idx + 1">{{ nombre }}</option>
@@ -49,7 +49,7 @@
 
       <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <div class="small text-muted fw-semibold">Cuota Mensual Fija (RN-08):</div>
+          <div class="small text-muted fw-semibold">Cuota Mensual Fija:</div>
           <div class="fs-4 fw-bold text-dark">Bs 100.00 / mes</div>
           <small class="text-muted">Descuento institucional por planilla DAF</small>
         </div>
@@ -64,7 +64,7 @@
       <div class="card-body p-3" style="overflow: visible !important;">
         <form @submit.prevent="handleRegistrarAporte" class="row g-3 align-items-end">
           <div class="col-md-6" style="position: relative; z-index: 1050;">
-            <label class="form-label small fw-semibold">Buscar Docente en Planilla (HU-10):</label>
+            <label class="form-label small fw-semibold">Buscar Docente en Planilla:</label>
             <BuscadorDocente
               ref="buscadorRef"
               placeholder="Buscar por nombre completo o número de registro (5 dígitos)..."
@@ -98,7 +98,7 @@
           <div class="col-md-3">
             <label class="form-label small fw-semibold">Monto del Aporte (Bs):</label>
             <input type="number" class="form-control form-control-sm" v-model="formAporte.monto" required readonly />
-            <small class="text-muted" style="font-size: 0.72rem;">Fijo: 100 Bs/mes (RN-08)</small>
+            <small class="text-muted" style="font-size: 0.72rem;">Fijo: 100 Bs/mes</small>
           </div>
 
           <div class="col-md-3">
@@ -113,7 +113,7 @@
 
     <!-- Mensaje si el mes está cerrado -->
     <div v-if="estadoMesData.esta_cerrado" class="alert alert-secondary py-2 small mb-4">
-      <i class="bi bi-lock me-1"></i>Este mes ya ha sido cerrado oficialmente con un total de Bs {{ Number(estadoMesData.datos_cierre?.total_impreso || 0).toFixed(2) }}. No se pueden registrar ni modificar aportes (HU-15).
+      <i class="bi bi-lock me-1"></i>Este mes ya ha sido cerrado oficialmente con un total de Bs {{ Number(estadoMesData.datos_cierre?.total_impreso || 0).toFixed(2) }}. No se pueden registrar ni modificar aportes.
     </div>
 
     <!-- Alerta de Error de Carga -->
@@ -135,7 +135,7 @@
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
                 <th class="ps-3">#</th>
@@ -159,16 +159,16 @@
 
               <!-- DATOS -->
               <tr v-else-if="aportesMes.length > 0" v-for="(a, idx) in aportesMes" :key="a.id">
-                <td class="ps-3 small text-muted">{{ idx + 1 }}</td>
-                <td class="small font-monospace fw-bold">{{ a.docente?.codigo_docente }}</td>
-                <td class="fw-semibold small">{{ a.docente?.nombres }} {{ a.docente?.apellidos }}</td>
-                <td class="small">{{ a.docente?.carrera }}</td>
-                <td class="small fw-bold text-success">Bs {{ Number(a.monto).toFixed(2) }}</td>
-                <td class="small text-muted">{{ a.digitador?.name || 'Hacienda' }}</td>
-                <td class="small text-muted">{{ formatDate(a.fecha_digitacion) }}</td>
-                <td class="text-end pe-3" v-if="!estadoMesData.esta_cerrado && canManagePlanilla">
-                  <button class="btn btn-outline-danger btn-sm py-0 px-2" @click="eliminarAporte(a)">
-                    <i class="bi bi-trash"></i>
+                <td class="ps-3 small text-muted" data-label="#">{{ idx + 1 }}</td>
+                <td class="small font-monospace fw-bold" data-label="Nº Registro">{{ a.docente?.codigo_docente }}</td>
+                <td class="fw-semibold small" data-label="Docente Afiliado">{{ a.docente?.nombres }} {{ a.docente?.apellidos }}</td>
+                <td class="small" data-label="Carrera">{{ a.docente?.carrera }}</td>
+                <td class="small fw-bold text-success" data-label="Monto">Bs {{ Number(a.monto).toFixed(2) }}</td>
+                <td class="small text-muted" data-label="Digitado Por">{{ a.digitador?.name || 'Hacienda' }}</td>
+                <td class="small text-muted" data-label="Fecha Digitación">{{ formatDate(a.fecha_digitacion) }}</td>
+                <td class="text-end pe-3 celda-acciones" v-if="!estadoMesData.esta_cerrado && canManagePlanilla">
+                  <button class="btn btn-outline-danger btn-sm px-2" @click="eliminarAporte(a)">
+                    <i class="bi bi-trash me-1"></i>Eliminar
                   </button>
                 </td>
               </tr>
@@ -222,7 +222,7 @@
             required
           />
           <small class="text-muted d-block mt-1">
-            El sistema comparará la suma digitada con el valor impreso. Si existe diferencia, no se permitirá cerrar el mes (HU-15).
+            El sistema comparará la suma digitada con el valor impreso. Si existe diferencia, no se permitirá cerrar el mes.
           </small>
         </div>
 
