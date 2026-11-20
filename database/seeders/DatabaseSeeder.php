@@ -8,7 +8,6 @@ use App\Models\Docente;
 use App\Models\Documento;
 use App\Models\Egreso;
 use App\Models\MesCerrado;
-use App\Models\Tramite;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -333,25 +332,6 @@ class DatabaseSeeder extends Seeder
             'contenido' => 'Propuesta inicial para el campeonato y actividades de confraternización.',
             'estado' => 'pendiente_aprobacion',
             'redactado_por' => $secGeneral->id,
-        ]);
-
-        // 7. Trámites Gremiales (TRA-D1)
-        Tramite::create([
-            'numero_seguimiento' => 'TRM-CERT-2026-AB1234',
-            'docente_id' => $docente1->id,
-            'tipo' => 'certificacion_gremial',
-            'tipo_certificacion' => 'Certificado de Afiliación Gremial',
-            'motivo' => 'Para postulación a concurso de méritos universitarios.',
-            'estado' => 'en_revision',
-        ]);
-
-        Tramite::create([
-            'numero_seguimiento' => 'TRM-DAF-2026-CD5678',
-            'docente_id' => $docente2->id,
-            'tipo' => 'reclamo_daf',
-            'motivo' => 'En la planilla del mes de febrero no figuró el descuento regular correspondiente.',
-            'meses_reclamados' => [['mes' => 2, 'gestion' => 2026]],
-            'estado' => 'recibido',
         ]);
     }
 }

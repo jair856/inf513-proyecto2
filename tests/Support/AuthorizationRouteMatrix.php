@@ -58,16 +58,6 @@ final class AuthorizationRouteMatrix
             'avisos.aprobar' => ['method' => 'POST', 'uri' => 'api/avisos/{aviso}/aprobar', 'roles' => ['presidente'], 'status' => 200],
             'avisos.devolver' => ['method' => 'POST', 'uri' => 'api/avisos/{aviso}/devolver', 'roles' => ['presidente'], 'status' => 200],
             'avisos.calendario' => ['method' => 'GET', 'uri' => 'api/avisos/calendario', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
-            'tramites.propio' => ['method' => 'GET', 'uri' => 'api/tramites/mis-tramites', 'roles' => ['docente_afiliado'], 'status' => 200],
-            'tramites.crear-certificacion' => ['method' => 'POST', 'uri' => 'api/tramites/certificacion', 'roles' => ['docente_afiliado'], 'status' => 201],
-            'tramites.crear-reclamo' => ['method' => 'POST', 'uri' => 'api/tramites/reclamo', 'roles' => ['docente_afiliado'], 'status' => 201],
-            'tramites.bandeja' => ['method' => 'GET', 'uri' => 'api/tramites/bandeja', 'roles' => ['presidente', 'secretario_general'], 'status' => 200],
-            'tramites.iniciar-revision' => ['method' => 'POST', 'uri' => 'api/tramites/{tramite}/iniciar-revision', 'roles' => ['presidente', 'secretario_general'], 'status' => 200],
-            'tramites.resolver-certificacion' => ['method' => 'POST', 'uri' => 'api/tramites/{tramite}/resolver-certificacion', 'roles' => ['secretario_general'], 'status' => 200],
-            'tramites.resolver-reclamo' => ['method' => 'POST', 'uri' => 'api/tramites/{tramite}/resolver-reclamo', 'roles' => ['secretario_general'], 'status' => 200],
-            'tramites.rechazar' => ['method' => 'POST', 'uri' => 'api/tramites/{tramite}/rechazar', 'roles' => ['presidente', 'secretario_general'], 'status' => 200],
-            'tramites.respaldo' => ['method' => 'GET', 'uri' => 'api/tramites/{tramite}/respaldo', 'roles' => ['presidente', 'secretario_general', 'docente_afiliado'], 'status' => 200],
-            'tramites.resolucion' => ['method' => 'GET', 'uri' => 'api/tramites/{tramite}/resolucion', 'roles' => ['presidente', 'secretario_general', 'docente_afiliado'], 'status' => 200],
         ];
     }
 

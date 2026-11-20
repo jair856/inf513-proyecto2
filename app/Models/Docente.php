@@ -42,11 +42,6 @@ class Docente extends Model
         return $this->hasMany(DocenteEstadoHistorial::class);
     }
 
-    public function tramites(): HasMany
-    {
-        return $this->hasMany(Tramite::class);
-    }
-
     public function getNombreCompletoAttribute(): string
     {
         return "{$this->nombres} {$this->apellidos}";

@@ -8,7 +8,6 @@ use App\Http\Controllers\Api\{
     EgresoController,
     DocumentoController,
     AvisoController,
-    TramiteController,
     BackupController,
     NotificacionController
 };
@@ -98,24 +97,5 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/{aviso}/aprobar', [AvisoController::class, 'aprobar']); // HU-44 (Presidente)
         Route::post('/{aviso}/devolver', [AvisoController::class, 'devolver']); // HU-45 (Presidente)
         Route::get('/calendario', [AvisoController::class, 'calendario']); // HU-46 (Docente)
-    });
-
-    // M6: Trámites Gremiales
-    Route::prefix('tramites')->group(function () {
-        // Docente
-        Route::get('/mis-tramites', [TramiteController::class, 'misTramites']); // HU-50
-        Route::post('/certificacion', [TramiteController::class, 'solicitarCertificacion']); // HU-48
-        Route::post('/reclamo', [TramiteController::class, 'registrarReclamo']); // HU-49
-
-        // Descargas protegidas de archivos adjuntos
-        Route::get('/{tramite}/respaldo', [TramiteController::class, 'respaldo'])->name('tramites.respaldo');
-        Route::get('/{tramite}/resolucion', [TramiteController::class, 'resolucion'])->name('tramites.resolucion');
-
-        // Secretaría General
-        Route::get('/bandeja', [TramiteController::class, 'bandeja']); // HU-51
-        Route::post('/{tramite}/iniciar-revision', [TramiteController::class, 'iniciarRevision']); // HU-51
-        Route::post('/{tramite}/resolver-certificacion', [TramiteController::class, 'resolverCertificacion']); // HU-52
-        Route::post('/{tramite}/resolver-reclamo', [TramiteController::class, 'resolverReclamo']); // HU-53
-        Route::post('/{tramite}/rechazar', [TramiteController::class, 'rechazar']);
     });
 });
