@@ -100,6 +100,18 @@ const routes = [
         meta: { roles: ['presidente'] },
       },
       {
+        path: 'mi-buzon',
+        name: 'MiBuzon',
+        component: () => import('@/Pages/Comunicacion/MiBuzon.vue'),
+        meta: { roles: ['docente_afiliado'] },
+      },
+      {
+        path: 'buzon',
+        name: 'BandejaBuzon',
+        component: () => import('@/Pages/Comunicacion/BandejaBuzon.vue'),
+        meta: { roles: ['presidente', 'secretario_general', 'secretario_hacienda'] },
+      },
+      {
         path: 'calendario',
         name: 'Calendario',
         component: () => import('@/Pages/Docente/CalendarioInstitucional.vue'),

@@ -1,0 +1,308 @@
+<template>
+  <div class="container-fluid buzon-page">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <div>
+        <h4 class="fw-bold text-navy mb-1"><i class="bi bi-chat-square-text me-2" aria-hidden="true"></i>Buzón de Mensajes</h4>
+        <p class="text-muted mb-0">Revisión y respuesta a sugerencias, reclamos y felicitaciones.</p>
+      </div>
+    </div>
+
+    <section class="card border-0 shadow-sm rounded-3 mb-4" aria-label="Filtros del buzón">
+      <div class="card-body p-3">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="buzon-filtro-estado" class="form-label fw-semibold">Filtrar por estado</label>
+            <select id="buzon-filtro-estado" v-model="filtroEstado" class="form-select" @change="cargarMensajes">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="resuelto">Resuelto</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="buzon-filtro-tipo" class="form-label fw-semibold">Filtrar por tipo</label>
+            <select id="buzon-filtro-tipo" v-model="filtroTipo" class="form-select" @change="cargarMensajes">
+              <option value="">Todos los tipos</option>
+              <option value="sugerencia">Sugerencia</option>
+              <option value="reclamo">Reclamo</option>
+              <option value="felicitacion">Felicitación</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div v-if="errorCarga" class="alert alert-danger d-flex align-items-center justify-content-between gap-3" role="alert">
+      <span><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ errorCarga }}</span>
+      <button type="button" class="btn btn-outline-danger" @click="cargarMensajes">Reintentar</button>
+    </div>
+
+    <section class="card border-0 shadow-sm rounded-3" aria-label="Mensajes recibidos">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 tabla-tarjetas">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Fecha</th>
+              <th>Docente</th>
+              <th>Tipo</th>
+              <th>Asunto y Mensaje</th>
+              <th>Estado</th>
+              <th class="text-end pe-3">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-if="cargando">
+              <tr>
+                <td colspan="6" class="text-center py-5">
+                  <span class="spinner-border text-primary spinner-border-sm me-2" aria-hidden="true"></span>
+                  <span class="text-muted">Cargando mensajes…</span>
+                </td>
+              </tr>
+            </template>
+            <template v-else-if="mensajes.length">
+              <tr v-for="mensaje in mensajes" :key="mensaje.id">
+                <td class="ps-3 small text-muted" data-label="Fecha">{{ formatDate(mensaje.created_at) }}</td>
+                <td class="small fw-semibold" data-label="Docente">{{ mensaje.autor?.name || 'Docente' }}</td>
+                <td data-label="Tipo"><span class="badge bg-light text-dark border">{{ tipoLabel(mensaje.tipo) }}</span></td>
+                <td data-label="Asunto y Mensaje">
+                  <div>
+                    <div class="fw-semibold text-navy text-start">{{ mensaje.asunto }}</div>
+                    <p class="text-break message-copy mb-0 text-start" :class="{ 'message-clamp': !filasAbiertas[mensaje.id] && mensaje.mensaje.length > 150 }">{{ mensaje.mensaje }}</p>
+                    <div v-if="mensaje.respuesta" class="mt-2 pt-2 border-top text-start">
+                      <span class="fw-semibold text-start">Respuesta:</span>
+                      <p class="text-break message-copy mb-0 text-start" :class="{ 'message-clamp': !filasAbiertas[mensaje.id] && mensaje.respuesta.length > 150 }">{{ mensaje.respuesta }}</p>
+                    </div>
+                    <button v-if="textoExpandible(mensaje)" type="button" class="btn btn-link text-start px-0 d-block" @click="alternarTexto(mensaje.id)">{{ filasAbiertas[mensaje.id] ? 'Ver menos' : 'Ver más' }}</button>
+                  </div>
+                </td>
+                <td data-label="Estado"><span class="badge status-badge" :class="estadoBadgeClass(mensaje.estado)">{{ estadoLabel(mensaje.estado) }}</span></td>
+                <td class="text-end pe-3 celda-acciones">
+                  <span v-if="mensaje.estado === 'resuelto'" class="text-success fw-semibold">Atendido</span>
+                  <button v-else-if="auth.isSecretarioGeneral || auth.isSecretarioHacienda" type="button" class="btn btn-outline-primary" @click="abrirModal(mensaje)">Responder</button>
+                  <span v-else class="text-muted">Solo lectura</span>
+                </td>
+              </tr>
+            </template>
+            <template v-else-if="errorCarga">
+              <tr>
+                <td colspan="6" class="text-center py-5 text-muted">No se pudo cargar la lista. Use Reintentar para volver a consultar.</td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr>
+                <td colspan="6" class="text-center py-5 text-muted">No hay mensajes para los filtros seleccionados.</td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div v-if="mostrarModal" class="modal-backdrop-custom buzon-modal">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-primary">Responder mensaje</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="cerrarModal"></button>
+        </div>
+
+        <div class="mb-3">
+          <p class="fw-semibold text-navy mb-1">{{ mensajeSeleccionado?.asunto }}</p>
+          <p class="text-secondary text-break message-copy mb-0">{{ mensajeSeleccionado?.mensaje }}</p>
+        </div>
+
+        <div v-if="errorRespuesta" class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ errorRespuesta }}
+        </div>
+
+        <form @submit.prevent="enviarRespuesta">
+          <div class="mb-3">
+            <label for="buzon-respuesta-estado" class="form-label fw-semibold">Estado *</label>
+            <select id="buzon-respuesta-estado" v-model="formulario.estado" class="form-select" required>
+              <option value="en_proceso">En proceso</option>
+              <option value="resuelto">Resuelto</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="buzon-respuesta-texto" class="form-label fw-semibold">Respuesta *</label>
+            <textarea id="buzon-respuesta-texto" v-model="formulario.respuesta" class="form-control" rows="4" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="buzon-fecha-estimada" class="form-label fw-semibold">Fecha estimada (opcional)</label>
+            <input id="buzon-fecha-estimada" v-model="formulario.fecha_estimada" class="form-control" type="date" :min="fechaMinima" @click="abrirSelectorFecha" />
+          </div>
+
+          <div class="d-flex justify-content-end flex-wrap gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-secondary" @click="cerrarModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" :disabled="enviandoRespuesta">
+              <span v-if="enviandoRespuesta" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              <i v-else class="bi bi-send me-2" aria-hidden="true"></i>
+              {{ enviandoRespuesta ? 'Enviando…' : 'Enviar respuesta' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, reactive, shallowRef } from 'vue';
+import { useAuthStore, api } from '@/stores/auth';
+
+interface MensajeBuzon {
+  id: number;
+  tipo: string;
+  asunto: string;
+  mensaje: string;
+  estado: string;
+  respuesta: string | null;
+  fecha_estimada: string | null;
+  fecha_respuesta: string | null;
+  created_at: string;
+  autor?: { id: number; name: string };
+  respondedor?: { id: number; name: string } | null;
+}
+
+const auth = useAuthStore();
+const mensajes = shallowRef<MensajeBuzon[]>([]);
+const cargando = shallowRef(true);
+const enviandoRespuesta = shallowRef(false);
+const errorCarga = shallowRef('');
+const errorRespuesta = shallowRef('');
+const filtroEstado = shallowRef('');
+const filtroTipo = shallowRef('');
+const mostrarModal = shallowRef(false);
+const mensajeSeleccionado = shallowRef<MensajeBuzon | null>(null);
+const filasAbiertas = reactive<Record<number, boolean>>({});
+const formulario = reactive({ estado: 'en_proceso', respuesta: '', fecha_estimada: '' });
+
+const fechaMinima = (() => {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoy.getDate()).padStart(2, '0');
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+})();
+
+const tipoLabel = (tipo: string): string => ({
+  sugerencia: 'Sugerencia',
+  reclamo: 'Reclamo',
+  felicitacion: 'Felicitación',
+}[tipo] || tipo);
+
+const estadoLabel = (estado: string): string => ({
+  pendiente: 'Pendiente',
+  en_proceso: 'En proceso',
+  resuelto: 'Resuelto',
+}[estado] || estado);
+
+const estadoBadgeClass = (estado: string): string => ({
+  pendiente: 'bg-warning text-dark',
+  en_proceso: 'bg-info text-dark',
+  resuelto: 'bg-success text-white',
+}[estado] || 'bg-secondary text-white');
+
+const formatDate = (value: string | null): string => {
+  if (!value) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Date(`${value}T12:00:00`).toLocaleDateString('es-BO');
+  }
+  return new Date(value).toLocaleString('es-BO');
+};
+
+const textoExpandible = (mensaje: MensajeBuzon): boolean =>
+  mensaje.mensaje.length > 150 || (mensaje.respuesta?.length || 0) > 150;
+
+const alternarTexto = (id: number): void => {
+  filasAbiertas[id] = !filasAbiertas[id];
+};
+
+const abrirSelectorFecha = (event: MouseEvent): void => {
+  try {
+    (event.currentTarget as HTMLInputElement & { showPicker: () => void }).showPicker();
+  } catch {
+    // El selector nativo puede no estar disponible en todos los navegadores.
+  }
+};
+
+const cargarMensajes = async (): Promise<void> => {
+  cargando.value = true;
+  errorCarga.value = '';
+  try {
+    const response = await api.get('/api/buzon', {
+      params: {
+        estado: filtroEstado.value || undefined,
+        tipo: filtroTipo.value || undefined,
+      },
+    });
+    mensajes.value = response.data.mensajes || [];
+  } catch (error: any) {
+    errorCarga.value = error.response?.data?.message || 'No se pudieron cargar los mensajes. Intente nuevamente.';
+  } finally {
+    cargando.value = false;
+  }
+};
+
+const abrirModal = (mensaje: MensajeBuzon): void => {
+  mensajeSeleccionado.value = mensaje;
+  formulario.estado = 'en_proceso';
+  formulario.respuesta = '';
+  formulario.fecha_estimada = '';
+  errorRespuesta.value = '';
+  mostrarModal.value = true;
+};
+
+const cerrarModal = (): void => {
+  mostrarModal.value = false;
+  mensajeSeleccionado.value = null;
+  errorRespuesta.value = '';
+};
+
+const enviarRespuesta = async (): Promise<void> => {
+  if (!mensajeSeleccionado.value) return;
+  enviandoRespuesta.value = true;
+  errorRespuesta.value = '';
+  try {
+    await api.post(`/api/buzon/${mensajeSeleccionado.value.id}/atender`, {
+      estado: formulario.estado,
+      respuesta: formulario.respuesta,
+      fecha_estimada: formulario.fecha_estimada || null,
+    });
+    cerrarModal();
+    await cargarMensajes();
+  } catch (error: any) {
+    errorRespuesta.value = error.response?.data?.message || 'No se pudo enviar la respuesta. Intente nuevamente.';
+  } finally {
+    enviandoRespuesta.value = false;
+  }
+};
+
+onMounted(cargarMensajes);
+</script>
+
+<style scoped>
+.buzon-page .btn,
+.buzon-modal .btn {
+  min-height: 44px;
+}
+
+.buzon-page .btn-close,
+.buzon-modal .btn-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.status-badge {
+  font-size: 14px;
+}
+
+.message-copy {
+  white-space: pre-line;
+}
+
+.message-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+</style>

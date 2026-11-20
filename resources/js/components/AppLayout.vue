@@ -80,6 +80,10 @@
             <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
             <span>Aprobación de Avisos</span>
           </router-link>
+          <router-link to="/buzon" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+            <span>Buzón de Mensajes</span>
+          </router-link>
           <router-link to="/padron" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-people-fill" aria-hidden="true"></i>
             <span>Padrón de Docentes</span>
@@ -105,6 +109,10 @@
             <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
             <span>Redacción de Avisos</span>
           </router-link>
+          <router-link to="/buzon" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+            <span>Buzón de Mensajes</span>
+          </router-link>
           <router-link to="/finanzas/egresos" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-cash-stack" aria-hidden="true"></i>
             <span>Egresos</span>
@@ -126,6 +134,10 @@
             <i class="bi bi-cash-stack" aria-hidden="true"></i>
             <span>Solicitud de Egresos</span>
           </router-link>
+          <router-link to="/buzon" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+            <span>Buzón de Mensajes</span>
+          </router-link>
           <router-link to="/documentos" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
             <span>Balances y Reportes</span>
@@ -146,6 +158,10 @@
           <router-link to="/mis-aportes" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-wallet2" aria-hidden="true"></i>
             <span>Mis Aportes</span>
+          </router-link>
+          <router-link to="/mi-buzon" class="nav-item-link" @click="closeSidebar">
+            <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+            <span>Mi Buzón</span>
           </router-link>
           <router-link to="/documentos" class="nav-item-link" @click="closeSidebar">
             <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
