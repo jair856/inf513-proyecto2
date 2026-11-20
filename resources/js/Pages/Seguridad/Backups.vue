@@ -6,7 +6,7 @@
         <h4 class="fw-bold text-navy mb-1">
           <i class="bi bi-hdd-network-fill me-2 text-primary"></i>Copias de Seguridad (Backups)
         </h4>
-        <p class="text-muted small mb-0">Gestión de respaldos manuales y automáticos del sistema y base de datos (HU-63, CU-28).</p>
+        <p class="text-muted small mb-0">Gestión de respaldos manuales del sistema y de la base de datos.</p>
       </div>
       <div>
         <button class="btn btn-navy shadow-sm d-flex align-items-center gap-2" @click="showModal = true">
@@ -91,7 +91,7 @@
 
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light text-secondary text-xs text-uppercase">
               <tr>
                 <th class="ps-4 py-3">Fecha y Hora</th>
@@ -115,8 +115,8 @@
 
               <!-- DATOS -->
               <tr v-else-if="backups.length > 0" v-for="b in backups" :key="b.id">
-                <td class="ps-4 small fw-medium text-dark">{{ formatDate(b.created_at) }}</td>
-                <td>
+                <td class="ps-4 small fw-medium text-dark" data-label="Fecha y Hora">{{ formatDate(b.created_at) }}</td>
+                <td data-label="Tipo">
                   <span
                     class="badge rounded-pill fw-medium px-2 py-1 text-xs"
                     :class="b.tipo === 'manual' ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-info-subtle text-info border border-info-subtle'"
@@ -124,10 +124,10 @@
                     {{ b.tipo === 'manual' ? 'Manual' : 'Automática' }}
                   </span>
                 </td>
-                <td class="text-capitalize small fw-semibold text-secondary">{{ b.alcance }}</td>
-                <td class="small font-monospace text-muted">{{ b.nombre_archivo }}</td>
-                <td class="small fw-semibold">{{ formatBytes(b.tamano_bytes) }}</td>
-                <td>
+                <td class="text-capitalize small fw-semibold text-secondary" data-label="Alcance / Período">{{ b.alcance }}</td>
+                <td class="small font-monospace text-muted" data-label="Nombre del Archivo"><span>{{ b.nombre_archivo }}</span></td>
+                <td class="small fw-semibold" data-label="Tamaño">{{ formatBytes(b.tamano_bytes) }}</td>
+                <td data-label="Estado">
                   <span
                     class="badge rounded-pill fw-medium px-2 py-1 text-xs"
                     :class="b.estado === 'exitoso' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'"
@@ -135,8 +135,8 @@
                     {{ b.estado === 'exitoso' ? 'Exitoso' : 'Fallido' }}
                   </span>
                 </td>
-                <td class="small text-muted">{{ b.responsable?.name || 'Sistema (Automático)' }}</td>
-                <td class="text-end pe-4">
+                <td class="small text-muted" data-label="Responsable">{{ b.responsable?.name || 'Sistema (Automático)' }}</td>
+                <td class="text-end pe-4 celda-acciones">
                   <button
                     v-if="b.estado === 'exitoso'"
                     type="button"
@@ -193,7 +193,7 @@
 
           <div class="mb-3">
             <label class="form-label small fw-semibold text-danger">
-              <i class="bi bi-shield-lock me-1"></i>Confirmar CI de Presidente (HU-63):
+              <i class="bi bi-shield-lock me-1"></i>Confirmar CI de Presidente:
             </label>
             <input
               type="password"
