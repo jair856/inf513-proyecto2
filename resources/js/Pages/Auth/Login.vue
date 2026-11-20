@@ -86,7 +86,7 @@
             </h1>
 
             <p class="lead hero-lead mb-4">
-              Plataforma gremial digital para docentes afiliados y mesa directiva. Garantizando el control transparente de aportes DAF, la gestión documental, atención de trámites gremiales y defensa de los derechos académicos de nuestros profesores.
+              Plataforma gremial digital para docentes afiliados y mesa directiva. Garantizando el control transparente de aportes DAF, la gestión documental, el buzón de sugerencias y reclamos, y la defensa de los derechos académicos de nuestros profesores.
             </p>
 
             <!-- 2 Puntos Clave de la Asociación -->
@@ -105,11 +105,11 @@
               <div class="col-sm-6">
                 <div class="p-3 rounded-3 hero-feature-box h-100">
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <i class="bi bi-journal-check text-gold fs-5"></i>
-                    <h6 class="fw-bold mb-0 text-white">Trámites Gremiales</h6>
+                    <i class="bi bi-chat-left-text text-gold fs-5"></i>
+                    <h6 class="fw-bold mb-0 text-white">Buzón de Mensajes</h6>
                   </div>
                   <p class="small hero-feature-desc mb-0">
-                    Gestión digital ágil de solicitudes, licencias y seguimiento gremial directo.
+                    Envía sugerencias, reclamos o felicitaciones y recibe respuesta de la directiva.
                   </p>
                 </div>
               </div>
@@ -382,7 +382,7 @@
               <ul class="text-secondary small ps-3 mb-0" style="line-height: 1.65;">
                 <li class="mb-1">Garantizar la conciliación mensual de aportes retenidos por la DAF con total transparencia.</li>
                 <li class="mb-1">Promover la digitalización y el acceso ágil a la documentación gremial institucional.</li>
-                <li class="mb-1">Brindar atención ágil a trámites, licencias y solicitudes del claustro docente.</li>
+                <li class="mb-1">Atender con agilidad las sugerencias, reclamos y felicitaciones del claustro docente mediante el Buzón de Mensajes.</li>
                 <li>Defender la estabilidad laboral y la autonomía universitaria.</li>
               </ul>
             </div>
@@ -496,7 +496,7 @@
                 </div>
                 <div class="flex-grow-1">
                   <h6 class="fw-bold text-navy mb-1">Asamblea General Extraordinaria de Docentes</h6>
-                  <p class="text-muted small mb-0">Presentación del balance financiero y resolución de trámites gremiales.</p>
+                  <p class="text-muted small mb-0">Presentación del balance financiero y de las resoluciones de la directiva.</p>
                 </div>
                 <div class="text-end text-muted small d-none d-sm-block">
                   <i class="bi bi-clock me-1"></i>18:30 hrs<br>
@@ -513,8 +513,8 @@
                   <span class="text-xs text-uppercase">NOV</span>
                 </div>
                 <div class="flex-grow-1">
-                  <h6 class="fw-bold text-navy mb-1">Cierre de Recepción de Solicitudes y Trámites Gremiales</h6>
-                  <p class="text-muted small mb-0">Plazo límite para presentación de reclamos de retención DAF y subsidios docentes.</p>
+                  <h6 class="fw-bold text-navy mb-1">Cierre de Planilla Mensual de Aportes</h6>
+                  <p class="text-muted small mb-0">Plazo para el cierre del mes y la validación de la planilla de aportes DAF.</p>
                 </div>
                 <div class="text-end text-muted small d-none d-sm-block">
                   <i class="bi bi-clock me-1"></i>16:00 hrs<br>

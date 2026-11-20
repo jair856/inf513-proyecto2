@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-shield-check me-2"></i>Aprobación de Comunicados y Convocatorias</h4>
-        <p class="text-muted small mb-0">Revisión, aprobación oficial y devolución de avisos pendientes (HU-44, HU-45, CU-19).</p>
+        <p class="text-muted small mb-0">Revisión, aprobación oficial y devolución de avisos pendientes.</p>
       </div>
 
       <button class="btn btn-outline-secondary btn-sm" @click="fetchPendientes">
@@ -93,7 +93,7 @@
 
         <div class="mb-3">
           <p class="small text-muted mb-2">Aviso: <strong>{{ avisoSeleccionado?.titulo }}</strong></p>
-          <label class="form-label small fw-semibold">Observaciones y Correcciones Requeridas * (HU-45):</label>
+          <label class="form-label small fw-semibold">Observaciones y Correcciones Requeridas *:</label>
           <textarea
             class="form-control form-control-sm"
             rows="3"

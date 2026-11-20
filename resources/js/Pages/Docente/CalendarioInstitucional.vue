@@ -6,7 +6,7 @@
           <i class="bi bi-calendar3 me-2"></i>Calendario Institucional: Convocatorias, Actividades y Avisos
         </h4>
         <p class="text-muted small mb-0">
-          Convocatorias a asambleas, actividades gremiales y avisos oficiales redactados por Secretaría General y aprobados por Presidencia (HU-46, CU-20).
+          Convocatorias a asambleas, actividades gremiales y avisos oficiales redactados por Secretaría General y aprobados por Presidencia.
         </p>
       </div>
 

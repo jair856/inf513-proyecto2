@@ -11,7 +11,7 @@
       <div class="modal-body">
         <div v-if="isObligatorio" class="alert alert-warning py-2 small mb-3">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
-          Por seguridad institucional (RN-02), debes cambiar la contraseña temporal asignada en tu primer ingreso antes de continuar.
+          Por seguridad institucional, debes cambiar la contraseña temporal asignada en tu primer ingreso antes de continuar.
         </div>
 
         <div v-if="errorMsg" class="alert alert-danger py-2 small mb-3">

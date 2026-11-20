@@ -6,7 +6,7 @@
         <h4 class="fw-bold text-navy mb-1">
           <i class="bi bi-key-fill me-2 text-warning"></i>Cambiar Contraseña
         </h4>
-        <p class="text-muted small mb-0">Gestión de seguridad y credenciales de acceso institucional (HU-02, CU-02).</p>
+        <p class="text-muted small mb-0">Gestión de seguridad y credenciales de acceso institucional.</p>
       </div>
     </div>
 
