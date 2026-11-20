@@ -65,14 +65,13 @@
                 <th class="ps-3">Mes</th>
                 <th>Monto Descontado</th>
                 <th>Estado del Aporte</th>
-                <th>Fecha de Conciliación</th>
-                <th class="text-end pe-3">Reclamo</th>
+                <th class="pe-3">Fecha de Conciliación</th>
               </tr>
             </thead>
             <tbody>
               <!-- ESTADO DE CARGA -->
               <tr v-if="loadingAportes">
-                <td colspan="5" class="text-center py-5">
+                <td colspan="4" class="text-center py-5">
                   <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
                   <span class="text-muted small">Consultando historial de aportes...</span>
                 </td>
@@ -89,15 +88,12 @@
                     {{ estadoTexto(m.estado) }}
                   </span>
                 </td>
-                <td class="small text-muted" data-label="Fecha de Conciliación">{{ m.fecha_digitacion ? formatDate(m.fecha_digitacion) : '-' }}</td>
-                <td class="text-end pe-3 celda-acciones">
-                  <span v-if="m.estado === 'conciliado'" class="text-success small"><i class="bi bi-check-all me-1"></i>Al día</span>
-                </td>
+                <td class="small text-muted pe-3" data-label="Fecha de Conciliación">{{ m.fecha_digitacion ? formatDate(m.fecha_digitacion) : '-' }}</td>
               </tr>
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td colspan="5" class="text-center py-4 text-muted small">
+                <td colspan="4" class="text-center py-4 text-muted small">
                   No se registraron datos de aportes para esta gestión.
                 </td>
               </tr>
