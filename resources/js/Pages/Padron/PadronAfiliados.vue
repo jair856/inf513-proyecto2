@@ -190,7 +190,15 @@
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Teléfono Celular *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formDocente.celular" required />
+              <input
+                type="tel"
+                class="form-control form-control-sm"
+                v-model="formDocente.celular"
+                maxlength="15"
+                inputmode="numeric"
+                @input="formDocente.celular = formDocente.celular.replace(/\D/g, '')"
+                required
+              />
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Correo Electrónico *</label>
