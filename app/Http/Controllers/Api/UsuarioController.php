@@ -46,7 +46,7 @@ class UsuarioController extends Controller
         $titular = User::titularActivoDeCargo($request->cargo);
         if ($titular) {
             return response()->json([
-                'message' => "No se puede crear la cuenta: el cargo {$request->cargo} ya está ocupado por {$titular->name} ({$titular->email}).",
+                'message' => 'No se puede crear la cuenta: el cargo ' . User::cargoLabel($request->cargo) . " ya está ocupado por {$titular->name} ({$titular->email}).",
             ], 422);
         }
 
@@ -200,7 +200,7 @@ class UsuarioController extends Controller
 
         if (!$user->is_active && ($titular = User::titularActivoDeCargo($user->cargo, $user->id))) {
             return response()->json([
-                'message' => "No se puede reactivar la cuenta: el cargo {$user->cargo} ya está ocupado por {$titular->name} ({$titular->email}).",
+                'message' => 'No se puede reactivar la cuenta: el cargo ' . User::cargoLabel($user->cargo) . " ya está ocupado por {$titular->name} ({$titular->email}).",
             ], 422);
         }
 

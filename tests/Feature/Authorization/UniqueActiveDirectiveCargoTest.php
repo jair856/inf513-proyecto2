@@ -8,13 +8,18 @@ it('rechaza crear una cuenta para un cargo directivo ocupado', function (): void
     AuthorizationTestHelper::authenticate('presidente');
     $titular = AuthorizationTestHelper::user('secretario_general');
 
-    $this->postJson('/api/usuarios', [
+    $response = $this->postJson('/api/usuarios', [
         'name' => 'Nuevo Secretario',
         'email' => 'nuevo-secretario@example.test',
         'ci' => '9100001',
         'cargo' => 'secretario_general',
-    ])->assertUnprocessable()
-        ->assertJsonPath('message', "No se puede crear la cuenta: el cargo secretario_general ya está ocupado por {$titular->name} ({$titular->email}).");
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonPath('message', "No se puede crear la cuenta: el cargo Secretario General ya está ocupado por {$titular->name} ({$titular->email}).");
+
+    expect($response->json('message'))->not->toContain('cargo secretario_general');
+    expect($response->json('message'))->not->toContain('cargo secretario_hacienda');
 });
 
 it('rechaza reactivar una cuenta directiva si otra persona ocupa el cargo', function (): void {
@@ -22,9 +27,13 @@ it('rechaza reactivar una cuenta directiva si otra persona ocupa el cargo', func
     $titular = AuthorizationTestHelper::user('secretario_general');
     $inactivo = AuthorizationTestHelper::user('secretario_general', null, false);
 
-    $this->postJson("/api/usuarios/{$inactivo->id}/toggle-activo")
-        ->assertUnprocessable()
-        ->assertJsonPath('message', "No se puede reactivar la cuenta: el cargo secretario_general ya está ocupado por {$titular->name} ({$titular->email}).");
+    $response = $this->postJson("/api/usuarios/{$inactivo->id}/toggle-activo");
+
+    $response->assertUnprocessable()
+        ->assertJsonPath('message', "No se puede reactivar la cuenta: el cargo Secretario General ya está ocupado por {$titular->name} ({$titular->email}).");
+
+    expect($response->json('message'))->not->toContain('cargo secretario_general');
+    expect($response->json('message'))->not->toContain('cargo secretario_hacienda');
 });
 
 it('rechaza reactivar un docente cuya cuenta directiva está ocupada', function (): void {
@@ -33,9 +42,13 @@ it('rechaza reactivar un docente cuya cuenta directiva está ocupada', function 
     $docente = AuthorizationTestHelper::docente(['estado' => 'inactivo']);
     $cuentaDocente = AuthorizationTestHelper::user('secretario_hacienda', $docente, false);
 
-    $this->postJson("/api/docentes/{$docente->id}/cambiar-estado", ['nuevo_estado' => 'activo'])
-        ->assertUnprocessable()
-        ->assertJsonPath('message', "No se puede activar al docente: el cargo secretario_hacienda ya está ocupado por {$titular->name} ({$titular->email}).");
+    $response = $this->postJson("/api/docentes/{$docente->id}/cambiar-estado", ['nuevo_estado' => 'activo']);
+
+    $response->assertUnprocessable()
+        ->assertJsonPath('message', "No se puede activar al docente: el cargo Secretario de Hacienda ya está ocupado por {$titular->name} ({$titular->email}).");
+
+    expect($response->json('message'))->not->toContain('cargo secretario_general');
+    expect($response->json('message'))->not->toContain('cargo secretario_hacienda');
 
     expect($docente->fresh()->estado)->toBe('inactivo')
         ->and($cuentaDocente->fresh()->is_active)->toBeFalse();

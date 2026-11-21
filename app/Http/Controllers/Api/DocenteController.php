@@ -166,7 +166,7 @@ class DocenteController extends Controller
         if ($nuevoEstado === 'activo' && $cuentaDocente
             && ($titular = User::titularActivoDeCargo($cuentaDocente->cargo, $cuentaDocente->id))) {
             return response()->json([
-                'message' => "No se puede activar al docente: el cargo {$cuentaDocente->cargo} ya está ocupado por {$titular->name} ({$titular->email}).",
+                'message' => 'No se puede activar al docente: el cargo ' . User::cargoLabel($cuentaDocente->cargo) . " ya está ocupado por {$titular->name} ({$titular->email}).",
             ], 422);
         }
 

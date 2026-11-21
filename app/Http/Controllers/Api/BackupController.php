@@ -9,6 +9,7 @@ use App\Services\BackupService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BackupController extends Controller
@@ -55,17 +56,32 @@ class BackupController extends Controller
             ], 422);
         }
 
+        $alcanceLabel = match ($request->alcance) {
+            'diario' => 'Diario',
+            'mensual' => 'Mensual',
+            'semestral' => 'Semestral',
+            'anual' => 'Anual',
+            'gestion' => 'Gestión',
+            default => 'seleccionado',
+        };
+
         try {
             $backup = BackupService::generarCopia($request->alcance, 'manual', $user);
 
             return response()->json([
-                'message' => "Copia de seguridad ({$request->alcance}) generada con éxito.",
+                'message' => "Copia de seguridad ({$alcanceLabel}) generada con éxito.",
                 'backup' => $backup,
                 'url_descarga' => url("/api/backups/{$backup->id}/descargar"),
             ], 201);
         } catch (\Throwable $e) {
+            Log::error('Error al generar la copia de seguridad.', [
+                'alcance' => $request->alcance,
+                'user_id' => $user->id,
+                'exception' => $e,
+            ]);
+
             return response()->json([
-                'message' => 'Ocurrió un error al generar la copia de seguridad: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al generar la copia de seguridad.',
             ], 500);
         }
     }

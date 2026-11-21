@@ -76,6 +76,17 @@ class User extends Authenticatable
         return $this->cargo ?? 'docente_afiliado';
     }
 
+    public static function cargoLabel(?string $cargo): string
+    {
+        return match ($cargo) {
+            'presidente' => 'Presidente',
+            'secretario_general' => 'Secretario General',
+            'secretario_hacienda' => 'Secretario de Hacienda',
+            'docente_afiliado' => 'Docente Afiliado',
+            default => 'seleccionado',
+        };
+    }
+
     public function isPresidente(): bool
     {
         return $this->active_cargo === 'presidente';
