@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Rutas Públicas
-Route::post('auth/login', [AuthController::class, 'login']); // HU-01
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login'); // HU-01
 
 // Rutas Autenticadas
 Route::middleware('auth:sanctum')->group(function () {
