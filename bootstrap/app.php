@@ -4,7 +4,11 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,6 +26,40 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (AuthenticationException $exception, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json(['message' => __('Unauthenticated.')], 401);
+            }
+        });
+
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            $previous = $exception->getPrevious();
+            $rutaInexistente = $previous instanceof ModelNotFoundException
+                || str_starts_with($exception->getMessage(), 'The route ');
+
+            return $rutaInexistente
+                ? response()->json(['message' => 'Recurso no encontrado.'], 404)
+                : null;
+        });
+
+        $exceptions->render(function (MethodNotAllowedHttpException $exception, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(
+                    ['message' => 'Método no permitido.'],
+                    405,
+                    $exception->getHeaders(),
+                );
+            }
+        });
+
+        $exceptions->render(function (ThrottleRequestsException $exception, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(
+                    ['message' => 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.'],
+                    429,
+                    $exception->getHeaders(),
+                );
             }
         });
 
