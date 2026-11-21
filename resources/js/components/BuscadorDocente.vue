@@ -3,8 +3,10 @@
     <div class="input-group">
       <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
       <input
+        :id="inputId"
         type="text"
         class="form-control"
+        :aria-label="inputId ? null : 'Buscar docente'"
         :placeholder="placeholder || 'Buscar por nombre completo o número de registro (5 dígitos)...'"
         v-model="query"
         @input="onInput"
@@ -51,6 +53,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { api } from '@/stores/auth';
 
 const props = defineProps<{
+  inputId?: string;
   placeholder?: string;
 }>();
 
@@ -173,13 +176,13 @@ defineExpose({
   background-color: #f1f5f9 !important;
 }
 .doc-name {
-  font-size: 0.98rem;
+  font-size: 1rem;
   color: #0c1a2e !important;
   letter-spacing: -0.2px;
 }
 .buscador-mensaje {
   margin-top: 4px;
-  font-size: var(--text-sm);
+  font-size: 1rem;
   color: var(--color-muted);
 }
 .buscador-mensaje--error {

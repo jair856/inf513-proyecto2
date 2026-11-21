@@ -29,7 +29,7 @@
           </small>
         </div>
       </div>
-      <button type="button" class="btn-close" @click="nuevoUsuarioData = null"></button>
+      <button type="button" class="btn-close" aria-label="Cerrar" @click="nuevoUsuarioData = null"></button>
     </div>
 
     <!-- Métricas Rápidas -->
@@ -41,7 +41,7 @@
               <i class="bi bi-people fs-4"></i>
             </div>
             <div>
-              <div class="text-muted text-xs fw-semibold">TOTAL DE USUARIOS</div>
+              <div class="text-muted fw-semibold">TOTAL DE USUARIOS</div>
               <div class="fs-4 fw-bold text-navy">{{ usuarios.length }}</div>
             </div>
           </div>
@@ -55,7 +55,7 @@
               <i class="bi bi-shield-check fs-4"></i>
             </div>
             <div>
-              <div class="text-muted text-xs fw-semibold">CUENTAS ACTIVAS</div>
+              <div class="text-muted fw-semibold">CUENTAS ACTIVAS</div>
               <div class="fs-4 fw-bold text-success">{{ usuariosActivosCount }}</div>
             </div>
           </div>
@@ -69,7 +69,7 @@
               <i class="bi bi-award-fill fs-4"></i>
             </div>
             <div>
-              <div class="text-muted text-xs fw-semibold">MIEMBROS DE DIRECTIVA</div>
+              <div class="text-muted fw-semibold">MIEMBROS DE DIRECTIVA</div>
               <div class="fs-4 fw-bold text-navy">{{ directivaCount }}</div>
             </div>
           </div>
@@ -100,7 +100,7 @@
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0 tabla-tarjetas">
-            <thead class="table-light text-secondary text-xs text-uppercase">
+            <thead class="table-light text-secondary text-uppercase">
               <tr>
                 <th class="ps-4 py-3">Nombre</th>
                 <th>Correo Electrónico</th>
@@ -115,28 +115,28 @@
               <tr v-if="loading">
                 <td colspan="6" class="text-center py-5">
                   <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
-                  <span class="text-muted small">Cargando directorio de usuarios...</span>
+                  <span class="text-muted">Cargando directorio de usuarios...</span>
                 </td>
               </tr>
 
               <!-- DATOS -->
               <tr v-else-if="usuarios.length > 0" v-for="u in usuariosOrdenados" :key="u.id">
                 <td class="ps-4 fw-semibold text-dark" data-label="Nombre">{{ u.name }}</td>
-                <td class="text-secondary small" data-label="Correo Electrónico"><span>{{ u.email }}</span></td>
+                <td class="text-secondary" data-label="Correo Electrónico"><span>{{ u.email }}</span></td>
                 <td data-label="Cargo / Rol">
-                  <span class="badge rounded-pill fw-medium px-2 py-1 text-xs" :class="cargoBadgeClass(u.cargo)">
+                  <span class="badge rounded-pill fw-medium px-2 py-1 badge-text" :class="cargoBadgeClass(u.cargo)">
                     {{ cargoLabel(u.cargo) }}
                   </span>
                 </td>
                 <td data-label="Docente Vinculado">
-                  <span v-if="u.docente" class="text-primary small fw-medium">
+                  <span v-if="u.docente" class="text-primary fw-medium">
                     <i class="bi bi-mortarboard me-1"></i>{{ u.docente.nombres }} {{ u.docente.apellidos }} ({{ u.docente.codigo_docente }})
                   </span>
-                  <span v-else class="text-muted small">Sin vincular</span>
+                  <span v-else class="text-muted">Sin vincular</span>
                 </td>
                 <td data-label="Estado">
                   <span
-                    class="badge rounded-pill fw-medium px-2 py-1 text-xs"
+                    class="badge rounded-pill fw-medium px-2 py-1 badge-text"
                     :class="u.is_active ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'"
                   >
                     {{ u.is_active ? 'Activa' : 'Inactiva' }}
@@ -163,7 +163,7 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td colspan="6" class="text-center py-5 text-muted small">
+                <td colspan="6" class="text-center py-5 text-muted">
                   <i class="bi bi-people fs-2 d-block mb-2 text-secondary opacity-50"></i>
                   No se encontraron usuarios registrados en el sistema.
                 </td>
@@ -181,28 +181,28 @@
           <h5 class="modal-title fw-bold text-navy">
             <i class="bi bi-person-plus-fill text-primary me-2"></i>Crear Cuenta y Asignar Rol
           </h5>
-          <button type="button" class="btn-close" @click="showCreateModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showCreateModal = false"></button>
         </div>
         <div v-if="modalError" class="alert alert-danger py-2 small mb-3">
           <i class="bi bi-exclamation-circle me-1"></i>{{ modalError }}
         </div>
         <form @submit.prevent="handleCreate">
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary">Nombre del Titular:</label>
-            <input type="text" class="form-control bg-light" v-model="formCreate.name" required placeholder="Ej: Lic. Carlos Perez" />
+            <label class="form-label fw-semibold text-secondary" for="usuarios-nombre">Nombre del Titular:</label>
+            <input id="usuarios-nombre" type="text" class="form-control bg-light" v-model="formCreate.name" required placeholder="Ej: Lic. Carlos Perez" />
           </div>
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary">Cédula de Identidad (CI - Contraseña de acceso):</label>
-            <input type="text" class="form-control bg-light" v-model="formCreate.ci" placeholder="Ej: 1234567" />
-            <small class="text-muted text-xs">El CI será su contraseña institucional de ingreso.</small>
+            <label class="form-label fw-semibold text-secondary" for="usuarios-ci">Cédula de Identidad (CI - Contraseña de acceso):</label>
+            <input id="usuarios-ci" type="text" class="form-control bg-light" v-model="formCreate.ci" placeholder="Ej: 1234567" />
+            <small class="text-muted ayuda-ci">El CI será su contraseña institucional de ingreso.</small>
           </div>
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary">Correo Electrónico:</label>
-            <input type="email" class="form-control bg-light" v-model="formCreate.email" required placeholder="correo@aupfich.org" />
+            <label class="form-label fw-semibold text-secondary" for="usuarios-email">Correo Electrónico:</label>
+            <input id="usuarios-email" type="email" class="form-control bg-light" v-model="formCreate.email" required placeholder="correo@aupfich.org" />
           </div>
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary">Cargo y Rol:</label>
-            <select class="form-select bg-light" v-model="formCreate.cargo" required>
+            <label class="form-label fw-semibold text-secondary" for="usuarios-cargo">Cargo y Rol:</label>
+            <select id="usuarios-cargo" class="form-select bg-light" v-model="formCreate.cargo" required>
               <option value="presidente">Presidente</option>
               <option value="secretario_general">Secretario/a General</option>
               <option value="secretario_hacienda">Secretario/a de Hacienda</option>
@@ -227,7 +227,7 @@
           <h5 class="modal-title fw-bold text-navy">
             <i class="bi bi-arrow-repeat text-primary me-2"></i>Reasignar Cargo
           </h5>
-          <button type="button" class="btn-close" @click="showReasignarModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showReasignarModal = false"></button>
         </div>
         <div v-if="modalError" class="alert alert-danger py-2 small mb-3">
           <i class="bi bi-exclamation-circle me-1"></i>{{ modalError }}
@@ -237,8 +237,8 @@
             Modificar cargo para el usuario: <strong class="text-navy">{{ usuarioSeleccionado?.name }}</strong> ({{ usuarioSeleccionado?.email }})
           </p>
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary">Nuevo Cargo:</label>
-            <select class="form-select bg-light" v-model="nuevoCargo" required>
+            <label class="form-label fw-semibold text-secondary" for="usuarios-nuevo-cargo">Nuevo Cargo:</label>
+            <select id="usuarios-nuevo-cargo" class="form-select bg-light" v-model="nuevoCargo" required>
               <option value="presidente">Presidente</option>
               <option value="secretario_general">Secretario/a General</option>
               <option value="secretario_hacienda">Secretario/a de Hacienda</option>
@@ -443,7 +443,11 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-.text-xs {
-  font-size: 0.72rem;
+.badge-text {
+  font-size: 0.875rem;
+}
+
+.ayuda-ci {
+  font-size: 1rem;
 }
 </style>

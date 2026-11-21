@@ -5,7 +5,7 @@
         <h5 class="modal-title fw-bold text-primary">
           <i class="bi bi-shield-lock me-2"></i>{{ isObligatorio ? 'Cambio Obligatorio de Contraseña' : 'Cambiar Contraseña' }}
         </h5>
-        <button v-if="!isObligatorio" type="button" class="btn-close" @click="$emit('close')"></button>
+        <button v-if="!isObligatorio" type="button" class="btn-close" aria-label="Cerrar" @click="$emit('close')"></button>
       </div>
 
       <div class="modal-body">
@@ -20,9 +20,10 @@
 
         <form @submit.prevent="handleSubmit">
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Contraseña Actual (o Temporal):</label>
+            <label class="form-label fw-semibold" for="modal-clave-actual">Contraseña Actual (o Temporal):</label>
             <input
               type="password"
+              id="modal-clave-actual"
               class="form-control"
               v-model="currentPassword"
               required
@@ -31,9 +32,10 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Nueva Contraseña:</label>
+            <label class="form-label fw-semibold" for="modal-clave-nueva">Nueva Contraseña:</label>
             <input
               type="password"
+              id="modal-clave-nueva"
               class="form-control"
               v-model="newPassword"
               required
@@ -43,9 +45,10 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Confirmar Nueva Contraseña:</label>
+            <label class="form-label fw-semibold" for="modal-clave-confirmacion">Confirmar Nueva Contraseña:</label>
             <input
               type="password"
+              id="modal-clave-confirmacion"
               class="form-control"
               v-model="newPasswordConfirmation"
               required

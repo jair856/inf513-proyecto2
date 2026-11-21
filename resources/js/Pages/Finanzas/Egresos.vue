@@ -180,7 +180,7 @@
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-primary">Nueva Solicitud de Egreso</h5>
-          <button type="button" class="btn-close" @click="showModalSolicitud = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showModalSolicitud = false"></button>
         </div>
 
         <div v-if="modalEgresoError" class="alert alert-danger py-2 small mb-3">
@@ -189,30 +189,30 @@
 
         <form @submit.prevent="handleGuardarSolicitud">
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Fecha del Gasto *</label>
-            <input type="date" class="form-control form-control-sm" v-model="formEgreso.fecha" required />
+            <label class="form-label small fw-semibold" for="egreso-fecha">Fecha del Gasto *</label>
+            <input id="egreso-fecha" type="date" class="form-control form-control-sm" v-model="formEgreso.fecha" required />
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Concepto / Detalle del Gasto *</label>
-            <input type="text" class="form-control form-control-sm" v-model="formEgreso.concepto" required placeholder="Ej: Compra de insumos de papelería para asamblea" />
+            <label class="form-label small fw-semibold" for="egreso-concepto">Concepto / Detalle del Gasto *</label>
+            <input id="egreso-concepto" type="text" class="form-control form-control-sm" v-model="formEgreso.concepto" required placeholder="Ej: Compra de insumos de papelería para asamblea" />
           </div>
 
           <div class="row g-2 mb-3">
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Monto en Bolivianos (Bs) *</label>
-              <input type="number" step="0.01" class="form-control form-control-sm" v-model="formEgreso.monto" required min="0.01" />
+              <label class="form-label small fw-semibold" for="egreso-monto">Monto en Bolivianos (Bs) *</label>
+              <input id="egreso-monto" type="number" step="0.01" class="form-control form-control-sm" v-model="formEgreso.monto" required min="0.01" />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Beneficiario / Proveedor *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formEgreso.beneficiario" required placeholder="Nombre de empresa o persona" />
+              <label class="form-label small fw-semibold" for="egreso-beneficiario">Beneficiario / Proveedor *</label>
+              <input id="egreso-beneficiario" type="text" class="form-control form-control-sm" v-model="formEgreso.beneficiario" required placeholder="Nombre de empresa o persona" />
             </div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Comprobante de Respaldo (PDF o imagen) *</label>
-            <input type="file" class="form-control form-control-sm" @change="onFileChange" accept=".pdf,.png,.jpg,.jpeg" required />
-            <small class="text-muted" style="font-size: 0.72rem;">Factura, recibo o comprobante oficial adjunto.</small>
+            <label class="form-label small fw-semibold" for="egreso-comprobante">Comprobante de Respaldo (PDF o imagen) *</label>
+            <input id="egreso-comprobante" type="file" class="form-control form-control-sm" @change="onFileChange" accept=".pdf,.png,.jpg,.jpeg" required />
+            <small class="text-muted" style="font-size: 1rem;">Factura, recibo o comprobante oficial adjunto.</small>
           </div>
 
           <div class="alert alert-info py-2 small mb-0">
@@ -236,15 +236,16 @@
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-danger"><i class="bi bi-x-circle me-2"></i>Rechazar Solicitud de Egreso</h5>
-          <button type="button" class="btn-close" @click="showModalRechazo = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showModalRechazo = false"></button>
         </div>
 
         <div class="mb-3">
           <p class="small text-muted mb-2">
             Solicitud #{{ egresoSeleccionado?.id }}: <strong>{{ egresoSeleccionado?.concepto }}</strong> por Bs {{ egresoSeleccionado?.monto }}
           </p>
-          <label class="form-label small fw-semibold">Motivo del Rechazo (Obligatorio):</label>
+          <label class="form-label small fw-semibold" for="egreso-motivo-rechazo">Motivo del Rechazo (Obligatorio):</label>
           <textarea
+            id="egreso-motivo-rechazo"
             class="form-control form-control-sm"
             rows="3"
             v-model="motivoRechazoInput"

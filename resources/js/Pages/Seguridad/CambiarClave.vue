@@ -18,7 +18,7 @@
           <strong>¡Operación exitosa!</strong> {{ successMsg }}
         </div>
       </div>
-      <button type="button" class="btn-close" @click="successMsg = ''"></button>
+      <button type="button" class="btn-close" aria-label="Cerrar" @click="successMsg = ''"></button>
     </div>
 
     <!-- Mensaje de error -->
@@ -27,7 +27,7 @@
         <i class="bi bi-exclamation-circle-fill fs-5 text-danger"></i>
         <div>{{ errorMsg }}</div>
       </div>
-      <button type="button" class="btn-close" @click="errorMsg = ''"></button>
+      <button type="button" class="btn-close" aria-label="Cerrar" @click="errorMsg = ''"></button>
     </div>
 
     <!-- Tarjeta Principal de Formulario -->
@@ -42,11 +42,12 @@
       <form @submit.prevent="handleSubmit">
         <!-- Contraseña Actual -->
         <div class="mb-3">
-          <label class="form-label small fw-semibold text-secondary">Contraseña Actual (o Temporal):</label>
+          <label class="form-label fw-semibold text-secondary" for="cambiar-clave-actual">Contraseña Actual (o Temporal):</label>
           <div class="input-group">
             <span class="input-group-text bg-light text-muted"><i class="bi bi-lock"></i></span>
             <input
               :type="showCurrent ? 'text' : 'password'"
+              id="cambiar-clave-actual"
               class="form-control bg-light"
               v-model="currentPassword"
               required
@@ -67,11 +68,12 @@
 
         <!-- Nueva Contraseña -->
         <div class="mb-3">
-          <label class="form-label small fw-semibold text-secondary">Nueva Contraseña:</label>
+          <label class="form-label fw-semibold text-secondary" for="cambiar-clave-nueva">Nueva Contraseña:</label>
           <div class="input-group">
             <span class="input-group-text bg-light text-muted"><i class="bi bi-key"></i></span>
             <input
               :type="showNew ? 'text' : 'password'"
+              id="cambiar-clave-nueva"
               class="form-control bg-light"
               v-model="newPassword"
               required
@@ -89,18 +91,19 @@
               <i :class="showNew ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
             </button>
           </div>
-          <div class="form-text text-xs text-muted">
+          <div class="small text-muted">
             La nueva clave debe tener al menos 6 caracteres.
           </div>
         </div>
 
         <!-- Confirmar Nueva Contraseña -->
         <div class="mb-4">
-          <label class="form-label small fw-semibold text-secondary">Confirmar Nueva Contraseña:</label>
+          <label class="form-label fw-semibold text-secondary" for="cambiar-clave-confirmacion">Confirmar Nueva Contraseña:</label>
           <div class="input-group">
             <span class="input-group-text bg-light text-muted"><i class="bi bi-check2-circle"></i></span>
             <input
               :type="showConfirm ? 'text' : 'password'"
+              id="cambiar-clave-confirmacion"
               class="form-control bg-light"
               v-model="newPasswordConfirmation"
               required

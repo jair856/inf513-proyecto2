@@ -88,13 +88,14 @@
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-danger">Devolver Aviso a Secretaría General</h5>
-          <button type="button" class="btn-close" @click="showDevolverModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showDevolverModal = false"></button>
         </div>
 
         <div class="mb-3">
           <p class="small text-muted mb-2">Aviso: <strong>{{ avisoSeleccionado?.titulo }}</strong></p>
-          <label class="form-label small fw-semibold">Observaciones y Correcciones Requeridas *:</label>
+          <label for="avisos-pendientes-observaciones" class="form-label small fw-semibold">Observaciones y Correcciones Requeridas *:</label>
           <textarea
+            id="avisos-pendientes-observaciones"
             class="form-control form-control-sm"
             rows="3"
             v-model="observacionInput"

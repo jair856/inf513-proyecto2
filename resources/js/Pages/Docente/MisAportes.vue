@@ -7,8 +7,8 @@
       </div>
 
       <div class="d-flex align-items-center gap-2">
-        <label class="small text-secondary fw-semibold">Gestión:</label>
-        <select class="form-select form-select-sm" style="width: 100px;" v-model="gestionSeleccionada" @change="fetchMisAportes">
+        <label for="mis-aportes-gestion" class="small text-secondary fw-semibold">Gestión:</label>
+        <select id="mis-aportes-gestion" class="form-select form-select-sm" style="width: 100px;" v-model="gestionSeleccionada" @change="fetchMisAportes">
           <option :value="2026">2026</option>
           <option :value="2025">2025</option>
           <option :value="2024">2024</option>

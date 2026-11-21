@@ -8,10 +8,10 @@
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <!-- Selector Mes y Gestión -->
-        <select class="form-select form-select-sm" v-model="mesSeleccionado" @change="cargarDatosMes">
+        <select class="form-select form-select-sm" aria-label="Mes de la planilla" v-model="mesSeleccionado" @change="cargarDatosMes">
           <option v-for="(nombre, idx) in meses" :key="idx" :value="idx + 1">{{ nombre }}</option>
         </select>
-        <input type="number" class="form-control form-control-sm" style="width: 90px;" v-model="gestionSeleccionada" @change="cargarDatosMes" />
+        <input type="number" class="form-control form-control-sm" aria-label="Gestión de la planilla" style="width: 90px;" v-model="gestionSeleccionada" @change="cargarDatosMes" />
 
         <button
           v-if="!estadoMesData.esta_cerrado && canManagePlanilla"
@@ -64,8 +64,9 @@
       <div class="card-body p-3" style="overflow: visible !important;">
         <form @submit.prevent="handleRegistrarAporte" class="row g-3 align-items-end">
           <div class="col-md-6" style="position: relative; z-index: 1050;">
-            <label class="form-label small fw-semibold">Buscar Docente en Planilla:</label>
+            <label class="form-label small fw-semibold" for="daf-buscador">Buscar Docente en Planilla:</label>
             <BuscadorDocente
+              input-id="daf-buscador"
               ref="buscadorRef"
               placeholder="Buscar por nombre completo o número de registro (5 dígitos)..."
               @select="onDocenteSelected"
@@ -75,7 +76,7 @@
             <!-- Ficha clara del docente seleccionado -->
             <div v-if="docenteSeleccionado" class="mt-2 p-2 px-3 rounded-3 border border-primary-subtle bg-primary-subtle d-flex justify-content-between align-items-center">
               <div>
-                <div class="fw-bold text-navy" style="font-size: 0.95rem;">
+                <div class="fw-bold text-navy" style="font-size: 1rem;">
                   <i class="bi bi-person-check-fill text-primary me-1"></i>
                   {{ docenteSeleccionado.nombres }} {{ docenteSeleccionado.apellidos }}
                 </div>
@@ -96,9 +97,9 @@
           </div>
 
           <div class="col-md-3">
-            <label class="form-label small fw-semibold">Monto del Aporte (Bs):</label>
-            <input type="number" class="form-control form-control-sm" v-model="formAporte.monto" required readonly />
-            <small class="text-muted" style="font-size: 0.72rem;">Fijo: 100 Bs/mes</small>
+            <label class="form-label small fw-semibold" for="daf-monto">Monto del Aporte (Bs):</label>
+            <input id="daf-monto" type="number" class="form-control form-control-sm" v-model="formAporte.monto" required readonly />
+            <small class="text-muted" style="font-size: 1rem;">Fijo: 100 Bs/mes</small>
           </div>
 
           <div class="col-md-3">
@@ -192,7 +193,7 @@
           <h5 class="modal-title fw-bold text-primary">
             <i class="bi bi-calculator me-2"></i>Validación y Cierre de Mes (DAF)
           </h5>
-          <button type="button" class="btn-close" @click="showCierreModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showCierreModal = false"></button>
         </div>
 
         <div class="mb-3">
@@ -210,10 +211,11 @@
             </div>
           </div>
 
-          <label class="form-label small fw-semibold">
+          <label class="form-label small fw-semibold" for="daf-total-impreso">
             Ingresar el Total General Impreso de la Planilla DAF (Bs) *:
           </label>
           <input
+            id="daf-total-impreso"
             type="number"
             step="0.01"
             class="form-control"

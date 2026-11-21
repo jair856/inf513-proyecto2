@@ -111,7 +111,7 @@
           <h5 class="modal-title fw-bold text-primary">
             {{ editandoId ? 'Editar Aviso Devuelto o Borrador' : 'Redactar Nuevo Aviso Oficial' }}
           </h5>
-          <button type="button" class="btn-close" @click="showModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showModal = false"></button>
         </div>
 
         <div v-if="formAviso.observacion" class="alert alert-warning py-2 small mb-3">
@@ -121,22 +121,22 @@
         <form @submit.prevent="handleGuardar">
           <div class="row g-2 mb-3">
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">Tipo de Publicación *</label>
-              <select class="form-select form-select-sm" v-model="formAviso.tipo" :disabled="!!editandoId" required>
+              <label for="redaccion-tipo" class="form-label small fw-semibold">Tipo de Publicación *</label>
+              <select id="redaccion-tipo" class="form-select form-select-sm" v-model="formAviso.tipo" :disabled="!!editandoId" required>
                 <option value="comunicado">Comunicado / Aviso Oficial</option>
                 <option value="convocatoria">Convocatoria a Asamblea</option>
                 <option value="actividad">Actividad Institucional / Gremial</option>
               </select>
             </div>
             <div class="col-md-8">
-              <label class="form-label small fw-semibold">Título del Aviso *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formAviso.titulo" required placeholder="Título claro y oficial" />
+              <label for="redaccion-titulo" class="form-label small fw-semibold">Título del Aviso *</label>
+              <input id="redaccion-titulo" type="text" class="form-control form-control-sm" v-model="formAviso.titulo" required placeholder="Título claro y oficial" />
             </div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Contenido Principal *</label>
-            <textarea class="form-control form-control-sm" rows="3" v-model="formAviso.contenido" required placeholder="Texto informativo de la publicación..."></textarea>
+            <label for="redaccion-contenido" class="form-label small fw-semibold">Contenido Principal *</label>
+            <textarea id="redaccion-contenido" class="form-control form-control-sm" rows="3" v-model="formAviso.contenido" required placeholder="Texto informativo de la publicación..."></textarea>
           </div>
 
           <!-- Campos específicos para Convocatoria a Asamblea -->
@@ -144,22 +144,22 @@
             <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-people-fill me-1"></i>Datos de la Convocatoria a Asamblea</h6>
             <div class="row g-2 mb-2">
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Fecha del Evento *</label>
-                <input type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required />
+                <label for="redaccion-fecha-evento" class="form-label small fw-semibold">Fecha del Evento *</label>
+                <input id="redaccion-fecha-evento" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required />
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Hora de Inicio *</label>
-                <input type="text" class="form-control form-control-sm" v-model="formAviso.hora_evento" required placeholder="Ej: 18:30 hrs" />
+                <label for="redaccion-hora-evento" class="form-label small fw-semibold">Hora de Inicio *</label>
+                <input id="redaccion-hora-evento" type="text" class="form-control form-control-sm" v-model="formAviso.hora_evento" required placeholder="Ej: 18:30 hrs" />
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Lugar de Reunión *</label>
-                <input type="text" class="form-control form-control-sm" v-model="formAviso.lugar_evento" required placeholder="Ej: Auditorio FICH" />
+                <label for="redaccion-lugar-evento" class="form-label small fw-semibold">Lugar de Reunión *</label>
+                <input id="redaccion-lugar-evento" type="text" class="form-control form-control-sm" v-model="formAviso.lugar_evento" required placeholder="Ej: Auditorio FICH" />
               </div>
             </div>
 
             <div class="mb-0">
-              <label class="form-label small fw-semibold">Orden del Día *</label>
-              <textarea class="form-control form-control-sm" rows="3" v-model="formAviso.orden_del_dia" required placeholder="1. Control de asistencia...&#10;2. Informe de gestión...&#10;3. Varios..."></textarea>
+              <label for="redaccion-orden-del-dia" class="form-label small fw-semibold">Orden del Día *</label>
+              <textarea id="redaccion-orden-del-dia" class="form-control form-control-sm" rows="3" v-model="formAviso.orden_del_dia" required placeholder="1. Control de asistencia...&#10;2. Informe de gestión...&#10;3. Varios..."></textarea>
             </div>
           </div>
 
@@ -168,16 +168,16 @@
             <h6 class="fw-bold small text-success mb-2"><i class="bi bi-calendar-check me-1"></i>Datos de la Actividad Institucional / Gremial</h6>
             <div class="row g-2 mb-0">
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Fecha de la Actividad *</label>
-                <input type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required />
+                <label for="redaccion-actividad-fecha" class="form-label small fw-semibold">Fecha de la Actividad *</label>
+                <input id="redaccion-actividad-fecha" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required />
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Hora (Opcional)</label>
-                <input type="text" class="form-control form-control-sm" v-model="formAviso.hora_evento" placeholder="Ej: 10:00 hrs" />
+                <label for="redaccion-actividad-hora" class="form-label small fw-semibold">Hora (Opcional)</label>
+                <input id="redaccion-actividad-hora" type="text" class="form-control form-control-sm" v-model="formAviso.hora_evento" placeholder="Ej: 10:00 hrs" />
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-semibold">Lugar / Ubicación</label>
-                <input type="text" class="form-control form-control-sm" v-model="formAviso.lugar_evento" placeholder="Ej: Campus FICH - Cancha Polifuncional" />
+                <label for="redaccion-actividad-lugar" class="form-label small fw-semibold">Lugar / Ubicación</label>
+                <input id="redaccion-actividad-lugar" type="text" class="form-control form-control-sm" v-model="formAviso.lugar_evento" placeholder="Ej: Campus FICH - Cancha Polifuncional" />
               </div>
             </div>
           </div>
@@ -186,9 +186,9 @@
           <div v-else class="p-3 bg-light rounded-3 mb-3 border">
             <div class="row g-2 mb-0">
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Fecha Programada / Efectiva (Opcional)</label>
-                <input type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" />
-                <span class="text-xs text-muted">Si se deja vacío, se publicará con la fecha del día en que el Presidente lo apruebe.</span>
+                <label for="redaccion-fecha-programada" class="form-label small fw-semibold">Fecha Programada / Efectiva (Opcional)</label>
+                <input id="redaccion-fecha-programada" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" />
+                <span class="small text-muted">Si se deja vacío, se publicará con la fecha del día en que el Presidente lo apruebe.</span>
               </div>
             </div>
           </div>

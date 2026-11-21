@@ -25,7 +25,7 @@
             />
           </div>
           <div class="col-md-4">
-            <select class="form-select form-select-sm" v-model="filtroEstado" @change="fetchDocentes(1)">
+            <select class="form-select form-select-sm" aria-label="Filtrar por estado de afiliación" v-model="filtroEstado" @change="fetchDocentes(1)">
               <option value="">Todos los Estados</option>
               <option value="activo">Solo Activos</option>
               <option value="inactivo">Solo Inactivos</option>
@@ -100,7 +100,7 @@
                 <td class="small" data-label="Contacto">
                   <div>
                     <div><i class="bi bi-telephone text-muted me-1"></i>{{ d.celular }}</div>
-                    <div class="text-muted" style="font-size: var(--text-sm);"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
+                    <div class="text-muted" style="font-size: 1rem;"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
                   </div>
                 </td>
                 <td data-label="Estado">
@@ -158,20 +158,21 @@
         <form @submit.prevent="handleRegister">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Nombres *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formDocente.nombres" required />
+              <label class="form-label small fw-semibold" for="padron-nombres">Nombres *</label>
+              <input id="padron-nombres" type="text" class="form-control form-control-sm" v-model="formDocente.nombres" required />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Apellidos *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formDocente.apellidos" required />
+              <label class="form-label small fw-semibold" for="padron-apellidos">Apellidos *</label>
+              <input id="padron-apellidos" type="text" class="form-control form-control-sm" v-model="formDocente.apellidos" required />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Cédula de Identidad (CI) *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formDocente.ci" required />
+              <label class="form-label small fw-semibold" for="padron-ci">Cédula de Identidad (CI) *</label>
+              <input id="padron-ci" type="text" class="form-control form-control-sm" v-model="formDocente.ci" required />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Número de Registro (5 dígitos numéricos) *</label>
+              <label class="form-label small fw-semibold" for="padron-codigo-docente">Número de Registro (5 dígitos numéricos) *</label>
               <input
+                id="padron-codigo-docente"
                 type="text"
                 class="form-control form-control-sm"
                 v-model="formDocente.codigo_docente"
@@ -182,15 +183,16 @@
                 @input="formDocente.codigo_docente = formDocente.codigo_docente.replace(/\D/g, '')"
                 required
               />
-              <div class="form-text text-xs text-muted">Debe ser exactamente de 5 dígitos y contener solo números.</div>
+              <div class="small text-muted">Debe ser exactamente de 5 dígitos y contener solo números.</div>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Carrera / Área *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formDocente.carrera" required placeholder="Ej: Arquitectura" />
+              <label class="form-label small fw-semibold" for="padron-carrera">Carrera / Área *</label>
+              <input id="padron-carrera" type="text" class="form-control form-control-sm" v-model="formDocente.carrera" required placeholder="Ej: Arquitectura" />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Teléfono Celular *</label>
+              <label class="form-label small fw-semibold" for="padron-celular">Teléfono Celular *</label>
               <input
+                id="padron-celular"
                 type="tel"
                 class="form-control form-control-sm"
                 v-model="formDocente.celular"
@@ -201,12 +203,12 @@
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Correo Electrónico *</label>
-              <input type="email" class="form-control form-control-sm" v-model="formDocente.email" required placeholder="docente@uagrm.edu.bo" />
+              <label class="form-label small fw-semibold" for="padron-email">Correo Electrónico *</label>
+              <input id="padron-email" type="email" class="form-control form-control-sm" v-model="formDocente.email" required placeholder="docente@uagrm.edu.bo" />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Dirección Domiciliaria *</label>
-              <input type="text" class="form-control form-control-sm" v-model="formDocente.direccion" required />
+              <label class="form-label small fw-semibold" for="padron-direccion">Dirección Domiciliaria *</label>
+              <input id="padron-direccion" type="text" class="form-control form-control-sm" v-model="formDocente.direccion" required />
             </div>
           </div>
 
@@ -249,8 +251,8 @@
             </span>
           </p>
 
-          <label class="form-label small fw-semibold">Motivo del cambio (opcional):</label>
-          <textarea class="form-control form-control-sm" rows="3" v-model="motivoCambio" placeholder="Ej: Solicitud de licencia temporal, jubilación, reincorporación..."></textarea>
+          <label class="form-label small fw-semibold" for="padron-motivo-cambio">Motivo del cambio (opcional):</label>
+          <textarea id="padron-motivo-cambio" class="form-control form-control-sm" rows="3" v-model="motivoCambio" placeholder="Ej: Solicitud de licencia temporal, jubilación, reincorporación..."></textarea>
           <small class="text-muted d-block mt-1">Este cambio quedará registrado en el historial con fecha y usuario responsable.</small>
         </div>
         <div class="d-flex justify-content-end gap-2 mt-4">

@@ -25,7 +25,7 @@
               <i class="bi bi-database-check fs-4"></i>
             </div>
             <div>
-              <div class="text-muted text-xs fw-semibold">TOTAL DE RESPALDOS</div>
+              <div class="text-muted fw-semibold">TOTAL DE RESPALDOS</div>
               <div class="fs-4 fw-bold text-navy">{{ backups.length }}</div>
             </div>
           </div>
@@ -39,7 +39,7 @@
               <i class="bi bi-hdd-stack-fill fs-4"></i>
             </div>
             <div>
-              <div class="text-muted text-xs fw-semibold">ESTADO DE LA BASE DE DATOS</div>
+              <div class="text-muted fw-semibold">ESTADO DE LA BASE DE DATOS</div>
               <div class="fs-6 fw-bold text-success d-flex align-items-center gap-1">
                 <i class="bi bi-circle-fill" style="font-size: 8px;"></i> PostgreSQL (Activo)
               </div>
@@ -55,8 +55,8 @@
               <i class="bi bi-clock-history fs-4"></i>
             </div>
             <div>
-              <div class="text-muted text-xs fw-semibold">ÚLTIMO RESPALDO</div>
-              <div class="small fw-bold text-navy">
+              <div class="text-muted fw-semibold">ÚLTIMO RESPALDO</div>
+              <div class="fw-bold text-navy">
                 {{ backups.length > 0 ? formatDate(backups[0].created_at) : 'Sin respaldos previos' }}
               </div>
             </div>
@@ -92,7 +92,7 @@
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0 tabla-tarjetas">
-            <thead class="table-light text-secondary text-xs text-uppercase">
+            <thead class="table-light text-secondary text-uppercase">
               <tr>
                 <th class="ps-4 py-3">Fecha y Hora</th>
                 <th>Tipo</th>
@@ -109,33 +109,33 @@
               <tr v-if="loadingBackups">
                 <td colspan="8" class="text-center py-5">
                   <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
-                  <span class="text-muted small">Cargando registros de copias de seguridad...</span>
+                  <span class="text-muted">Cargando registros de copias de seguridad...</span>
                 </td>
               </tr>
 
               <!-- DATOS -->
               <tr v-else-if="backups.length > 0" v-for="b in backups" :key="b.id">
-                <td class="ps-4 small fw-medium text-dark" data-label="Fecha y Hora">{{ formatDate(b.created_at) }}</td>
+                <td class="ps-4 fw-medium text-dark" data-label="Fecha y Hora">{{ formatDate(b.created_at) }}</td>
                 <td data-label="Tipo">
                   <span
-                    class="badge rounded-pill fw-medium px-2 py-1 text-xs"
+                    class="badge rounded-pill fw-medium px-2 py-1 badge-text"
                     :class="b.tipo === 'manual' ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-info-subtle text-info border border-info-subtle'"
                   >
                     {{ b.tipo === 'manual' ? 'Manual' : 'Automática' }}
                   </span>
                 </td>
-                <td class="text-capitalize small fw-semibold text-secondary" data-label="Alcance / Período">{{ b.alcance }}</td>
-                <td class="small font-monospace text-muted" data-label="Nombre del Archivo"><span>{{ b.nombre_archivo }}</span></td>
-                <td class="small fw-semibold" data-label="Tamaño">{{ formatBytes(b.tamano_bytes) }}</td>
+                <td class="text-capitalize fw-semibold text-secondary" data-label="Alcance / Período">{{ b.alcance }}</td>
+                <td class="font-monospace text-muted" data-label="Nombre del Archivo"><span>{{ b.nombre_archivo }}</span></td>
+                <td class="fw-semibold" data-label="Tamaño">{{ formatBytes(b.tamano_bytes) }}</td>
                 <td data-label="Estado">
                   <span
-                    class="badge rounded-pill fw-medium px-2 py-1 text-xs"
+                    class="badge rounded-pill fw-medium px-2 py-1 badge-text"
                     :class="b.estado === 'exitoso' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'"
                   >
                     {{ b.estado === 'exitoso' ? 'Exitoso' : 'Fallido' }}
                   </span>
                 </td>
-                <td class="small text-muted" data-label="Responsable">{{ b.responsable?.name || 'Sistema (Automático)' }}</td>
+                <td class="text-muted" data-label="Responsable">{{ b.responsable?.name || 'Sistema (Automático)' }}</td>
                 <td class="text-end pe-4 celda-acciones">
                   <button
                     v-if="b.estado === 'exitoso'"
@@ -148,13 +148,13 @@
                     <span v-if="descargandoBackupId === b.id" class="spinner-border spinner-border-sm me-1"></span>
                     <i v-else class="bi bi-download me-1"></i>{{ descargandoBackupId === b.id ? 'Descargando…' : 'Descargar' }}
                   </button>
-                  <span v-else class="text-danger small" :title="b.error_mensaje">Error</span>
+                  <span v-else class="text-danger" :title="b.error_mensaje">Error</span>
                 </td>
               </tr>
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td colspan="8" class="text-center py-5 text-muted small">
+                <td colspan="8" class="text-center py-5 text-muted">
                   <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary opacity-50"></i>
                   No hay copias de seguridad registradas todavía. Puedes generar una con el botón superior.
                 </td>
@@ -172,7 +172,7 @@
           <h5 class="modal-title fw-bold text-navy">
             <i class="bi bi-cloud-arrow-down-fill text-primary me-2"></i>Generar Copia de Seguridad
           </h5>
-          <button type="button" class="btn-close" @click="showModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showModal = false"></button>
         </div>
 
         <div v-if="errorMsg" class="alert alert-danger py-2 small mb-3">
@@ -181,8 +181,8 @@
 
         <form @submit.prevent="handleGenerar">
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary">Alcance o Periodicidad del Respaldo:</label>
-            <select class="form-select bg-light" v-model="formBackup.alcance" required>
+            <label class="form-label fw-semibold text-secondary" for="backup-alcance">Alcance o Periodicidad del Respaldo:</label>
+            <select id="backup-alcance" class="form-select bg-light" v-model="formBackup.alcance" required>
               <option value="diario">Diario (Día en curso)</option>
               <option value="mensual">Mensual</option>
               <option value="semestral">Semestral</option>
@@ -192,11 +192,12 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-danger">
+            <label class="form-label fw-semibold text-danger" for="backup-ci">
               <i class="bi bi-shield-lock me-1"></i>Confirmar CI de Presidente:
             </label>
             <input
               type="password"
+              id="backup-ci"
               class="form-control bg-light"
               v-model="formBackup.password"
               required
@@ -367,7 +368,7 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-.text-xs {
-  font-size: 0.72rem;
+.badge-text {
+  font-size: 0.875rem;
 }
 </style>

@@ -25,6 +25,7 @@
               <input
                 type="text"
                 class="form-control"
+                aria-label="Buscar documentos por palabra clave, título o etiqueta"
                 placeholder="Buscar por palabra clave, título o etiqueta..."
                 v-model="filtroQuery"
                 @input="fetchDocumentos"
@@ -32,7 +33,7 @@
             </div>
           </div>
           <div class="col-md-3">
-            <select class="form-select form-select-sm" v-model="filtroTipo" @change="fetchDocumentos">
+            <select class="form-select form-select-sm" aria-label="Filtrar por tipo de documento" v-model="filtroTipo" @change="fetchDocumentos">
               <option value="">Todos los Tipos</option>
               <option value="acta">Actas</option>
               <option value="resolucion">Resoluciones</option>
@@ -43,6 +44,7 @@
             <input
               type="number"
               class="form-control form-control-sm"
+              aria-label="Filtrar por gestión"
               placeholder="Gestión (ej. 2026)"
               v-model="filtroGestion"
               @change="fetchDocumentos"
@@ -166,7 +168,7 @@
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-primary">Publicar Documento Institucional</h5>
-          <button type="button" class="btn-close" @click="showUploadModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showUploadModal = false"></button>
         </div>
 
         <div v-if="modalUploadError" class="alert alert-danger py-2 small mb-3">
@@ -175,38 +177,38 @@
 
         <form @submit.prevent="handleUpload">
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Título del Documento *</label>
-            <input type="text" class="form-control form-control-sm" v-model="formDoc.titulo" required placeholder="Ej: Acta de Asamblea General 02/2026" />
+            <label for="repositorio-titulo" class="form-label small fw-semibold">Título del Documento *</label>
+            <input id="repositorio-titulo" type="text" class="form-control form-control-sm" v-model="formDoc.titulo" required placeholder="Ej: Acta de Asamblea General 02/2026" />
           </div>
 
           <div class="row g-2 mb-3">
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Tipo de Documento *</label>
-              <select class="form-select form-select-sm" v-model="formDoc.tipo" required>
+              <label for="repositorio-tipo" class="form-label small fw-semibold">Tipo de Documento *</label>
+              <select id="repositorio-tipo" class="form-select form-select-sm" v-model="formDoc.tipo" required>
                 <option v-if="auth.isSecretarioGeneral || auth.isPresidente" value="acta">Acta</option>
                 <option v-if="auth.isSecretarioGeneral || auth.isPresidente" value="resolucion">Resolución</option>
                 <option v-if="auth.isSecretarioHacienda || auth.isPresidente" value="balance">Balance Financiero</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Gestión *</label>
-              <input type="number" class="form-control form-control-sm" v-model="formDoc.gestion" required />
+              <label for="repositorio-gestion" class="form-label small fw-semibold">Gestión *</label>
+              <input id="repositorio-gestion" type="number" class="form-control form-control-sm" v-model="formDoc.gestion" required />
             </div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Fecha del Documento *</label>
-            <input type="date" class="form-control form-control-sm" v-model="formDoc.fecha" required />
+            <label for="repositorio-fecha" class="form-label small fw-semibold">Fecha del Documento *</label>
+            <input id="repositorio-fecha" type="date" class="form-control form-control-sm" v-model="formDoc.fecha" required />
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Etiquetas (separadas por comas)</label>
-            <input type="text" class="form-control form-control-sm" v-model="formDoc.etiquetas" placeholder="Ej: asamblea, elecciones, estatuto" />
+            <label for="repositorio-etiquetas" class="form-label small fw-semibold">Etiquetas (separadas por comas)</label>
+            <input id="repositorio-etiquetas" type="text" class="form-control form-control-sm" v-model="formDoc.etiquetas" placeholder="Ej: asamblea, elecciones, estatuto" />
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Archivo en Formato PDF *</label>
-            <input type="file" class="form-control form-control-sm" @change="onDocFileChange" accept=".pdf" required />
+            <label for="repositorio-archivo" class="form-label small fw-semibold">Archivo en Formato PDF *</label>
+            <input id="repositorio-archivo" type="file" class="form-control form-control-sm" @change="onDocFileChange" accept=".pdf" required />
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
@@ -225,7 +227,7 @@
       <div class="modal-dialog-custom shadow-lg">
         <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
           <h5 class="modal-title fw-bold text-danger"><i class="bi bi-shield-lock me-2"></i>Condición de Documento Reservado</h5>
-          <button type="button" class="btn-close" @click="showReservadoModal = false"></button>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showReservadoModal = false"></button>
         </div>
 
         <div class="mb-3">
@@ -238,8 +240,8 @@
             </label>
           </div>
 
-          <div v-if="esReservadoInput" class="p-3 bg-light rounded-3 mb-2">
-            <label class="form-label small fw-semibold">Cargos expresamente habilitados para consultar:</label>
+          <div v-if="esReservadoInput" class="p-3 bg-light rounded-3 mb-2" role="group" aria-labelledby="repositorio-cargos-habilitados-label">
+            <label id="repositorio-cargos-habilitados-label" class="form-label small fw-semibold">Cargos expresamente habilitados para consultar:</label>
             <div class="form-check">
               <input class="form-check-input" type="checkbox" value="secretario_general" v-model="cargosHabilitadosInput" id="cGeneral" />
               <label class="form-check-label small" for="cGeneral">Secretario/a General</label>
