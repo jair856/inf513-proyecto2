@@ -70,7 +70,7 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'notificaciones.marcar-ajena' => $this->postJson("/api/notificaciones/{$foreignNotification->id}/leer"),
             'notificaciones.marcar-todas' => $this->postJson('/api/notificaciones/leer-todas'),
             'usuarios.listar' => $this->getJson('/api/usuarios'),
-            'usuarios.crear' => $this->postJson('/api/usuarios', ['name' => 'Cuenta QA', 'email' => uniqid().'@example.test', 'ci' => uniqid(), 'cargo' => 'secretario_hacienda']),
+            'usuarios.crear' => $this->postJson('/api/usuarios', ['name' => 'Cuenta QA', 'email' => uniqid().'@example.test', 'ci' => uniqid(), 'cargo' => 'secretario_hacienda', 'codigo_acceso' => 'QA-'.strtoupper(substr(uniqid(), -8))]),
             'usuarios.cambiar-cargo' => $this->putJson("/api/usuarios/{$target->id}/cargo", ['cargo' => 'secretario_hacienda']),
             'usuarios.activar-desactivar' => $this->postJson("/api/usuarios/{$target->id}/toggle-activo"),
             'docentes.buscar' => $this->getJson('/api/docentes/search?q=QA'),

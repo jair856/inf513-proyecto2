@@ -18,6 +18,7 @@ class LoginRequest extends FormRequest
             'cargo' => 'nullable|string',
             'numero_registro' => 'nullable|string',
             'registro' => 'nullable|string',
+            'codigo' => 'nullable|string|max:20',
             'password' => 'required|string',
             'modo_acceso' => 'nullable|string',
         ];

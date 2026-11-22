@@ -23,9 +23,31 @@ class AuthController extends Controller
         $docente = null;
         $activeCargo = 'docente_afiliado';
         $inputPassword = trim((string) $request->password);
+        $codigoInput = $request->filled('codigo')
+            ? mb_strtoupper(trim((string) $request->input('codigo')))
+            : null;
+
+        // 0. Acceso por código único de acceso o por número de registro del docente.
+        if ($codigoInput !== null) {
+            $user = User::where('is_active', true)
+                ->whereRaw('UPPER(TRIM(codigo_acceso)) = ?', [$codigoInput])
+                ->first();
+
+            if (!$user) {
+                $docente = Docente::whereRaw('UPPER(TRIM(codigo_docente)) = ?', [$codigoInput])->first();
+
+                if ($docente) {
+                    $user = User::where('docente_id', $docente->id)->first();
+                }
+            }
+
+            if ($user) {
+                $activeCargo = $user->cargo ?? 'docente_afiliado';
+            }
+        }
 
         // 1. Acceso Directiva: Por selección de cargo (Presidente, Secretario/a General, Secretario/a de Hacienda)
-        if ($request->filled('cargo') && in_array(trim($request->cargo), ['presidente', 'secretario_general', 'secretario_hacienda'])) {
+        if ($codigoInput === null && $request->filled('cargo') && in_array(trim($request->cargo), ['presidente', 'secretario_general', 'secretario_hacienda'])) {
             $cargo = trim($request->cargo);
             $activeCargo = $cargo;
 
@@ -42,7 +64,7 @@ class AuthController extends Controller
         }
 
         // 2. Acceso Docente: Por Número de Registro o Código de Docente y CI
-        if (!$user && ($request->filled('numero_registro') || $request->filled('registro') || $request->input('modo_acceso') === 'docente')) {
+        if ($codigoInput === null && !$user && ($request->filled('numero_registro') || $request->filled('registro') || $request->input('modo_acceso') === 'docente')) {
             $activeCargo = 'docente_afiliado';
             $regInput = trim($request->input('numero_registro') ?? $request->input('registro') ?? '');
             $regClean = strtolower($regInput);
@@ -85,7 +107,7 @@ class AuthController extends Controller
         }
 
         // 3. Soporte por email o alias (compatibilidad con tests)
-        if (!$user && $request->filled('email')) {
+        if ($codigoInput === null && !$user && $request->filled('email')) {
             $input = strtolower(trim($request->email));
 
             if (in_array($input, ['presidente', 'secretario_general', 'secretario_hacienda'])) {

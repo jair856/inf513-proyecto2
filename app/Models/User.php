@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'cargo',
         'ci',
+        'codigo_acceso',
         'must_change_password',
         'is_active',
         'docente_id',

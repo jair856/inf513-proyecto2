@@ -24,7 +24,7 @@ class RegistroDocenteRequest extends FormRequest
             'codigo_docente' => [
                 'required',
                 'string',
-                'regex:/^\d{5}$/',
+                'regex:/^\d{3,6}$/',
                 'unique:docentes,codigo_docente',
             ],
             'carrera' => 'required|string|max:150',
@@ -39,7 +39,7 @@ class RegistroDocenteRequest extends FormRequest
         return [
             'nombres.regex' => 'El campo nombres debe tener solo letras, con al menos 2 letras por palabra.',
             'apellidos.regex' => 'El campo apellidos debe tener solo letras, con al menos 2 letras por palabra.',
-            'codigo_docente.regex' => 'El número de registro debe contener exactamente 5 dígitos numéricos (ej. 10024).',
+            'codigo_docente.regex' => 'El número de registro debe tener entre 3 y 6 dígitos numéricos (ej. 8590).',
             'codigo_docente.unique' => 'Este número de registro ya está asignado a otro docente.',
             'celular.digits_between' => 'El celular debe tener solo números, entre 8 y 15 dígitos.',
             'email.email' => 'Escribe un correo completo, por ejemplo nombre@dominio.com.',

@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $identificador = mb_strtolower(implode('|', array_map(
                 fn (string $campo) => trim((string) $request->input($campo)),
-                ['email', 'numero_registro', 'registro', 'cargo'],
+                ['email', 'numero_registro', 'registro', 'codigo', 'cargo'],
             )));
 
             return [

@@ -64,6 +64,29 @@ it('rechaza el registro si el celular tiene menos de 8 digitos (1234567)', funct
         ->assertJsonValidationErrors(['celular']);
 });
 
+it('registra un docente con un número de registro de 4 dígitos (8590)', function (): void {
+    AuthorizationTestHelper::authenticate('secretario_general');
+
+    $this->postJson('/api/docentes', baseDocentePayload(['codigo_docente' => '8590']))
+        ->assertStatus(201);
+});
+
+it('rechaza un número de registro con menos de 3 dígitos (12)', function (): void {
+    AuthorizationTestHelper::authenticate('secretario_general');
+
+    $this->postJson('/api/docentes', baseDocentePayload(['codigo_docente' => '12']))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['codigo_docente']);
+});
+
+it('rechaza un número de registro con más de 6 dígitos (1234567)', function (): void {
+    AuthorizationTestHelper::authenticate('secretario_general');
+
+    $this->postJson('/api/docentes', baseDocentePayload(['codigo_docente' => '1234567']))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['codigo_docente']);
+});
+
 it('registra exitosamente un docente con datos validos incluyendo acentos (Maria Elena y Rojas Anzoategui)', function (): void {
     AuthorizationTestHelper::authenticate('secretario_general');
 

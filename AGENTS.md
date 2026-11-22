@@ -44,6 +44,7 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 - Cambiar el cargo o desactivar una cuenta **revoca todos los tokens Sanctum** del usuario afectado.
 - El **último Presidente activo** no puede degradarse ni desactivarse a sí mismo.
 - El CI y la contraseña **nunca** se incluyen en respuestas HTTP, tampoco dentro de relaciones anidadas.
+- El login es único: un código (`codigo_docente` de 3 a 6 dígitos, o `codigo_acceso` para quien no es docente) más la contraseña. `codigo_acceso` es único entre cuentas activas; en un relevo se desactiva al titular anterior y la cuenta nueva usa el mismo código.
 
 ---
 

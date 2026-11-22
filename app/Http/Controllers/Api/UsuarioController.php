@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class UsuarioController extends Controller
 {
@@ -50,6 +51,14 @@ class UsuarioController extends Controller
             ], 422);
         }
 
+        if (!$request->filled('docente_id')
+            && in_array($request->cargo, ['presidente', 'secretario_general', 'secretario_hacienda'], true)
+            && !$request->filled('codigo_acceso')) {
+            throw ValidationException::withMessages([
+                'codigo_acceso' => 'El código de acceso es obligatorio para las cuentas directivas sin docente asociado.',
+            ]);
+        }
+
         $ci = $request->ci;
         if (!$ci && $request->docente_id) {
             $docente = Docente::find($request->docente_id);
@@ -60,6 +69,9 @@ class UsuarioController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'ci' => $ci,
+            'codigo_acceso' => $request->filled('codigo_acceso')
+                ? mb_strtoupper(trim((string) $request->codigo_acceso))
+                : null,
             'password' => Hash::make($ci),
             'cargo' => $request->cargo,
             'must_change_password' => true,

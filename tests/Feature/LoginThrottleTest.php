@@ -88,6 +88,32 @@ it('limita los intentos del flujo de cargo directivo', function (): void {
         ->assertJsonPath('message', 'Credenciales incorrectas o cuenta inactiva.');
 });
 
+it('limita los intentos por código de acceso', function (): void {
+    $user = AuthorizationTestHelper::user('docente_afiliado');
+    $user->forceFill(['codigo_acceso' => 'THROTTLE-1'])->save();
+
+    for ($intento = 1; $intento <= 5; $intento++) {
+        $this->postJson('/api/auth/login', [
+            'codigo' => 'THROTTLE-1',
+            'password' => 'clave-incorrecta',
+        ])->assertStatus(401)
+            ->assertJsonPath('message', 'Credenciales incorrectas o cuenta inactiva.');
+    }
+
+    $this->postJson('/api/auth/login', [
+        'codigo' => 'THROTTLE-1',
+        'password' => 'clave-incorrecta',
+    ])->assertStatus(429)
+        ->assertHeader('Retry-After')
+        ->assertJsonPath('message', 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.');
+
+    $this->postJson('/api/auth/login', [
+        'codigo' => 'THROTTLE-2',
+        'password' => 'clave-incorrecta',
+    ])->assertStatus(401)
+        ->assertJsonPath('message', 'Credenciales incorrectas o cuenta inactiva.');
+});
+
 it('frena muchos identificadores distintos desde la misma IP', function (): void {
     for ($intento = 1; $intento <= 30; $intento++) {
         $this->postJson('/api/auth/login', [
