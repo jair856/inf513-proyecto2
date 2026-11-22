@@ -107,7 +107,7 @@
                   <small class="text-muted">Publicado por: {{ doc.autor?.name || 'Asociación' }}</small>
                   </div>
                 </td>
-                <td class="small" data-label="Fecha / Gestión"><div>{{ formatDate(doc.fecha) }} <span class="badge bg-light text-dark border">{{ doc.gestion }}</span></div></td>
+                <td class="small" data-label="Fecha / Gestión"><div>{{ formatFecha(doc.fecha) }} <span class="badge bg-light text-dark border">{{ doc.gestion }}</span></div></td>
                 <td data-label="Etiquetas">
                   <div>
                   <span v-if="parseEtiquetas(doc.etiquetas).length === 0" class="text-muted">-</span>
@@ -270,6 +270,7 @@
 import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import { abrirArchivo } from '@/composables/useArchivo';
+import { formatFecha, hoyLocal } from '@/composables/useFechas';
 
 const auth = useAuthStore();
 const documentos = ref<any[]>([]);
@@ -297,7 +298,7 @@ const abrirDocumento = (id: number) => {
 const formDoc = ref({
   titulo: '',
   tipo: 'acta',
-  fecha: new Date().toISOString().substring(0, 10),
+  fecha: hoyLocal(),
   gestion: new Date().getFullYear(),
   etiquetas: '',
 });
@@ -358,7 +359,7 @@ const openUploadModal = () => {
   formDoc.value = {
     titulo: '',
     tipo: auth.isSecretarioHacienda ? 'balance' : 'acta',
-    fecha: new Date().toISOString().substring(0, 10),
+    fecha: hoyLocal(),
     gestion: new Date().getFullYear(),
     etiquetas: '',
   };
@@ -424,12 +425,6 @@ const handleGuardarReservado = async () => {
   } finally {
     loadingReservado.value = false;
   }
-};
-
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('es-BO');
 };
 
 onMounted(fetchDocumentos);

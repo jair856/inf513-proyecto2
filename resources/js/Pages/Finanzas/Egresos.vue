@@ -136,7 +136,7 @@
 
               <!-- DATOS -->
               <tr v-else-if="egresos.length > 0" v-for="e in egresos" :key="e.id">
-                <td class="ps-3 small text-muted" data-label="Fecha">{{ formatDate(e.fecha) }}</td>
+                <td class="ps-3 small text-muted" data-label="Fecha">{{ formatFecha(e.fecha) }}</td>
                 <td data-label="Concepto / Justificación">
                   <div>
                     <div class="fw-semibold small text-dark">{{ e.concepto }}</div>
@@ -385,6 +385,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import { abrirArchivo } from '@/composables/useArchivo';
+import { formatFecha, hoyLocal } from '@/composables/useFechas';
 
 const auth = useAuthStore();
 const egresos = ref<any[]>([]);
@@ -407,7 +408,7 @@ const loadingRechazo = ref(false);
 const loadingEjecucion = ref(false);
 
 const formEgreso = ref({
-  fecha: new Date().toISOString().substring(0, 10),
+  fecha: hoyLocal(),
   concepto: '',
   monto: '',
   beneficiario: '',
@@ -484,7 +485,7 @@ const fetchEgresos = async () => {
 const openNuevaSolicitudModal = () => {
   modalEgresoError.value = '';
   formEgreso.value = {
-    fecha: new Date().toISOString().substring(0, 10),
+    fecha: hoyLocal(),
     concepto: '',
     monto: '',
     beneficiario: '',
@@ -620,12 +621,6 @@ const handleEjecutar = async () => {
   } finally {
     loadingEjecucion.value = false;
   }
-};
-
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('es-BO');
 };
 
 onMounted(() => {
