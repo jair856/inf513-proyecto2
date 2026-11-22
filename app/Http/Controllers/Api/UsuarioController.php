@@ -74,7 +74,7 @@ class UsuarioController extends Controller
                 : null,
             'password' => Hash::make($ci),
             'cargo' => $request->cargo,
-            'must_change_password' => true,
+            'must_change_password' => false,
             'is_active' => true,
             'docente_id' => $request->docente_id,
         ]);

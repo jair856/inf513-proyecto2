@@ -19,8 +19,8 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 
 ## Seguridad y contraseñas
 
-- El **CI es la contraseña inicial temporal** de usuarios y docentes. Se valida únicamente con `Hash::check()` y se almacena con `Hash::make()`.
-- **Existe el cambio de contraseña**: ruta `auth/change-password` y pantalla `CambiarClave.vue`. `must_change_password` existe pero **no se fuerza todavía**; no se implementan invitaciones ni restablecimiento de contraseña.
+- El **CI es la contraseña inicial** de usuarios y docentes. Se valida únicamente con `Hash::check()` y se almacena con `Hash::make()`.
+- **Cambio de contraseña**: ruta `auth/change-password` y pantalla `CambiarClave.vue`. El cambio obligatorio en el primer ingreso se retiró por decisión del docente de la materia (22/11/2026): `must_change_password` se crea en `false` y no se fuerza; el middleware `EnsurePasswordChanged` y el modal permanecen en el código pero sin efecto. El cambio opcional desde el perfil es trabajo futuro. No se implementan invitaciones ni restablecimiento de contraseña.
 - **Ni el CI ni la contraseña deben devolverse en respuestas HTTP**.
 - El cambio de contraseña debe **requerir la contraseña actual y la confirmación de la nueva**.
 

@@ -73,7 +73,7 @@ it('csv valido con aplicar crea docentes y cuentas', function (): void {
     $user1 = User::where('ci', '4589214')->first();
     expect($user1)->not->toBeNull();
     expect($user1->cargo)->toBe('docente_afiliado');
-    expect($user1->must_change_password)->toBeTrue();
+    expect($user1->must_change_password)->toBeFalse();
     expect($user1->is_active)->toBeTrue();
     expect($user1->docente_id)->toBe($docente1->id);
     expect(Hash::check('4589214', $user1->password))->toBeTrue();
@@ -81,7 +81,7 @@ it('csv valido con aplicar crea docentes y cuentas', function (): void {
     $docente2 = Docente::where('ci', '4589215')->first();
     $user2 = User::where('ci', '4589215')->first();
     expect($user2->cargo)->toBe('docente_afiliado');
-    expect($user2->must_change_password)->toBeTrue();
+    expect($user2->must_change_password)->toBeFalse();
     expect(Hash::check('4589215', $user2->password))->toBeTrue();
     expect(DocenteEstadoHistorial::whereIn('docente_id', [$docente1->id, $docente2->id])->count())->toBe(0);
 });

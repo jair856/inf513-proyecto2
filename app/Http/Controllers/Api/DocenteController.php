@@ -119,7 +119,7 @@ class DocenteController extends Controller
                 'password' => Hash::make($ciPassword),
                 'ci' => $ciPassword,
                 'cargo' => 'docente_afiliado',
-                'must_change_password' => true,
+                'must_change_password' => false,
                 'is_active' => true,
                 'docente_id' => $docente->id,
             ]);

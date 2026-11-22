@@ -197,7 +197,7 @@
                       </button>
                     </div>
                     <div class="form-text small text-muted">
-                      Tu contraseña inicial es tu CI. Al ingresar por primera vez deberás cambiarla.
+                      Tu contraseña inicial es tu CI.
                     </div>
                   </div>
 

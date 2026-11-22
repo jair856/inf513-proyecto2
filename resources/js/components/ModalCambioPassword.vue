@@ -11,7 +11,7 @@
       <div class="modal-body">
         <div v-if="isObligatorio" class="alert alert-warning py-2 small mb-3">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
-          Tu contraseña inicial es tu CI. Al ingresar por primera vez deberás cambiarla.
+          Tu contraseña inicial es tu CI.
         </div>
 
         <div v-if="errorMsg" class="alert alert-danger py-2 small mb-3">
