@@ -62,7 +62,7 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 Ya implementado: cierre de sesión por inactividad de 15 minutos.
 
 - Envío real de correos de notificación.
-- Pantalla de consulta de auditoría.
+- Bitácora de auditoría y su pantalla de consulta: retiradas de esta versión; AuditoriaService no guarda nada.
 
 ---
 

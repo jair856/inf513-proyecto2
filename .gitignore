@@ -30,3 +30,4 @@ yarn-error.log
 /storage/logs/*.log
 /storage/app/importaciones/
 *.csv
+/.playwright-mcp/
