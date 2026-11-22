@@ -535,6 +535,10 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
 .aviso-exito { border-left-color: var(--color-success); }
 .aviso-error { border-left-color: var(--color-danger); }
 .aviso-info { border-left-color: var(--color-info); }
+.aviso-icono { font-size: 1.25rem; flex-shrink: 0; }
+.aviso-exito .aviso-icono { color: var(--color-success); }
+.aviso-error .aviso-icono { color: var(--color-danger); }
+.aviso-info .aviso-icono { color: var(--color-info); }
 .aviso-cerrar { min-height: var(--control-h); white-space: nowrap; }
 
 @media (max-width: 575.98px) {

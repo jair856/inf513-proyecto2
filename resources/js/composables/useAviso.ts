@@ -22,7 +22,7 @@ export function avisar(mensaje: string, tipo: TipoAviso = 'exito') {
   const id = ++siguienteId;
   avisos.value.push({ id, mensaje, tipo });
   if (tipo !== 'error') {
-    temporizadores.set(id, window.setTimeout(() => cerrarAviso(id), 6000));
+    temporizadores.set(id, window.setTimeout(() => cerrarAviso(id), 10000));
   }
 }
 
