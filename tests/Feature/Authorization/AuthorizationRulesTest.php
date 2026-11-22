@@ -1,9 +1,7 @@
 <?php
 
 use App\Models\Aviso;
-use App\Models\Backup;
 use App\Models\NotificacionPortal;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuthorizationTestHelper;
@@ -34,22 +32,6 @@ it('filtra para Hacienda el listado de avisos a solo publicados', function (): v
     $ids = collect($response->json())->pluck('id')->all();
 
     expect($ids)->toContain($publicado->id)->not->toContain($borrador->id);
-});
-
-it('no expone archivo_path al listar backups', function (): void {
-    AuthorizationTestHelper::authenticate('presidente');
-    Backup::create([
-        'tipo' => 'manual',
-        'alcance' => 'diario',
-        'nombre_archivo' => 'qa.zip',
-        'archivo_path' => 'backups/qa.zip',
-        'tamano_bytes' => 1,
-        'estado' => 'exitoso',
-    ]);
-
-    $this->getJson('/api/backups')
-        ->assertOk()
-        ->assertJsonMissingPath('0.archivo_path');
 });
 
 it('revoca el token del usuario cuyo cargo fue cambiado', function (): void {

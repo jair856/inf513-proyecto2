@@ -9,7 +9,6 @@ use App\Http\Controllers\Api\{
     DocumentoController,
     AvisoController,
     MensajeBuzonController,
-    BackupController,
     NotificacionController
 };
 use Illuminate\Support\Facades\Route;
@@ -43,13 +42,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{user}/cargo', [UsuarioController::class, 'updateCargo']);
         Route::post('/{user}/toggle-activo', [UsuarioController::class, 'toggleActivo']);
     });
-
-    Route::prefix('backups')->group(function () {
-        Route::get('/', [BackupController::class, 'index']); // HU-63
-        Route::post('/generar-manual', [BackupController::class, 'generarManual']);
-        Route::get('/{backup}/descargar', [BackupController::class, 'descargar']);
-    });
-
 
     // M2: Padrón de Afiliados
     Route::prefix('docentes')->group(function () {

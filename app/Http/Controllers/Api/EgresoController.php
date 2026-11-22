@@ -75,7 +75,7 @@ class EgresoController extends Controller
 
     /**
      * Registro de solicitud de egreso (HU-20, CU-12).
-     * Rol: Secretario/a de Hacienda.
+     * Rol: Secretaría General o Secretaría de Hacienda.
      * Nace «Pendiente de autorización» y no afecta el saldo. Avisa a Presidente.
      */
     public function store(StoreEgresoRequest $request): JsonResponse
@@ -176,12 +176,12 @@ class EgresoController extends Controller
         $egreso->fecha_autorizacion = now();
         $egreso->save();
 
-        // Notificar al Secretario/a de Hacienda
+        // Notificar a quien registró la solicitud
         NotificacionService::avisar(
             'Solicitud de egreso rechazada',
             "La solicitud por Bs {$egreso->monto} ({$egreso->concepto}) fue rechazada. Motivo: {$request->motivo_rechazo}",
             $egreso->registrado_por,
-            'secretario_hacienda',
+            null,
             '/finanzas/egresos'
         );
 

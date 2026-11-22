@@ -41,12 +41,6 @@ const routes = [
         meta: { roles: ['presidente'] },
       },
       {
-        path: 'backups',
-        name: 'Backups',
-        component: () => import('@/Pages/Seguridad/Backups.vue'),
-        meta: { roles: ['presidente'] },
-      },
-      {
         path: 'auditoria',
         redirect: '/',
       },

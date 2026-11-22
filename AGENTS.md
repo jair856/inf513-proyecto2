@@ -28,9 +28,9 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 
 ## Autorización V1
 
-- **Solo Presidente** gestiona usuarios y backups.
-- **Solo Secretaría de Hacienda** crea y elimina aportes, cierra el mes y registra egresos.
-- **Solo Presidente** autoriza o rechaza egresos.
+- **Solo Presidente** gestiona usuarios.
+- **Solo Secretaría de Hacienda** crea y elimina aportes y cierra el mes.
+- **Secretaría General y Secretaría de Hacienda** registran solicitudes de egreso; **solo el Presidente** las autoriza o rechaza.
 - **Solo Secretaría General** registra docentes y cambia su estado de afiliación.
 - **Presidente, Secretaría General y Secretaría de Hacienda** pueden buscar y listar docentes.
 - **Solo Secretaría General y Presidente** consultan el historial de estados de un docente.
@@ -39,7 +39,7 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 - El módulo de Trámites fue retirado (decisión del 19/11/2026): no existen certificación gremial, reclamo DAF, Bandeja ni Mis Trámites.
 - **Buzón**: el Docente Afiliado crea mensajes (`POST /api/buzon`) y consulta los propios (`GET /api/buzon/mios`); Presidente, Secretaría General y Hacienda listan (`GET /api/buzon`); solo Secretaría General y Hacienda atienden (`POST /api/buzon/{id}/atender`); el Presidente solo lee. Un mensaje resuelto no admite nueva respuesta (422).
 - **Solo Docente Afiliado** consulta sus propios aportes.
-- Cada cuenta ve las notificaciones propias (`user_id`) y las dirigidas a su **CARGO ACTIVO** (`cargo_destino`); puede marcar como leídas ambas, solo las suyas o las de su cargo activo. En Modo Docente no ve las del cargo institucional.
+- Cada cuenta ve las notificaciones propias (`user_id`) y las dirigidas a su **CARGO ACTIVO** (`cargo_destino`); puede marcar como leídas las propias y las dirigidas a su cargo activo, nunca las de otro cargo. En Modo Docente no ve las del cargo institucional.
 - Para decidir permisos usar `isPresidente()`, `isSecretarioGeneral()`, `isSecretarioHacienda()` o `isDocenteAfiliado()` (cargo activo), **nunca** `$user->cargo`. Un solo titular activo por cargo directivo.
 - Cambiar el cargo o desactivar una cuenta **revoca todos los tokens Sanctum** del usuario afectado.
 - El **último Presidente activo** no puede degradarse ni desactivarse a sí mismo.
@@ -60,7 +60,6 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 
 Ya implementado: cierre de sesión por inactividad de 15 minutos.
 
-- Backups automáticos programados.
 - Envío real de correos de notificación.
 - Pantalla de consulta de auditoría.
 
@@ -88,9 +87,9 @@ Ya implementado: cierre de sesión por inactividad de 15 minutos.
 
 ## Archivos y correo
 
-- Ningún archivo se sirve directamente desde `/storage`; la visualización y descarga pasan por endpoints autenticados. Documentos y comprobantes usan `abrirArchivo(endpoint)` de `resources/js/composables/useArchivo.ts`; la descarga de backups usa `api` y genera su enlace de descarga.
+- Ningún archivo se sirve directamente desde `/storage`; la visualización y descarga pasan por endpoints autenticados. Documentos y comprobantes usan `abrirArchivo(endpoint)` de `resources/js/composables/useArchivo.ts`.
 - `NotificacionService` solo registra `Log::info` y no envía correo real.
-- Los backups son manuales: 10 tablas en un `.zip` con un volcado SQL.
+- Backups: retirados de esta versión (decisión del 21/11/2026); trabajo futuro.
 
 ---
 

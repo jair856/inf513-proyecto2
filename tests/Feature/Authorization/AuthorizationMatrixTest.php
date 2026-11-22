@@ -2,7 +2,6 @@
 
 use App\Models\Aporte;
 use App\Models\Aviso;
-use App\Models\Backup;
 use App\Models\Documento;
 use App\Models\Docente;
 use App\Models\Egreso;
@@ -10,7 +9,6 @@ use App\Models\MensajeBuzon;
 use App\Models\NotificacionPortal;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\AuthorizationTestHelper;
 
@@ -22,18 +20,11 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
     $docente = AuthorizationTestHelper::docente();
 
     $target = AuthorizationTestHelper::user('docente_afiliado', $docente);
-    $backup = Backup::create([
-        'tipo' => 'manual', 'alcance' => 'diario', 'nombre_archivo' => 'qa.zip',
-        'archivo_path' => 'backups/qa.zip', 'tamano_bytes' => 1, 'estado' => 'exitoso',
-    ]);
-    $this->app->storagePath('app/backups');
-    \Illuminate\Support\Facades\File::ensureDirectoryExists($this->app->storagePath('app/backups'));
-    file_put_contents($this->app->storagePath('app/backups/qa.zip'), 'qa');
 
     Storage::disk('local')->put('public/comprobantes_egresos/qa.pdf', "%PDF-1.4\n%%EOF\n");
     Storage::disk('local')->put('public/documentos_institucionales/qa.pdf', "%PDF-1.4\n%%EOF\n");
 
-    $run = function (string $cargo) use ($endpoint, $allowedCargos, $allowedStatus, $docente, $target, $backup): void {
+    $run = function (string $cargo) use ($endpoint, $allowedCargos, $allowedStatus, $docente, $target): void {
         $actor = AuthorizationTestHelper::authenticate($cargo, $docente, false);
         $ownNotification = NotificacionPortal::create([
             'user_id' => $actor->id, 'titulo' => 'QA', 'mensaje' => 'Prueba', 'leido' => false,
@@ -87,9 +78,6 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'docentes.registrar' => $this->postJson('/api/docentes', ['nombres' => 'QA', 'apellidos' => 'Docente', 'ci' => uniqid(), 'codigo_docente' => str_pad((string) random_int(0, 99999), 5, '0', STR_PAD_LEFT), 'carrera' => 'QA', 'celular' => '70000000', 'direccion' => 'QA', 'email' => uniqid().'@example.test']),
             'docentes.cambiar-estado' => $this->postJson("/api/docentes/{$docente->id}/cambiar-estado", ['nuevo_estado' => 'inactivo']),
             'docentes.historial' => $this->getJson("/api/docentes/{$docente->id}/historial-estados"),
-            'backups.listar' => $this->getJson('/api/backups'),
-            'backups.generar' => $this->postJson('/api/backups/generar-manual', ['password' => 'Test-password-123', 'alcance' => 'diario']),
-            'backups.descargar' => $this->get("/api/backups/{$backup->id}/descargar"),
             'aportes.estado-mes' => $this->getJson('/api/finanzas/estado-mes'),
             'aportes.listar-mes' => $this->getJson('/api/finanzas/aportes-mes'),
             'aportes.crear' => $this->postJson('/api/finanzas/aportes', ['docente_id' => $docente->id, 'mes' => 1, 'gestion' => 2049]),

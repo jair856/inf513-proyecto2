@@ -60,10 +60,6 @@
             <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
             <span>Usuarios y Cargos</span>
           </router-link>
-          <router-link to="/backups" class="nav-item-link" @click="closeSidebar">
-            <i class="bi bi-hdd-network-fill" aria-hidden="true"></i>
-            <span>Copias de Seguridad</span>
-          </router-link>
 
           <div class="nav-section-title">Finanzas y Control</div>
           <router-link to="/finanzas/egresos" class="nav-item-link" @click="closeSidebar">
