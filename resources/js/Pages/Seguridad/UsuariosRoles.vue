@@ -331,7 +331,7 @@ const usuariosOrdenados = computed(() => {
 });
 
 const cargarUsuarios = async () => {
-  loading.value = true;
+  if (!usuarios.value.length) loading.value = true;
   errorMessage.value = '';
   try {
     const res = await api.get('/api/usuarios');
