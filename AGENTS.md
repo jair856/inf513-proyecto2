@@ -91,6 +91,7 @@ Ya implementado: cierre de sesión por inactividad de 15 minutos.
 - Ningún archivo se sirve directamente desde `/storage`; la visualización y descarga pasan por endpoints autenticados. Documentos y comprobantes usan `abrirArchivo(endpoint)` de `resources/js/composables/useArchivo.ts`.
 - `NotificacionService` solo registra `Log::info` y no envía correo real.
 - Backups: retirados de esta versión (decisión del 21/11/2026); trabajo futuro.
+- La carga masiva de docentes se hace con `php artisan docentes:importar archivo.csv` (simula por defecto; `--aplicar` escribe). Los CSV con datos reales no se versionan.
 
 ---
 
