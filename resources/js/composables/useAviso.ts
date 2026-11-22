@@ -17,11 +17,11 @@ export function cerrarAviso(id: number) {
   avisos.value = avisos.value.filter((aviso) => aviso.id !== id);
 }
 
-export function avisar(mensaje: string, tipo: TipoAviso = 'exito') {
+export function avisar(mensaje: string, tipo: TipoAviso = 'exito', persistente = false) {
   if (avisos.value.length === 3) cerrarAviso(avisos.value[0].id);
   const id = ++siguienteId;
   avisos.value.push({ id, mensaje, tipo });
-  if (tipo !== 'error') {
+  if (tipo !== 'error' && !persistente) {
     temporizadores.set(id, window.setTimeout(() => cerrarAviso(id), 10000));
   }
 }

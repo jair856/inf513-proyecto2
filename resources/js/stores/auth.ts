@@ -137,7 +137,9 @@ export const useAuthStore = defineStore('auth', () => {
     clearSession();
 
     if (message) {
-      alert(message);
+      try {
+        sessionStorage.setItem('aupfich_aviso_sesion', message);
+      } catch {}
     }
     window.location.href = '/login';
   };
