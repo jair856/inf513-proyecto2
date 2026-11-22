@@ -71,6 +71,8 @@ Route::middleware(['auth:sanctum', 'password.changed'])->group(function () {
         Route::post('/egresos', [EgresoController::class, 'store']); // HU-20
         Route::post('/egresos/{egreso}/autorizar', [EgresoController::class, 'autorizar']); // HU-22 (Presidente)
         Route::post('/egresos/{egreso}/rechazar', [EgresoController::class, 'rechazar']); // HU-23 (Presidente)
+        Route::post('/egresos/{egreso}/ejecutar', [EgresoController::class, 'ejecutar']); // Secretaría de Hacienda
+        Route::get('/egresos/{egreso}/comprobante-ejecucion', [EgresoController::class, 'comprobanteEjecucion']);
     });
 
     // M4: Gestión Documental

@@ -216,6 +216,16 @@ class UsuarioController extends Controller
             ], 422);
         }
 
+        if (!$user->is_active && $user->codigo_acceso
+            && User::where('id', '!=', $user->id)
+                ->where('is_active', true)
+                ->whereRaw('UPPER(TRIM(codigo_acceso)) = ?', [mb_strtoupper(trim($user->codigo_acceso))])
+                ->exists()) {
+            return response()->json([
+                'message' => 'No se puede reactivar la cuenta: el código de acceso ya está asignado a otra cuenta activa.',
+            ], 422);
+        }
+
         $user->is_active = !$user->is_active;
         $user->save();
 

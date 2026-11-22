@@ -49,4 +49,18 @@ class EgresoPolicy
             ? Response::allow()
             : Response::deny('Acceso denegado: solo Presidente puede rechazar solicitudes de egreso.');
     }
+
+    public function ejecutar(User $user, Egreso $egreso): Response
+    {
+        return $user->isSecretarioHacienda()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: solo Secretaría de Hacienda puede ejecutar egresos autorizados.');
+    }
+
+    public function descargarComprobanteEjecucion(User $user, Egreso $egreso): Response
+    {
+        return $user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: no tiene permiso para descargar este comprobante.');
+    }
 }

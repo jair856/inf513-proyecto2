@@ -170,6 +170,16 @@ class DocenteController extends Controller
             ], 422);
         }
 
+        if ($nuevoEstado === 'activo' && $cuentaDocente && $cuentaDocente->codigo_acceso
+            && User::where('id', '!=', $cuentaDocente->id)
+                ->where('is_active', true)
+                ->whereRaw('UPPER(TRIM(codigo_acceso)) = ?', [mb_strtoupper(trim($cuentaDocente->codigo_acceso))])
+                ->exists()) {
+            return response()->json([
+                'message' => 'No se puede reactivar la cuenta: el código de acceso ya está asignado a otra cuenta activa.',
+            ], 422);
+        }
+
         $docente->estado = $nuevoEstado;
         $docente->save();
 

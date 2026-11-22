@@ -35,6 +35,21 @@ function crearEgresoDescargaPrivada(array $overrides = []): Egreso
     ], $overrides));
 }
 
+function crearEgresoEjecucionDescargaPrivada(array $overrides = []): Egreso
+{
+    Storage::disk('local')->put('public/comprobantes_ejecucion_egresos/qa.pdf', "%PDF-1.4\n%%EOF\n");
+
+    return Egreso::create(array_merge([
+        'fecha' => now()->toDateString(),
+        'concepto' => 'QA',
+        'monto' => 1,
+        'beneficiario' => 'QA',
+        'comprobante_path' => '/storage/comprobantes_egresos/qa.pdf',
+        'comprobante_ejecucion_path' => '/storage/comprobantes_ejecucion_egresos/qa.pdf',
+        'estado' => 'autorizado',
+    ], $overrides));
+}
+
 function crearDocumentoDescargaPrivada(array $overrides = []): Documento
 {
     Storage::disk('local')->put('public/documentos_institucionales/qa.pdf', "%PDF-1.4\n%%EOF\n");
@@ -110,6 +125,45 @@ it('exige autenticación para descargar el comprobante de egreso', function (): 
     $egreso = crearEgresoDescargaPrivada();
 
     $this->getJson("/api/finanzas/egresos/{$egreso->id}/comprobante")->assertUnauthorized();
+});
+
+it('permite descargar el comprobante de ejecución a Presidente, Secretaría General y Hacienda', function (): void {
+    $egreso = crearEgresoEjecucionDescargaPrivada();
+
+    foreach (['presidente', 'secretario_general', 'secretario_hacienda'] as $cargo) {
+        AuthorizationTestHelper::authenticate($cargo);
+
+        assertDescargaInlinePrivada(
+            $this->get("/api/finanzas/egresos/{$egreso->id}/comprobante-ejecucion"),
+            'comprobante-ejecucion-egreso-'.$egreso->id.'.pdf'
+        );
+    }
+});
+
+it('deniega el comprobante de ejecución a Docente Afiliado', function (): void {
+    $egreso = crearEgresoEjecucionDescargaPrivada();
+    AuthorizationTestHelper::authenticate('docente_afiliado');
+
+    $this->get("/api/finanzas/egresos/{$egreso->id}/comprobante-ejecucion")->assertForbidden();
+});
+
+it('devuelve 404 si el egreso no tiene comprobante de ejecución adjunto', function (): void {
+    $egreso = crearEgresoEjecucionDescargaPrivada(['comprobante_ejecucion_path' => '']);
+    AuthorizationTestHelper::authenticate('presidente');
+
+    $this->getJson("/api/finanzas/egresos/{$egreso->id}/comprobante-ejecucion")
+        ->assertNotFound()
+        ->assertJsonPath('message', 'El egreso no tiene un comprobante de ejecución adjunto.');
+});
+
+it('devuelve 404 si el comprobante de ejecución no existe en el disco', function (): void {
+    $egreso = crearEgresoEjecucionDescargaPrivada();
+    Storage::disk('local')->delete('public/comprobantes_ejecucion_egresos/qa.pdf');
+    AuthorizationTestHelper::authenticate('presidente');
+
+    $this->getJson("/api/finanzas/egresos/{$egreso->id}/comprobante-ejecucion")
+        ->assertNotFound()
+        ->assertJsonPath('message', 'El comprobante de ejecución del egreso no se encuentra disponible en el servidor.');
 });
 
 it('permite descargar un documento público y publicado a los cuatro cargos', function (): void {

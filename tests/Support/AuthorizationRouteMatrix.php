@@ -42,6 +42,8 @@ final class AuthorizationRouteMatrix
             'egresos.autorizar' => ['method' => 'POST', 'uri' => 'api/finanzas/egresos/{egreso}/autorizar', 'roles' => ['presidente'], 'status' => 200],
             'egresos.rechazar' => ['method' => 'POST', 'uri' => 'api/finanzas/egresos/{egreso}/rechazar', 'roles' => ['presidente'], 'status' => 200],
             'egresos.comprobante' => ['method' => 'GET', 'uri' => 'api/finanzas/egresos/{egreso}/comprobante', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
+            'egresos.ejecutar' => ['method' => 'POST', 'uri' => 'api/finanzas/egresos/{egreso}/ejecutar', 'roles' => ['secretario_hacienda'], 'status' => 200],
+            'egresos.comprobante-ejecucion' => ['method' => 'GET', 'uri' => 'api/finanzas/egresos/{egreso}/comprobante-ejecucion', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
             'documentos.listar' => ['method' => 'GET', 'uri' => 'api/documentos', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'documentos.crear-acta' => ['method' => 'POST', 'uri' => 'api/documentos', 'roles' => ['presidente', 'secretario_general'], 'status' => 201],
             'documentos.crear-balance' => ['method' => 'POST', 'uri' => 'api/documentos', 'roles' => ['presidente', 'secretario_hacienda'], 'status' => 201],

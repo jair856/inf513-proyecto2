@@ -30,7 +30,7 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 
 - **Solo Presidente** gestiona usuarios.
 - **Solo Secretaría de Hacienda** crea y elimina aportes y cierra el mes.
-- **Secretaría General y Secretaría de Hacienda** registran solicitudes de egreso; **solo el Presidente** las autoriza o rechaza.
+- **Secretaría General y Secretaría de Hacienda** registran solicitudes de egreso; **solo el Presidente** las autoriza o rechaza; **solo Secretaría de Hacienda** las ejecuta con comprobante y monto real (justificativo obligatorio si difiere). El saldo baja al ejecutar, no al autorizar.
 - **Solo Secretaría General** registra docentes y cambia su estado de afiliación.
 - **Presidente, Secretaría General y Secretaría de Hacienda** pueden buscar y listar docentes.
 - **Solo Secretaría General y Presidente** consultan el historial de estados de un docente.
