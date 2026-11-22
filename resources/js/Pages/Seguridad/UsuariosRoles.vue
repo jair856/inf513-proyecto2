@@ -276,6 +276,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/stores/auth';
+import { confirmar } from '@/composables/useConfirm';
+import { avisar } from '@/composables/useAviso';
 
 const usuarios = ref<any[]>([]);
 const loading = ref(true);
@@ -398,12 +400,21 @@ const handleReasignar = async () => {
 
 const toggleActivo = async (u: any) => {
   const accion = u.is_active ? 'desactivar' : 'activar';
-  if (!confirm(`¿Estás seguro de ${accion} la cuenta de ${u.name}?`)) return;
+  const confirmado = await confirmar({
+    titulo: `¿${accion === 'desactivar' ? 'Desactivar' : 'Activar'} la cuenta de ${u.name}?`,
+    mensaje: accion === 'desactivar'
+      ? 'No podrá ingresar al sistema mientras la cuenta esté desactivada.'
+      : 'Podrá ingresar al sistema con su código.',
+    textoConfirmar: accion === 'desactivar' ? 'Desactivar cuenta' : 'Activar cuenta',
+    peligro: accion === 'desactivar',
+  });
+  if (!confirmado) return;
   try {
     await api.post(`/api/usuarios/${u.id}/toggle-activo`);
     await cargarUsuarios();
+    avisar(accion === 'desactivar' ? 'Cuenta desactivada.' : 'Cuenta activada.');
   } catch (err: any) {
-    errorMessage.value = err.response?.data?.message || 'Error al modificar estado del usuario.';
+    avisar(err.response?.data?.message || 'Error al modificar estado del usuario.', 'error');
   }
 };
 

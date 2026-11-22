@@ -248,6 +248,8 @@
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import BuscadorDocente from '@/components/BuscadorDocente.vue';
+import { confirmar } from '@/composables/useConfirm';
+import { avisar } from '@/composables/useAviso';
 
 const auth = useAuthStore();
 const canManagePlanilla = computed(() => auth.isSecretarioHacienda);
@@ -331,19 +333,25 @@ const handleRegistrarAporte = async () => {
     if (buscadorRef.value) buscadorRef.value.clearSearch();
     cargarDatosMes();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al registrar el aporte.');
+    avisar(err.response?.data?.message || 'Error al registrar el aporte.', 'error');
   } finally {
     loadingAporte.value = false;
   }
 };
 
 const eliminarAporte = async (aporte: any) => {
-  if (!confirm(`¿Eliminar aporte de ${aporte.docente?.nombres} ${aporte.docente?.apellidos}?`)) return;
+  if (!await confirmar({
+    titulo: `¿Eliminar el aporte de ${aporte.docente?.nombres} ${aporte.docente?.apellidos}?`,
+    mensaje: 'Se quitará de la planilla y no se podrá recuperar.',
+    textoConfirmar: 'Eliminar aporte',
+    peligro: true,
+  })) return;
   try {
     await api.delete(`/api/finanzas/aportes/${aporte.id}`);
     cargarDatosMes();
+    avisar('Aporte eliminado.');
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al eliminar el aporte.');
+    avisar(err.response?.data?.message || 'Error al eliminar el aporte.', 'error');
   }
 };
 
@@ -362,7 +370,7 @@ const handleCerrarMes = async () => {
       gestion: gestionSeleccionada.value,
       total_impreso: totalImpresoInput.value,
     });
-    alert(res.data.message);
+    avisar(res.data.message);
     showCierreModal.value = false;
     cargarDatosMes();
   } catch (err: any) {

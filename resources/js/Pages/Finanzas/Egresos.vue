@@ -384,6 +384,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
+import { confirmar } from '@/composables/useConfirm';
+import { avisar } from '@/composables/useAviso';
 import { abrirArchivo } from '@/composables/useArchivo';
 import { formatFecha, hoyLocal } from '@/composables/useFechas';
 
@@ -530,14 +532,20 @@ const handleGuardarSolicitud = async () => {
 };
 
 const handleAutorizar = async (egreso: any) => {
-  if (!confirm(`¿Autorizar el egreso de Bs ${egreso.monto} para ${egreso.beneficiario}? El monto será descontado del saldo disponible.`)) return;
+  const monto = Number(egreso.monto).toFixed(2);
+  if (!await confirmar({
+    titulo: '¿Autorizar este egreso?',
+    mensaje: `Bs ${monto} para ${egreso.beneficiario}. Con la autorización, Hacienda podrá ejecutarlo. El saldo baja cuando Hacienda registre la ejecución.`,
+    textoConfirmar: 'Autorizar egreso',
+  })) return;
 
   try {
     await api.post(`/api/finanzas/egresos/${egreso.id}/autorizar`);
     fetchEgresos();
     fetchSaldo();
+    avisar('Egreso autorizado.');
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al autorizar el egreso.');
+    avisar(err.response?.data?.message || 'Error al autorizar el egreso.', 'error');
   }
 };
 
@@ -558,7 +566,7 @@ const handleRechazar = async () => {
     fetchEgresos();
     fetchSaldo();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al rechazar el egreso.');
+    avisar(err.response?.data?.message || 'Error al rechazar el egreso.', 'error');
   } finally {
     loadingRechazo.value = false;
   }

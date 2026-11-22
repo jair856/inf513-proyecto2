@@ -119,6 +119,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { api } from '@/stores/auth';
+import { confirmar } from '@/composables/useConfirm';
+import { avisar } from '@/composables/useAviso';
 
 const pendientes = ref<any[]>([]);
 const loadingPendientes = ref(true);
@@ -143,14 +145,18 @@ const fetchPendientes = async () => {
 };
 
 const handleAprobar = async (aviso: any) => {
-  if (!confirm(`¿Aprobar y publicar oficialmente '${aviso.titulo}'?`)) return;
+  if (!await confirmar({
+    titulo: '¿Aprobar y publicar este aviso?',
+    mensaje: `«${aviso.titulo}» quedará publicado para los docentes.`,
+    textoConfirmar: 'Aprobar y publicar',
+  })) return;
 
   try {
     await api.post(`/api/avisos/${aviso.id}/aprobar`);
-    alert('Aviso aprobado y publicado exitosamente.');
+    avisar('Aviso aprobado y publicado exitosamente.');
     fetchPendientes();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al aprobar el aviso.');
+    avisar(err.response?.data?.message || 'Error al aprobar el aviso.', 'error');
   }
 };
 
@@ -167,11 +173,11 @@ const handleDevolver = async () => {
     await api.post(`/api/avisos/${avisoSeleccionado.value.id}/devolver`, {
       observacion: observacionInput.value,
     });
-    alert('Aviso devuelto a Secretaría General con observaciones.');
+    avisar('Aviso devuelto a Secretaría General con observaciones.');
     showDevolverModal.value = false;
     fetchPendientes();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al devolver el aviso.');
+    avisar(err.response?.data?.message || 'Error al devolver el aviso.', 'error');
   } finally {
     loadingDevolver.value = false;
   }
