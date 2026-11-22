@@ -35,9 +35,9 @@
 
       <div class="col-12 col-sm-6 col-xl">
         <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white h-100">
-          <small class="text-gold-light fw-semibold">Saldo Disponible:</small>
-          <div class="fs-3 fw-bold text-gold">Bs {{ Number(saldoData.saldo_disponible || 0).toFixed(2) }}</div>
-          <small class="text-white-50">Fondo institucional en caja/banco</small>
+          <small class="text-white fw-semibold">Saldo Disponible:</small>
+          <div class="fs-3 fw-bold text-white">Bs {{ Number(saldoData.saldo_disponible || 0).toFixed(2) }}</div>
+          <small class="text-white">Fondo institucional en caja/banco</small>
         </div>
       </div>
 
@@ -631,19 +631,13 @@ onMounted(() => {
 
 <style scoped>
 .bg-navy {
-  background-color: #1e3a5f !important;
-}
-.text-gold {
-  color: #c9a84c !important;
-}
-.text-gold-light {
-  color: #f0c75e !important;
+  background-color: var(--color-primary) !important;
 }
 .text-warning-dark {
   color: #b45309 !important;
 }
 .btn-navy {
-  background-color: #1e3a5f;
+  background-color: var(--color-primary);
   color: white;
 }
 .badge {

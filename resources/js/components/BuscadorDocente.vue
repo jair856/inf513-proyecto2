@@ -12,7 +12,7 @@
         @input="onInput"
         @focus="onFocus"
       />
-      <button v-if="query" class="btn btn-outline-secondary" type="button" @click="clearSearch" title="Limpiar búsqueda">
+      <button v-if="query" class="btn btn-outline-secondary" type="button" @click="clearSearch" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
@@ -177,7 +177,7 @@ defineExpose({
 }
 .doc-name {
   font-size: 1rem;
-  color: #0c1a2e !important;
+  color: var(--color-text) !important;
   letter-spacing: -0.2px;
 }
 .buscador-mensaje {

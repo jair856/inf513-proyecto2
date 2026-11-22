@@ -34,9 +34,9 @@
       </div>
       <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white">
-          <small class="text-gold-light fw-semibold">Total Aportado en la Gestión:</small>
-          <div class="fs-4 fw-bold text-gold">Bs {{ Number(reporteData.total_aportado || 0).toFixed(2) }}</div>
-          <small class="text-white-50">Cuota fija: 100 Bs/mes</small>
+          <small class="text-white fw-semibold">Total Aportado en la Gestión:</small>
+          <div class="fs-4 fw-bold text-white">Bs {{ Number(reporteData.total_aportado || 0).toFixed(2) }}</div>
+          <small class="text-white">Cuota fija: 100 Bs/mes</small>
         </div>
       </div>
     </div>
@@ -157,13 +157,7 @@ onMounted(fetchMisAportes);
 
 <style scoped>
 .bg-navy {
-  background-color: #1e3a5f !important;
-}
-.text-gold {
-  color: #c9a84c !important;
-}
-.text-gold-light {
-  color: #f0c75e !important;
+  background-color: var(--color-primary) !important;
 }
 </style>
 

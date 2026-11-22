@@ -58,8 +58,8 @@
               type="button"
               class="btn btn-outline-secondary"
               @click="showCurrent = !showCurrent"
-              tabindex="-1"
               title="Mostrar / Ocultar"
+              :aria-label="showCurrent ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'"
             >
               <i :class="showCurrent ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
             </button>
@@ -85,8 +85,8 @@
               type="button"
               class="btn btn-outline-secondary"
               @click="showNew = !showNew"
-              tabindex="-1"
               title="Mostrar / Ocultar"
+              :aria-label="showNew ? 'Ocultar contraseña nueva' : 'Mostrar contraseña nueva'"
             >
               <i :class="showNew ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
             </button>
@@ -114,8 +114,8 @@
               type="button"
               class="btn btn-outline-secondary"
               @click="showConfirm = !showConfirm"
-              tabindex="-1"
               title="Mostrar / Ocultar"
+              :aria-label="showConfirm ? 'Ocultar confirmación de nueva contraseña' : 'Mostrar confirmación de nueva contraseña'"
             >
               <i :class="showConfirm ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
             </button>

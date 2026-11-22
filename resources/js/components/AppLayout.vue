@@ -265,7 +265,7 @@
                 >
                   <div class="d-flex justify-content-between align-items-center mb-1">
                     <strong class="small text-dark">{{ n.titulo }}</strong>
-                    <small class="text-muted text-xs">{{ formatTime(n.created_at) }}</small>
+                    <small class="text-muted">{{ formatTime(n.created_at) }}</small>
                   </div>
                   <div class="small text-secondary text-truncate">{{ n.mensaje }}</div>
                 </button>
@@ -513,8 +513,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--control-h);
+  height: var(--control-h);
   border-radius: 8px;
   flex-shrink: 0;
   transition: background-color 0.15s ease;
@@ -572,9 +572,9 @@ onBeforeUnmount(() => {
 }
 
 .user-cargo {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--color-muted);
-  line-height: 1.3;
+  line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -585,7 +585,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control-h);
   padding: 8px 10px;
   background: var(--color-info-bg);
   border: 1.5px solid var(--color-primary);
@@ -620,7 +620,7 @@ onBeforeUnmount(() => {
 
 .nav-section-title {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
   padding: 8px 10px 4px;
 }
@@ -630,7 +630,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 12px;
   padding: 0 14px;
-  min-height: 44px;
+  min-height: var(--control-h);
   color: var(--color-text);
   text-decoration: none;
   font-size: 1rem;
@@ -686,7 +686,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
   border-radius: 8px;
   padding: 0 14px;
-  min-height: 44px;
+  min-height: var(--control-h);
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
   display: flex;
@@ -733,10 +733,6 @@ onBeforeUnmount(() => {
   color: var(--color-text) !important;
 }
 
-.text-xs {
-  font-size: 0.875rem;
-}
-
 /* Botón de menú hamburguesa con texto visible */
 .btn-menu-toggle {
   display: flex;
@@ -746,7 +742,7 @@ onBeforeUnmount(() => {
   border: 1.5px solid var(--color-border);
   border-radius: 8px;
   padding: 0 12px;
-  min-height: 44px;
+  min-height: var(--control-h);
   color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -793,8 +789,8 @@ onBeforeUnmount(() => {
   justify-content: center;
   cursor: pointer;
   transition: background-color 0.15s ease;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--control-h);
+  min-height: var(--control-h);
 }
 
 .btn-icon:hover {
@@ -835,7 +831,7 @@ onBeforeUnmount(() => {
   border: none;
   border-bottom: 1px solid var(--color-border);
   padding: 10px 12px;
-  min-height: 44px;
+  min-height: var(--control-h);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }

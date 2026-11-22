@@ -103,7 +103,7 @@
                     <div class="text-muted" style="font-size: 1rem;"><i class="bi bi-geo-alt me-1"></i>{{ d.direccion }}</div>
                   </div>
                 </td>
-                <td data-label="Estado">
+                <td data-label="Estado Afiliación">
                   <span class="badge" :class="d.estado === 'activo' ? 'bg-success' : 'bg-secondary'">
                     {{ d.estado === 'activo' ? 'Activo' : 'Inactivo' }}
                   </span>

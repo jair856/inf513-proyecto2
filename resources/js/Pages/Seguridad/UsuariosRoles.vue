@@ -442,18 +442,18 @@ onMounted(() => {
 
 <style scoped>
 .text-navy {
-  color: #0f1e36 !important;
+  color: var(--color-primary) !important;
 }
 
 .btn-navy {
-  background-color: #0f1e36;
+  background-color: var(--color-primary);
   color: #ffffff;
   border: none;
   transition: all 0.2s ease;
 }
 
 .btn-navy:hover:not(:disabled) {
-  background-color: #1e3a5f;
+  background-color: var(--color-primary-hover);
   color: #ffffff;
   transform: translateY(-1px);
 }

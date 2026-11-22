@@ -12,11 +12,11 @@
 
       <!-- Controles de Mes y Año -->
       <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-outline-secondary btn-sm" @click="cambiarMes(-1)" title="Mes anterior">
+        <button class="btn btn-outline-secondary btn-sm" @click="cambiarMes(-1)" title="Mes anterior" aria-label="Mes anterior">
           <i class="bi bi-chevron-left"></i>
         </button>
         <span class="fw-bold text-navy px-2">{{ nombresMeses[mesActual - 1] }} {{ anoActual }}</span>
-        <button class="btn btn-outline-secondary btn-sm" @click="cambiarMes(1)" title="Mes siguiente">
+        <button class="btn btn-outline-secondary btn-sm" @click="cambiarMes(1)" title="Mes siguiente" aria-label="Mes siguiente">
           <i class="bi bi-chevron-right"></i>
         </button>
       </div>
@@ -95,7 +95,7 @@
 
               <!-- Título y Fecha Completa -->
               <h5 class="fw-bold text-navy mb-1">{{ item.titulo }}</h5>
-              <div class="text-muted text-xs mb-3">
+              <div class="text-muted mb-3">
                 <i class="bi bi-calendar-event me-1"></i>{{ formatFullDate(item.fecha_efectiva || item.fecha_evento || item.fecha_publicacion) }}
               </div>
 
@@ -119,13 +119,13 @@
                 <strong class="small text-secondary d-block mb-1">
                   <i class="bi bi-list-ol me-1 text-primary"></i>Orden del Día:
                 </strong>
-                <div class="small text-muted font-sans bg-white p-2 rounded border" style="white-space: pre-line; font-size: 0.82rem;">
+                <div class="small text-muted font-sans bg-white p-2 rounded border" style="white-space: pre-line; font-size: 1rem;">
                   {{ item.orden_del_dia }}
                 </div>
               </div>
 
               <!-- Sello de Aprobación Institucional -->
-              <div class="border-top pt-2 mt-auto d-flex flex-wrap align-items-center justify-content-between gap-1 text-xs">
+              <div class="border-top pt-2 mt-auto d-flex flex-wrap align-items-center justify-content-between gap-1">
                 <span class="text-muted">
                   <i class="bi bi-person-fill me-1"></i>Secretaría General
                 </span>
@@ -307,11 +307,11 @@ onMounted(fetchCalendario);
 
 <style scoped>
 .btn-navy {
-  background-color: #0c1a2e;
-  border-color: #0c1a2e;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 .btn-navy:hover {
-  background-color: #172c4c;
+  background-color: var(--color-primary-hover);
   color: #fff;
 }
 </style>

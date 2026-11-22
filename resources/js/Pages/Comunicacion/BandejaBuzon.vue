@@ -282,13 +282,13 @@ onMounted(cargarMensajes);
 <style scoped>
 .buzon-page .btn,
 .buzon-modal .btn {
-  min-height: 44px;
+  min-height: var(--control-h);
 }
 
 .buzon-page .btn-close,
 .buzon-modal .btn-close {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--control-h);
+  min-height: var(--control-h);
 }
 
 .status-badge {
