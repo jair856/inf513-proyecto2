@@ -39,6 +39,11 @@ class ImportarDocentes extends Command
             $contenido = substr($contenido, 3);
         }
 
+        if (! mb_check_encoding($contenido, 'UTF-8')) {
+            $contenido = mb_convert_encoding($contenido, 'UTF-8', 'Windows-1252');
+            $this->components->warn('El archivo no estaba en UTF-8; se convirtió desde Windows-1252.');
+        }
+
         $lineas = explode("\n", $contenido);
         if (count($lineas) < 2) {
             $this->components->error('El archivo CSV está vacío o solo tiene cabecera.');

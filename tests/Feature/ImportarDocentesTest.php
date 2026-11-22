@@ -223,3 +223,27 @@ it('codigo repetido dentro del archivo impide importar', function (): void {
     expect(Docente::count())->toBe(0);
     expect(User::count())->toBe(0);
 });
+
+it('archivo en ansi se convierte y crea docentes con tildes y ñ', function (): void {
+    $texto = "codigo;nombres;apellidos;ci;carrera;celular;email;direccion\n"
+        . "3201;José Luis;Peñaranda Suárez;7200201;Arquitectura;71000001;jose.luis@aupfich.org;Av. Central 123\n"
+        . "3202;Ángel;Montaño Rojas;7200202;Ingenieria;71000002;angel.montano@aupfich.org;Av. Bush 456\n";
+
+    $contenidoAnsi = mb_convert_encoding($texto, 'Windows-1252', 'UTF-8');
+    $ruta = csvTemp('importar_ansi.csv', $contenidoAnsi);
+
+    $this->artisan('docentes:importar', ['archivo' => $ruta, '--aplicar' => true])
+        ->expectsOutputToContain('Windows-1252')
+        ->assertExitCode(0);
+
+    expect(Docente::where('ci', '7200201')->first()->nombres)->toBe('José Luis');
+    expect(Docente::where('ci', '7200202')->first()->apellidos)->toBe('Montaño Rojas');
+});
+
+it('archivo utf-8 no muestra el aviso de conversión', function (): void {
+    $ruta = csvTemp('importar_utf8_sin_aviso.csv', csvValido());
+
+    $this->artisan('docentes:importar', ['archivo' => $ruta])
+        ->doesntExpectOutputToContain('Windows-1252')
+        ->assertExitCode(0);
+});
