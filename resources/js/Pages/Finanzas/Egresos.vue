@@ -17,32 +17,40 @@
 
     <!-- Banner de Saldo Institucional (FIN-D5) -->
     <div class="row g-3 mb-4">
-      <div class="col-md-3">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+      <div class="col-12 col-sm-6 col-xl">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
           <small class="text-muted fw-semibold">Total Ingresos Conciliados:</small>
-          <div class="fs-4 fw-bold text-success">Bs {{ Number(saldoData.total_ingresos || 0).toFixed(2) }}</div>
+          <div class="fs-4 fw-bold text-dark">Bs {{ Number(saldoData.total_ingresos || 0).toFixed(2) }}</div>
           <small class="text-muted">Aportes docentes por planilla DAF</small>
         </div>
       </div>
 
-      <div class="col-md-3">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <small class="text-muted fw-semibold">Egresos Autorizados:</small>
-          <div class="fs-4 fw-bold text-danger">Bs {{ Number(saldoData.total_egresos_autorizados || 0).toFixed(2) }}</div>
-          <small class="text-muted">Desembolsos aprobados por Presidente</small>
+      <div class="col-12 col-sm-6 col-xl">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+          <small class="text-muted fw-semibold">Egresos Ejecutados:</small>
+          <div class="fs-4 fw-bold text-dark">Bs {{ Number(saldoData.total_egresos_ejecutados || 0).toFixed(2) }}</div>
+          <small class="text-muted">Gastos ya ejecutados por Hacienda</small>
         </div>
       </div>
 
-      <div class="col-md-3">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white">
+      <div class="col-12 col-sm-6 col-xl">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white h-100">
           <small class="text-gold-light fw-semibold">Saldo Disponible:</small>
           <div class="fs-3 fw-bold text-gold">Bs {{ Number(saldoData.saldo_disponible || 0).toFixed(2) }}</div>
           <small class="text-white-50">Fondo institucional en caja/banco</small>
         </div>
       </div>
 
-      <div class="col-md-3">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4">
+      <div class="col-12 col-sm-6 col-xl">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-info border-4 h-100">
+          <small class="text-muted fw-semibold">Comprometido (autorizado, sin ejecutar):</small>
+          <div class="fs-4 fw-bold text-dark">Bs {{ Number(saldoData.saldo_comprometido || 0).toFixed(2) }}</div>
+          <small class="text-muted">El saldo baja cuando Hacienda ejecuta el gasto.</small>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl">
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4 h-100">
           <small class="text-muted fw-semibold">En Espera de Autorización:</small>
           <div class="fs-4 fw-bold text-warning-dark">Bs {{ Number(saldoData.egresos_pendientes_monto || 0).toFixed(2) }}</div>
           <small class="text-muted">{{ saldoData.egresos_pendientes_cantidad || 0 }} solicitudes pendientes</small>
@@ -68,10 +76,17 @@
       </button>
       <button
         class="btn btn-sm"
-        :class="filtroEstado === 'autorizado' ? 'btn-success' : 'btn-outline-secondary'"
+        :class="filtroEstado === 'autorizado' ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary'"
         @click="filtroEstado = 'autorizado'; fetchEgresos()"
       >
-        <i class="bi bi-check-circle me-1"></i>Autorizados
+        <i class="bi bi-clock-history me-1"></i>Autorizados
+      </button>
+      <button
+        class="btn btn-sm"
+        :class="filtroEstado === 'ejecutado' ? 'btn-success' : 'btn-outline-secondary'"
+        @click="filtroEstado = 'ejecutado'; fetchEgresos()"
+      >
+        <i class="bi bi-check2-all me-1"></i>Ejecutados
       </button>
       <button
         class="btn btn-sm"
@@ -107,13 +122,13 @@
                 <th>Comprobante</th>
                 <th>Estado</th>
                 <th>Registrado Por</th>
-                <th class="text-end pe-3" v-if="auth.isPresidente">Decisión (Presidente)</th>
+                <th class="text-end pe-3" v-if="auth.isPresidente || auth.isSecretarioHacienda">Acciones</th>
               </tr>
             </thead>
             <tbody>
               <!-- ESTADO DE CARGA -->
               <tr v-if="loadingEgresos">
-                <td :colspan="auth.isPresidente ? 8 : 7" class="text-center py-5">
+                <td :colspan="auth.isPresidente || auth.isSecretarioHacienda ? 8 : 7" class="text-center py-5">
                   <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
                   <span class="text-muted small">Cargando solicitudes de egreso...</span>
                 </td>
@@ -124,23 +139,42 @@
                 <td class="ps-3 small text-muted" data-label="Fecha">{{ formatDate(e.fecha) }}</td>
                 <td data-label="Concepto / Justificación">
                   <div>
-                  <div class="fw-semibold small text-dark">{{ e.concepto }}</div>
-                  <div v-if="e.motivo_rechazo" class="text-danger small fst-italic">
-                    <i class="bi bi-info-circle me-1"></i>Motivo rechazo: {{ e.motivo_rechazo }}
-                  </div>
+                    <div class="fw-semibold small text-dark">{{ e.concepto }}</div>
+                    <div v-if="e.motivo_rechazo" class="text-danger small fst-italic">
+                      <i class="bi bi-info-circle me-1"></i>Motivo rechazo: {{ e.motivo_rechazo }}
+                    </div>
+                    <div v-if="e.justificativo_diferencia" class="text-secondary small fst-italic">
+                      <i class="bi bi-chat-right-text me-1"></i>Justificativo diferencia: {{ e.justificativo_diferencia }}
+                    </div>
                   </div>
                 </td>
                 <td class="small" data-label="Beneficiario">{{ e.beneficiario }}</td>
-                <td class="small fw-bold text-dark" data-label="Monto">Bs {{ Number(e.monto).toFixed(2) }}</td>
+                <td class="small fw-bold text-dark" data-label="Monto">
+                  <div v-if="e.monto_real != null">
+                    <div>Solicitado: Bs {{ Number(e.monto).toFixed(2) }}</div>
+                    <div>Real: Bs {{ Number(e.monto_real).toFixed(2) }}</div>
+                  </div>
+                  <span v-else>Bs {{ Number(e.monto).toFixed(2) }}</span>
+                </td>
                 <td data-label="Comprobante">
-                  <button
-                    type="button"
-                    v-if="e.comprobante_path"
-                    class="btn btn-outline-secondary btn-sm px-2 small"
-                    @click="abrirComprobante(e.id)"
-                  >
-                    <i class="bi bi-paperclip me-1"></i>Ver
-                  </button>
+                  <div>
+                    <button
+                      type="button"
+                      v-if="e.comprobante_path"
+                      class="btn btn-outline-secondary btn-sm px-2 me-1"
+                      @click="abrirComprobante(e.id)"
+                    >
+                      <i class="bi bi-paperclip me-1"></i>Ver
+                    </button>
+                    <button
+                      type="button"
+                      v-if="e.comprobante_ejecucion_path"
+                      class="btn btn-outline-primary btn-sm px-2"
+                      @click="abrirComprobanteEjecucion(e.id)"
+                    >
+                      <i class="bi bi-file-earmark-check me-1"></i>Ver ejecución
+                    </button>
+                  </div>
                 </td>
                 <td data-label="Estado">
                   <span class="badge" :class="estadoBadgeClass(e.estado)">
@@ -148,8 +182,8 @@
                   </span>
                 </td>
                 <td class="small text-muted" data-label="Registrado Por">{{ e.registrador?.name || 'Hacienda' }}</td>
-                <td class="text-end pe-3 celda-acciones" v-if="auth.isPresidente">
-                  <template v-if="e.estado === 'pendiente'">
+                <td class="text-end pe-3 celda-acciones" v-if="auth.isPresidente || auth.isSecretarioHacienda">
+                  <template v-if="auth.isPresidente && e.estado === 'pendiente'">
                     <button class="btn btn-success btn-sm me-1 px-2" @click="handleAutorizar(e)">
                       <i class="bi bi-check-lg me-1"></i>Autorizar
                     </button>
@@ -157,7 +191,17 @@
                       <i class="bi bi-x-lg me-1"></i>Rechazar
                     </button>
                   </template>
-                  <span v-else class="text-muted small">
+                  <button
+                    v-if="auth.isSecretarioHacienda && e.estado === 'autorizado'"
+                    class="btn btn-primary btn-sm px-2"
+                    @click="openEjecutarModal(e)"
+                  >
+                    <i class="bi bi-cash-coin me-1"></i>Registrar ejecución
+                  </button>
+                  <span
+                    v-if="auth.isPresidente && e.estado !== 'pendiente' && (!auth.isSecretarioHacienda || e.estado !== 'autorizado')"
+                    class="text-muted small"
+                  >
                     <i class="bi bi-lock me-1"></i>Procesado
                   </span>
                 </td>
@@ -165,7 +209,7 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td :colspan="auth.isPresidente ? 8 : 7" class="text-center py-4 text-muted small">
+                <td :colspan="auth.isPresidente || auth.isSecretarioHacienda ? 8 : 7" class="text-center py-4 text-muted small">
                   No se encontraron solicitudes de egreso con los filtros actuales.
                 </td>
               </tr>
@@ -263,11 +307,82 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal Registrar Ejecución de Egreso (HU-24) -->
+    <div v-if="showModalEjecutar" class="modal-backdrop-custom">
+      <div class="modal-dialog-custom shadow-lg">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-primary">
+            <i class="bi bi-cash-coin me-2"></i>Registrar Ejecución de Egreso
+          </h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="showModalEjecutar = false"></button>
+        </div>
+
+        <div v-if="modalEjecucionError" class="alert alert-danger py-2 small mb-3">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ modalEjecucionError }}
+        </div>
+
+        <div class="mb-3 p-3 bg-light rounded-3">
+          <div class="fw-semibold text-dark">{{ egresoAEjecutar?.concepto }}</div>
+          <div class="text-muted" style="font-size: 1rem;">Beneficiario: {{ egresoAEjecutar?.beneficiario }}</div>
+          <div class="text-muted" style="font-size: 1rem;">Monto solicitado: <strong>Bs {{ Number(egresoAEjecutar?.monto || 0).toFixed(2) }}</strong></div>
+        </div>
+
+        <form @submit.prevent="handleEjecutar">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="ejecucion-monto-real">Monto Real (Bs) *</label>
+            <input
+              id="ejecucion-monto-real"
+              type="number"
+              step="0.01"
+              class="form-control form-control-sm"
+              v-model="formEjecucion.monto_real"
+              required
+              min="0.01"
+            />
+          </div>
+
+          <div class="mb-3" v-if="montoDifiere">
+            <label class="form-label small fw-semibold" for="ejecucion-justificativo">Justificativo de la Diferencia *</label>
+            <textarea
+              id="ejecucion-justificativo"
+              class="form-control form-control-sm"
+              rows="3"
+              v-model="formEjecucion.justificativo"
+              required
+              placeholder="Explica la razón de la diferencia con el monto solicitado..."
+            ></textarea>
+            <small class="text-muted d-block mt-1" style="font-size: 1rem;">Explica por qué el monto real es distinto del solicitado.</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="ejecucion-comprobante">Comprobante de Ejecución (PDF o imagen) *</label>
+            <input
+              id="ejecucion-comprobante"
+              type="file"
+              class="form-control form-control-sm"
+              @change="onFileEjecucionChange"
+              accept=".pdf,.png,.jpg,.jpeg"
+              required
+            />
+            <small class="text-muted d-block mt-1" style="font-size: 1rem;">Factura definitiva, recibo de desembolso o comprobante de pago.</small>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-secondary btn-sm" @click="showModalEjecutar = false">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="loadingEjecucion">
+              <span v-if="loadingEjecucion" class="spinner-border spinner-border-sm me-1"></span>
+              Confirmar ejecución
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import { abrirArchivo } from '@/composables/useArchivo';
 
@@ -280,16 +395,16 @@ const errorEgresos = ref('');
 
 const showModalSolicitud = ref(false);
 const showModalRechazo = ref(false);
+const showModalEjecutar = ref(false);
 const egresoSeleccionado = ref<any>(null);
+const egresoAEjecutar = ref<any>(null);
 const motivoRechazoInput = ref('');
 const modalEgresoError = ref('');
+const modalEjecucionError = ref('');
 
 const loadingSolicitud = ref(false);
 const loadingRechazo = ref(false);
-
-const abrirComprobante = (id: number) => {
-  abrirArchivo(`/api/finanzas/egresos/${id}/comprobante`);
-};
+const loadingEjecucion = ref(false);
 
 const formEgreso = ref({
   fecha: new Date().toISOString().substring(0, 10),
@@ -299,19 +414,43 @@ const formEgreso = ref({
 });
 const archivoComprobante = ref<File | null>(null);
 
+const formEjecucion = ref({
+  monto_real: '',
+  justificativo: '',
+});
+const archivoComprobanteEjecucion = ref<File | null>(null);
+
+const montoDifiere = computed(() => {
+  if (!egresoAEjecutar.value) return false;
+  const solicitado = Number(egresoAEjecutar.value.monto);
+  const real = Number(formEjecucion.value.monto_real);
+  if (isNaN(real)) return false;
+  return Math.abs(solicitado - real) >= 0.005;
+});
+
+const abrirComprobante = (id: number) => {
+  abrirArchivo(`/api/finanzas/egresos/${id}/comprobante`);
+};
+
+const abrirComprobanteEjecucion = (id: number) => {
+  abrirArchivo(`/api/finanzas/egresos/${id}/comprobante-ejecucion`);
+};
+
 const estadoBadgeClass = (estado: string) => {
   switch (estado) {
     case 'pendiente': return 'bg-warning text-dark';
-    case 'autorizado': return 'bg-success text-white';
+    case 'autorizado': return 'bg-info text-dark';
+    case 'ejecutado': return 'bg-success text-white';
     case 'rechazado': return 'bg-danger text-white';
-    default: return 'bg-secondary';
+    default: return 'bg-secondary text-white';
   }
 };
 
 const estadoLabel = (estado: string) => {
   switch (estado) {
     case 'pendiente': return 'Pendiente de autorización';
-    case 'autorizado': return 'Autorizado';
+    case 'autorizado': return 'Autorizado, pendiente de ejecución';
+    case 'ejecutado': return 'Ejecutado';
     case 'rechazado': return 'Rechazado';
     default: return estado;
   }
@@ -424,6 +563,65 @@ const handleRechazar = async () => {
   }
 };
 
+const openEjecutarModal = (egreso: any) => {
+  egresoAEjecutar.value = egreso;
+  formEjecucion.value = {
+    monto_real: String(Number(egreso.monto).toFixed(2)),
+    justificativo: '',
+  };
+  archivoComprobanteEjecucion.value = null;
+  modalEjecucionError.value = '';
+  showModalEjecutar.value = true;
+};
+
+const onFileEjecucionChange = (e: any) => {
+  if (e.target.files && e.target.files[0]) {
+    archivoComprobanteEjecucion.value = e.target.files[0];
+  }
+};
+
+const handleEjecutar = async () => {
+  modalEjecucionError.value = '';
+  if (!egresoAEjecutar.value) return;
+
+  if (!archivoComprobanteEjecucion.value) {
+    modalEjecucionError.value = 'Debe adjuntar el comprobante de ejecución.';
+    return;
+  }
+
+  if (montoDifiere.value && !formEjecucion.value.justificativo.trim()) {
+    modalEjecucionError.value = 'Debe justificar la diferencia entre el monto solicitado y el monto real.';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('monto_real', formEjecucion.value.monto_real);
+  formData.append('comprobante_ejecucion', archivoComprobanteEjecucion.value);
+  if (formEjecucion.value.justificativo && formEjecucion.value.justificativo.trim()) {
+    formData.append('justificativo', formEjecucion.value.justificativo.trim());
+  }
+
+  loadingEjecucion.value = true;
+  try {
+    await api.post(`/api/finanzas/egresos/${egresoAEjecutar.value.id}/ejecutar`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    showModalEjecutar.value = false;
+    fetchEgresos();
+    fetchSaldo();
+  } catch (err: any) {
+    if (err.response?.status === 422 && err.response?.data?.errors) {
+      const errors = err.response.data.errors;
+      const firstKey = Object.keys(errors)[0];
+      modalEjecucionError.value = errors[firstKey][0] || err.response.data.message || 'Error de validación.';
+    } else {
+      modalEjecucionError.value = err.response?.data?.message || 'Error al registrar la ejecución del egreso.';
+    }
+  } finally {
+    loadingEjecucion.value = false;
+  }
+};
+
 const formatDate = (dateStr: string) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
@@ -452,6 +650,12 @@ onMounted(() => {
 .btn-navy {
   background-color: #1e3a5f;
   color: white;
+}
+.badge {
+  font-size: 0.875rem !important;
+}
+.small, small {
+  font-size: 1rem;
 }
 </style>
 
