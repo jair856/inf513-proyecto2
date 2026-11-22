@@ -11,7 +11,7 @@
       <div class="modal-body">
         <div v-if="isObligatorio" class="alert alert-warning py-2 small mb-3">
           <i class="bi bi-exclamation-triangle-fill me-1"></i>
-          Por seguridad institucional, debes cambiar la contraseña temporal asignada en tu primer ingreso antes de continuar.
+          Tu contraseña inicial es tu CI. Al ingresar por primera vez deberás cambiarla.
         </div>
 
         <div v-if="errorMsg" class="alert alert-danger py-2 small mb-3">
@@ -39,8 +39,8 @@
               class="form-control"
               v-model="newPassword"
               required
-              minlength="6"
-              placeholder="Mínimo 6 caracteres"
+              minlength="8"
+              placeholder="Mínimo 8 caracteres"
             />
           </div>
 

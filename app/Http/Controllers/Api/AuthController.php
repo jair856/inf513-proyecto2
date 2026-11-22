@@ -264,7 +264,12 @@ class AuthController extends Controller
     {
         $request->validate([
             'current_password' => 'required|string',
-            'new_password' => 'required|string|min:6|confirmed',
+            'new_password' => 'required|string|min:8|confirmed',
+        ], [
+            'current_password.required' => 'La contraseña actual es obligatoria.',
+            'new_password.required' => 'La nueva contraseña es obligatoria.',
+            'new_password.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
+            'new_password.confirmed' => 'La confirmación de la nueva contraseña no coincide.',
         ]);
 
         $user = $request->user();
@@ -280,6 +285,13 @@ class AuthController extends Controller
         if ($request->current_password === $request->new_password) {
             return response()->json([
                 'message' => 'La nueva contraseña debe ser diferente a la anterior.',
+            ], 422);
+        }
+
+        // El CI es la contraseña inicial; no puede seguir siendo la definitiva.
+        if ((string) $request->new_password === (string) $user->ci) {
+            return response()->json([
+                'message' => 'La nueva contraseña no puede ser igual al CI.',
             ], 422);
         }
 

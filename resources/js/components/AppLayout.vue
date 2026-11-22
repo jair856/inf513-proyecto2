@@ -291,6 +291,11 @@
         <router-view></router-view>
       </main>
     </div>
+
+    <ModalCambioPassword
+      :show="auth.mustChangePassword"
+      is-obligatorio
+    />
   </div>
 </template>
 
@@ -298,6 +303,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore, api } from '@/stores/auth';
+import ModalCambioPassword from '@/components/ModalCambioPassword.vue';
 
 const auth = useAuthStore();
 const router = useRouter();

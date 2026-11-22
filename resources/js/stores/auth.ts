@@ -21,6 +21,7 @@ api.interceptors.request.use((config) => {
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<any>(null);
   const token = ref<string | null>(localStorage.getItem('aupfich_token'));
+  const passwordChangeRequired = ref(false);
   const sessionTimeoutMinutes = 15;
   let inactivityTimer: any = null;
 
@@ -32,7 +33,7 @@ export const useAuthStore = defineStore('auth', () => {
   const hasDirectivaRole = computed(() => {
     return !!user.value?.cargo_institucional && user.value?.cargo_institucional !== 'docente_afiliado';
   });
-  const mustChangePassword = computed(() => !!user.value?.must_change_password);
+  const mustChangePassword = computed(() => !!user.value?.must_change_password || passwordChangeRequired.value);
 
   // Reiniciar temporizador de inactividad de 15 minutos (HU-03, CU-03)
   const resetInactivityTimer = () => {
@@ -70,6 +71,7 @@ export const useAuthStore = defineStore('auth', () => {
     const res = await api.post('/api/auth/login', payload);
     token.value = res.data.token;
     user.value = res.data.user;
+    passwordChangeRequired.value = false;
     localStorage.setItem('aupfich_token', res.data.token);
     setupActivityListeners();
     return res.data;
@@ -80,11 +82,19 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const res = await api.get('/api/auth/me');
       user.value = res.data;
+      passwordChangeRequired.value = false;
       setupActivityListeners();
       return res.data;
     } catch {
       logout();
       return null;
+    }
+  };
+
+  const requirePasswordChange = () => {
+    passwordChangeRequired.value = true;
+    if (user.value) {
+      user.value.must_change_password = true;
     }
   };
 
@@ -97,6 +107,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (user.value) {
       user.value.must_change_password = false;
     }
+    passwordChangeRequired.value = false;
     return res.data;
   };
 
@@ -111,6 +122,7 @@ export const useAuthStore = defineStore('auth', () => {
   const clearSession = () => {
     token.value = null;
     user.value = null;
+    passwordChangeRequired.value = false;
     localStorage.removeItem('aupfich_token');
     removeActivityListeners();
   };
@@ -142,6 +154,7 @@ export const useAuthStore = defineStore('auth', () => {
     mustChangePassword,
     login,
     fetchMe,
+    requirePasswordChange,
     changePassword,
     switchRole,
     clearSession,
@@ -159,6 +172,12 @@ api.interceptors.response.use(
     const url = String(error.config?.url ?? '');
     const isLoginRequest = url.includes('/api/auth/login');
     const isLogoutRequest = url.includes('/api/auth/logout');
+
+    if (status === 403 && error.response?.data?.code === 'password_change_required') {
+      try {
+        useAuthStore().requirePasswordChange();
+      } catch {}
+    }
 
     if (
       status === 401 &&
