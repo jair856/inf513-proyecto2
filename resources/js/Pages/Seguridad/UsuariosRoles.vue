@@ -132,6 +132,9 @@
                   <span v-if="u.docente" class="text-primary fw-medium">
                     <i class="bi bi-mortarboard me-1"></i>{{ u.docente.nombres }} {{ u.docente.apellidos }} ({{ u.docente.codigo_docente }})
                   </span>
+                  <span v-else-if="u.codigo_acceso" class="text-secondary fw-medium">
+                    {{ u.codigo_acceso }}
+                  </span>
                   <span v-else class="text-muted">Sin vincular</span>
                 </td>
                 <td data-label="Estado">
@@ -209,6 +212,18 @@
               <option value="docente_afiliado">Docente Afiliado</option>
             </select>
           </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary" for="usuarios-codigo-acceso">Código de acceso (solo si no es docente):</label>
+            <input
+              id="usuarios-codigo-acceso"
+              type="text"
+              class="form-control bg-light"
+              v-model="formCreate.codigo_acceso"
+              maxlength="20"
+              placeholder="Ej: SG-01"
+            />
+            <small class="text-muted d-block mt-1">Ej: SG-01. Lo usará la persona para ingresar.</small>
+          </div>
           <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
             <button type="button" class="btn btn-light btn-sm" @click="showCreateModal = false">Cancelar</button>
             <button type="submit" class="btn btn-navy btn-sm" :disabled="loadingAction">
@@ -278,6 +293,7 @@ const formCreate = ref({
   email: '',
   ci: '',
   cargo: 'secretario_general',
+  codigo_acceso: '',
 });
 
 const usuariosActivosCount = computed(() => {
@@ -328,7 +344,7 @@ const cargarUsuarios = async () => {
 
 const openCreateModal = () => {
   modalError.value = '';
-  formCreate.value = { name: '', email: '', ci: '', cargo: 'secretario_general' };
+  formCreate.value = { name: '', email: '', ci: '', cargo: 'secretario_general', codigo_acceso: '' };
   showCreateModal.value = true;
 };
 
@@ -336,7 +352,16 @@ const handleCreate = async () => {
   modalError.value = '';
   loadingAction.value = true;
   try {
-    const res = await api.post('/api/usuarios', formCreate.value);
+    const payload: any = {
+      name: formCreate.value.name,
+      email: formCreate.value.email,
+      ci: formCreate.value.ci,
+      cargo: formCreate.value.cargo,
+    };
+    if (formCreate.value.codigo_acceso && formCreate.value.codigo_acceso.trim()) {
+      payload.codigo_acceso = formCreate.value.codigo_acceso.trim();
+    }
+    const res = await api.post('/api/usuarios', payload);
     showCreateModal.value = false;
     nuevoUsuarioData.value = res.data;
     await cargarUsuarios();

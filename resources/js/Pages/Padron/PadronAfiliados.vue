@@ -20,7 +20,7 @@
         <div class="row g-2 align-items-center">
           <div class="col-md-6">
             <BuscadorDocente
-              placeholder="Buscar por nombre completo o número de registro (5 dígitos)..."
+              placeholder="Buscar por nombre completo o número de registro..."
               @select="onDocenteSelected"
             />
           </div>
@@ -170,20 +170,20 @@
               <input id="padron-ci" type="text" class="form-control form-control-sm" v-model="formDocente.ci" required />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold" for="padron-codigo-docente">Número de Registro (5 dígitos numéricos) *</label>
+              <label class="form-label small fw-semibold" for="padron-codigo-docente">Número de Registro (3 a 6 dígitos numéricos) *</label>
               <input
                 id="padron-codigo-docente"
                 type="text"
                 class="form-control form-control-sm"
                 v-model="formDocente.codigo_docente"
-                maxlength="5"
-                pattern="\d{5}"
-                placeholder="Ej: 10024"
+                maxlength="6"
+                pattern="\d{3,6}"
+                placeholder="Ej: 8590"
                 inputmode="numeric"
                 @input="formDocente.codigo_docente = formDocente.codigo_docente.replace(/\D/g, '')"
                 required
               />
-              <div class="small text-muted">Debe ser exactamente de 5 dígitos y contener solo números.</div>
+              <div class="small text-muted">3 a 6 dígitos numéricos.</div>
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="padron-carrera">Carrera / Área *</label>

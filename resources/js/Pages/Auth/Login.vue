@@ -144,26 +144,6 @@
               <div class="card-body p-4 p-md-4">
                 <h5 class="fw-bold text-center text-dark mb-3">Acceso al Sistema</h5>
 
-                <!-- Selector de Perfil: Docente Afiliado vs Mesa Directiva -->
-                <div class="p-1 bg-light rounded-pill mb-4 border d-flex">
-                  <button
-                    type="button"
-                    class="btn flex-fill py-2 text-center rounded-pill fw-semibold text-xs transition-all"
-                    :class="modoAcceso === 'docente' ? 'btn-navy shadow-sm' : 'text-secondary border-0 bg-transparent'"
-                    @click="modoAcceso = 'docente'; error = ''"
-                  >
-                    <i class="bi bi-mortarboard me-1"></i> Docente Afiliado
-                  </button>
-                  <button
-                    type="button"
-                    class="btn flex-fill py-2 text-center rounded-pill fw-semibold text-xs transition-all"
-                    :class="modoAcceso === 'directiva' ? 'btn-navy shadow-sm' : 'text-secondary border-0 bg-transparent'"
-                    @click="modoAcceso = 'directiva'; error = ''"
-                  >
-                    <i class="bi bi-shield-shaded me-1"></i> Mesa Directiva
-                  </button>
-                </div>
-
                 <!-- Mensaje de Error en caso de credenciales inválidas -->
                 <div v-if="error" class="alert alert-danger py-2 small mb-3 d-flex align-items-center">
                   <i class="bi bi-exclamation-circle-fill me-2 fs-5"></i>
@@ -171,86 +151,24 @@
                 </div>
 
                 <form @submit.prevent="handleLogin">
-                  <!-- CASO 1: DOCENTE AFILIADO (Número de Registro) -->
-                  <div v-if="modoAcceso === 'docente'" class="mb-3">
-                    <label for="login-registro" class="form-label small fw-semibold text-secondary">
-                      Número de Registro (5 dígitos numéricos):
+                  <!-- Campo Código -->
+                  <div class="mb-3">
+                    <label for="login-codigo" class="form-label small fw-semibold text-secondary">
+                      Código:
                     </label>
                     <div class="input-group">
                       <span class="input-group-text bg-white"><i class="bi bi-person-badge text-muted"></i></span>
                       <input
-                        id="login-registro"
+                        id="login-codigo"
                         type="text"
                         class="form-control font-monospace"
-                        v-model="numeroRegistro"
-                        @input="numeroRegistro = (numeroRegistro || '').replace(/\D/g, '').slice(0, 5)"
-                        maxlength="5"
-                        pattern="\d{5}"
-                        inputmode="numeric"
+                        v-model="codigo"
+                        autocomplete="off"
                         required
                         autofocus
-                        placeholder="Ej: 10024"
+                        placeholder="Ej: 8590 o SG-01"
                         :disabled="loading"
                       />
-                    </div>
-                    <div class="form-text text-xs text-muted">
-                      Ingresa tu número de registro docente de 5 dígitos numéricos.
-                    </div>
-                  </div>
-
-                  <!-- CASO 2: MESA DIRECTIVA (Selección de Cargo por Botón) -->
-                  <div v-else class="mb-3">
-                    <label class="form-label small fw-semibold text-secondary d-block mb-2">
-                      Selecciona tu Cargo Directivo:
-                    </label>
-                    <div class="d-flex flex-column gap-2 mb-2">
-                      <!-- Presidente -->
-                      <button
-                        type="button"
-                        class="btn text-start p-2 rounded-3 border d-flex align-items-center justify-content-between transition-all"
-                        :class="cargoDirectiva === 'presidente' ? 'role-btn-active' : 'role-btn-inactive'"
-                        @click="cargoDirectiva = 'presidente'"
-                      >
-                        <div class="d-flex align-items-center gap-2">
-                          <div class="role-icon-box bg-warning-subtle text-warning-emphasis">
-                            <i class="bi bi-award-fill"></i>
-                          </div>
-                          <span class="fw-bold small">Presidente</span>
-                        </div>
-                        <i v-if="cargoDirectiva === 'presidente'" class="bi bi-check-circle-fill text-primary fs-5"></i>
-                      </button>
-
-                      <!-- Secretario/a General -->
-                      <button
-                        type="button"
-                        class="btn text-start p-2 rounded-3 border d-flex align-items-center justify-content-between transition-all"
-                        :class="cargoDirectiva === 'secretario_general' ? 'role-btn-active' : 'role-btn-inactive'"
-                        @click="cargoDirectiva = 'secretario_general'"
-                      >
-                        <div class="d-flex align-items-center gap-2">
-                          <div class="role-icon-box bg-primary-subtle text-primary">
-                            <i class="bi bi-person-lines-fill"></i>
-                          </div>
-                          <span class="fw-bold small">Secretario/a General</span>
-                        </div>
-                        <i v-if="cargoDirectiva === 'secretario_general'" class="bi bi-check-circle-fill text-primary fs-5"></i>
-                      </button>
-
-                      <!-- Secretario/a de Hacienda -->
-                      <button
-                        type="button"
-                        class="btn text-start p-2 rounded-3 border d-flex align-items-center justify-content-between transition-all"
-                        :class="cargoDirectiva === 'secretario_hacienda' ? 'role-btn-active' : 'role-btn-inactive'"
-                        @click="cargoDirectiva = 'secretario_hacienda'"
-                      >
-                        <div class="d-flex align-items-center gap-2">
-                          <div class="role-icon-box bg-success-subtle text-success">
-                            <i class="bi bi-wallet2"></i>
-                          </div>
-                          <span class="fw-bold small">Secretario/a de Hacienda</span>
-                        </div>
-                        <i v-if="cargoDirectiva === 'secretario_hacienda'" class="bi bi-check-circle-fill text-primary fs-5"></i>
-                      </button>
                     </div>
                   </div>
 
@@ -278,16 +196,15 @@
                         <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
                       </button>
                     </div>
-                    <div class="form-text text-xs text-muted">
-                      Tu contraseña de acceso institucional es tu Cédula de Identidad (CI).
+                    <div class="form-text small text-muted">
+                      Tu contraseña inicial te la entrega la Secretaría. Al ingresar por primera vez deberás cambiarla.
                     </div>
                   </div>
 
                   <!-- Botón de Ingreso -->
                   <button type="submit" class="btn btn-navy w-100 py-2 fw-semibold shadow-sm" :disabled="loading">
                     <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
-                    <span v-if="modoAcceso === 'directiva'">Ingresar como {{ nombreCargoDirectiva }}</span>
-                    <span v-else>Ingresar al Sistema</span>
+                    <span>Ingresar al Sistema</span>
                   </button>
                 </form>
               </div>
@@ -624,7 +541,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
@@ -632,56 +549,27 @@ const auth = useAuthStore();
 const router = useRouter();
 
 const menuAbierto = ref(false);
-const modoAcceso = ref<'docente' | 'directiva'>('docente');
-const cargoDirectiva = ref('presidente');
-const numeroRegistro = ref('');
+const codigo = ref('');
 const password = ref('');
 const showPassword = ref(false);
 const error = ref('');
 const loading = ref(false);
 
-const nombreCargoDirectiva = computed(() => {
-  switch (cargoDirectiva.value) {
-    case 'presidente':
-      return 'Presidente';
-    case 'secretario_general':
-      return 'Secretario/a General';
-    case 'secretario_hacienda':
-      return 'Secretario/a de Hacienda';
-    default:
-      return 'Directivo';
-  }
-});
-
 const handleLogin = async () => {
   error.value = '';
 
-  if (modoAcceso.value === 'docente') {
-    const cleanReg = numeroRegistro.value.trim();
-    if (!cleanReg || !password.value) {
-      error.value = 'Por favor ingresa tu número de registro y contraseña.';
-      return;
-    }
-  } else {
-    if (!password.value) {
-      error.value = 'Por favor ingresa tu contraseña.';
-      return;
-    }
+  const cleanCodigo = codigo.value.trim();
+  if (!cleanCodigo || !password.value) {
+    error.value = 'Por favor ingresa tu código y contraseña.';
+    return;
   }
 
   loading.value = true;
   try {
-    let payload: any = {
+    const data = await auth.login({
+      codigo: cleanCodigo,
       password: password.value,
-      modo_acceso: modoAcceso.value,
-    };
-    if (modoAcceso.value === 'directiva') {
-      payload.cargo = cargoDirectiva.value;
-    } else {
-      payload.numero_registro = numeroRegistro.value.trim();
-    }
-
-    const data = await auth.login(payload);
+    });
 
     // Redirigir al panel correspondiente según el rol
     const cargo = data.user.cargo;

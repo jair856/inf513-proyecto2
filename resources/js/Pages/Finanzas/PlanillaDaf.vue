@@ -68,7 +68,7 @@
             <BuscadorDocente
               input-id="daf-buscador"
               ref="buscadorRef"
-              placeholder="Buscar por nombre completo o número de registro (5 dígitos)..."
+              placeholder="Buscar por nombre completo o número de registro..."
               @select="onDocenteSelected"
               @clear="deseleccionarDocente"
             />
