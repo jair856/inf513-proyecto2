@@ -163,6 +163,18 @@ class DocenteController extends Controller
         }
 
         $cuentaDocente = $docente->user;
+        if ($nuevoEstado === 'inactivo' && $cuentaDocente && $cuentaDocente->is_active && $cuentaDocente->cargo === 'presidente') {
+            $presidentesActivos = User::where('cargo', 'presidente')
+                ->where('is_active', true)
+                ->count();
+
+            if ($presidentesActivos <= 1) {
+                return response()->json([
+                    'message' => 'No se puede desactivar al único Presidente activo.',
+                ], 422);
+            }
+        }
+
         if ($nuevoEstado === 'activo' && $cuentaDocente
             && ($titular = User::titularActivoDeCargo($cuentaDocente->cargo, $cuentaDocente->id))) {
             return response()->json([

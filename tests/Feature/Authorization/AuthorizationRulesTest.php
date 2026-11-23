@@ -95,3 +95,16 @@ it('no expone ci, password ni remember_token en login, me, usuarios ni docentes'
 
     expect($keys)->not->toContain('ci', 'password', 'remember_token');
 });
+
+it('rechaza desactivar al único Presidente activo desde el padrón con 422', function (): void {
+    $docentePresidente = AuthorizationTestHelper::docente();
+    $presidente = AuthorizationTestHelper::user('presidente', $docentePresidente);
+    AuthorizationTestHelper::authenticate('secretario_general');
+
+    $this->postJson("/api/docentes/{$docentePresidente->id}/cambiar-estado", [
+        'nuevo_estado' => 'inactivo',
+        'motivo' => 'Intento de inactivación de prueba',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'No se puede desactivar al único Presidente activo.');
+});
