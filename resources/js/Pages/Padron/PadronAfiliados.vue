@@ -22,6 +22,7 @@
             <BuscadorDocente
               placeholder="Buscar por nombre completo o número de registro..."
               @select="onDocenteSelected"
+              @clear="fetchDocentes(1)"
             />
           </div>
           <div class="col-md-4">
@@ -420,7 +421,8 @@ const handleCambiarEstado = async () => {
         : 'Docente activado. Su cuenta de acceso también quedó activa.',
       'exito',
     );
-    fetchDocentes();
+    const fila = docentes.value.find((d: any) => d.id === docenteSeleccionado.value.id);
+    if (fila) fila.estado = nuevoEstadoDeseado.value;
   } catch (err: any) {
     avisar(err.response?.data?.message || 'Error al cambiar el estado.', 'error');
   } finally {

@@ -116,6 +116,7 @@ const selectDocente = (docente: any) => {
   emit('select', docente);
   query.value = `${docente.nombres} ${docente.apellidos} (Reg: ${docente.codigo_docente})`;
   showDropdown.value = false;
+  results.value = [];
 };
 
 const clearSearch = () => {
