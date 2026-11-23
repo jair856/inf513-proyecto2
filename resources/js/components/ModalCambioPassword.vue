@@ -73,6 +73,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { avisar } from '@/composables/useAviso';
 import { useAuthStore } from '@/stores/auth';
 
 const props = defineProps<{
@@ -108,7 +109,7 @@ const handleSubmit = async () => {
   loading.value = true;
   try {
     await auth.changePassword(currentPassword.value, newPassword.value, newPasswordConfirmation.value);
-    alert('Contraseña actualizada con éxito.');
+    avisar('Contraseña actualizada con éxito.');
     currentPassword.value = '';
     newPassword.value = '';
     newPasswordConfirmation.value = '';
