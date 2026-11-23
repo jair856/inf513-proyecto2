@@ -141,7 +141,7 @@ export const useAuthStore = defineStore('auth', () => {
         sessionStorage.setItem('aupfich_aviso_sesion', message);
       } catch {}
     }
-    window.location.href = '/ingresar';
+    window.location.href = '/login';
   };
 
   return {
@@ -186,8 +186,7 @@ api.interceptors.response.use(
       !isLoginRequest &&
       !isLogoutRequest &&
       !redirectingToLogin &&
-      window.location.pathname !== '/login' &&
-      window.location.pathname !== '/ingresar'
+      window.location.pathname !== '/login'
     ) {
       redirectingToLogin = true;
       try {
@@ -195,7 +194,7 @@ api.interceptors.response.use(
       } catch {
         localStorage.removeItem('aupfich_token');
       }
-      window.location.href = '/ingresar';
+      window.location.href = '/login';
     }
 
     return Promise.reject(error);
