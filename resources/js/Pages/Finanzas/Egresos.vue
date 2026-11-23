@@ -565,6 +565,7 @@ const handleRechazar = async () => {
     showModalRechazo.value = false;
     fetchEgresos();
     fetchSaldo();
+    avisar('Egreso rechazado.');
   } catch (err: any) {
     avisar(err.response?.data?.message || 'Error al rechazar el egreso.', 'error');
   } finally {

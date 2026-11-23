@@ -223,6 +223,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { api } from '@/stores/auth';
+import { avisar } from '@/composables/useAviso';
 
 const avisos = ref<any[]>([]);
 const loadingAvisos = ref(true);
@@ -314,18 +315,18 @@ const handleGuardar = async () => {
         ...formAviso.value,
         enviar_aprobacion: true,
       });
-      alert('Aviso actualizado y enviado a aprobación.');
+      avisar('Aviso actualizado y enviado a aprobación.');
     } else {
       await api.post('/api/avisos', {
         ...formAviso.value,
         guardar_como_borrador: false,
       });
-      alert('Aviso enviado para aprobación de Presidente.');
+      avisar('Aviso enviado para aprobación de Presidente.');
     }
     showModal.value = false;
     fetchAvisos();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al guardar el aviso.');
+    avisar(err.response?.data?.message || 'Error al guardar el aviso.', 'error');
   } finally {
     loading.value = false;
   }
@@ -338,11 +339,11 @@ const handleGuardarBorrador = async () => {
       ...formAviso.value,
       guardar_como_borrador: true,
     });
-    alert('Borrador guardado.');
+    avisar('Borrador guardado.');
     showModal.value = false;
     fetchAvisos();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al guardar borrador.');
+    avisar(err.response?.data?.message || 'Error al guardar borrador.', 'error');
   } finally {
     loading.value = false;
   }

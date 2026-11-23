@@ -1,8 +1,9 @@
 import { api } from '@/stores/auth';
+import { avisar } from '@/composables/useAviso';
 
 type MostrarError = (mensaje: string) => void;
 
-const mostrarErrorPorDefecto: MostrarError = (mensaje) => alert(mensaje);
+const mostrarErrorPorDefecto: MostrarError = (mensaje) => avisar(mensaje, 'error');
 
 const mensajeError = async (error: any): Promise<string> => {
     let mensaje = error.response?.data?.message;

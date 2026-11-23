@@ -269,6 +269,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
+import { avisar } from '@/composables/useAviso';
 import { abrirArchivo } from '@/composables/useArchivo';
 import { formatFecha, hoyLocal } from '@/composables/useFechas';
 
@@ -393,11 +394,11 @@ const handleUpload = async () => {
     await api.post('/api/documentos', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
-    alert('Documento publicado con éxito.');
+    avisar('Documento publicado con éxito.');
     showUploadModal.value = false;
     fetchDocumentos();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al publicar el documento.');
+    avisar(err.response?.data?.message || 'Error al publicar el documento.', 'error');
   } finally {
     loadingUpload.value = false;
   }
@@ -421,7 +422,7 @@ const handleGuardarReservado = async () => {
     showReservadoModal.value = false;
     fetchDocumentos();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al actualizar condición.');
+    avisar(err.response?.data?.message || 'Error al actualizar condición.', 'error');
   } finally {
     loadingReservado.value = false;
   }

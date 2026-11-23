@@ -302,6 +302,7 @@
 import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import BuscadorDocente from '@/components/BuscadorDocente.vue';
+import { avisar } from '@/composables/useAviso';
 
 const auth = useAuthStore();
 const docentes = ref<any[]>([]);
@@ -408,7 +409,7 @@ const handleCambiarEstado = async () => {
     showCambioEstadoModal.value = false;
     fetchDocentes();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Error al cambiar el estado.');
+    avisar(err.response?.data?.message || 'Error al cambiar el estado.', 'error');
   } finally {
     loadingEstado.value = false;
   }
