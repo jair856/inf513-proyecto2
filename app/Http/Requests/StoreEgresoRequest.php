@@ -31,6 +31,8 @@ class StoreEgresoRequest extends FormRequest
         return [
             'fecha.after_or_equal' => 'La fecha no puede ser anterior al 1 de enero de 2020.',
             'fecha.before_or_equal' => 'La fecha no puede ser futura.',
+            'comprobante.max' => 'El archivo pesa más de 10 MB. Elige uno más liviano.',
+            'comprobante.uploaded' => 'No se pudo subir el archivo. El máximo es 10 MB.',
         ];
     }
 }

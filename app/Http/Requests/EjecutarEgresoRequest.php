@@ -42,6 +42,7 @@ class EjecutarEgresoRequest extends FormRequest
             'comprobante_ejecucion.file' => 'El comprobante de ejecución debe ser un archivo.',
             'comprobante_ejecucion.mimes' => 'El comprobante de ejecución debe ser PDF, JPG, JPEG o PNG.',
             'comprobante_ejecucion.max' => 'El comprobante de ejecución no debe superar los 10 MB.',
+            'comprobante_ejecucion.uploaded' => 'No se pudo subir el archivo. El máximo es 10 MB.',
             'justificativo.required' => 'Explica por qué el monto real es distinto del solicitado.',
             'justificativo.string' => 'El justificativo debe ser texto.',
             'justificativo.max' => 'El justificativo no debe superar los 1000 caracteres.',
