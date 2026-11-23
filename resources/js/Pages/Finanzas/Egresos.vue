@@ -257,7 +257,7 @@
 
           <div class="alert alert-info py-2 small mb-0">
             <i class="bi bi-info-circle me-1"></i>
-            Toda solicitud nace con estado <strong>Pendiente de autorización</strong> y no descuenta del saldo hasta que Presidente la apruebe.
+            Toda solicitud nace con estado <strong>Pendiente de autorización</strong> y no descuenta del saldo hasta que Hacienda registre la ejecución.
           </div>
 
           <div v-if="modalEgresoError" class="alert alert-danger py-2 mb-3" role="alert">
