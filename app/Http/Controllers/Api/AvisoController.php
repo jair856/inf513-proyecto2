@@ -113,11 +113,13 @@ class AvisoController extends Controller
         $request->validate([
             'titulo' => 'required|string|max:200',
             'contenido' => 'required|string',
-            'fecha_evento' => 'nullable|date',
+            'fecha_evento' => 'nullable|date|after_or_equal:2020-01-01',
             'hora_evento' => 'nullable|string|max:30',
             'lugar_evento' => 'nullable|string|max:150',
             'orden_del_dia' => 'nullable|string',
             'enviar_aprobacion' => 'nullable|boolean',
+        ], [
+            'fecha_evento.after_or_equal' => 'La fecha no puede ser anterior al 1 de enero de 2020.',
         ]);
 
         $aviso->titulo = $request->titulo;

@@ -18,11 +18,19 @@ class StoreEgresoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fecha' => 'required|date',
+            'fecha' => 'required|date|after_or_equal:2020-01-01|before_or_equal:today',
             'concepto' => 'required|string|max:255',
             'monto' => 'required|numeric|min:0.01',
             'beneficiario' => 'required|string|max:150',
             'comprobante' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'fecha.after_or_equal' => 'La fecha no puede ser anterior al 1 de enero de 2020.',
+            'fecha.before_or_equal' => 'La fecha no puede ser futura.',
         ];
     }
 }

@@ -21,11 +21,18 @@ class StoreAvisoRequest extends FormRequest
             'tipo' => 'required|in:comunicado,convocatoria,actividad,aviso',
             'titulo' => 'required|string|max:200',
             'contenido' => 'required|string',
-            'fecha_evento' => 'nullable|required_if:tipo,convocatoria,actividad|date',
+            'fecha_evento' => 'nullable|required_if:tipo,convocatoria,actividad|date|after_or_equal:2020-01-01',
             'hora_evento' => 'nullable|string|max:30',
             'lugar_evento' => 'nullable|string|max:150',
             'orden_del_dia' => 'nullable|required_if:tipo,convocatoria|string',
             'guardar_como_borrador' => 'nullable|boolean',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'fecha_evento.after_or_equal' => 'La fecha no puede ser anterior al 1 de enero de 2020.',
         ];
     }
 }
