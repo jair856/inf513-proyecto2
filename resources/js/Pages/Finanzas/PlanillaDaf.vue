@@ -228,8 +228,8 @@
           </small>
         </div>
 
-        <div v-if="cierreError" class="alert alert-danger py-2 small mb-3">
-          <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ cierreError }}
+        <div v-if="cierreError" class="alert alert-danger py-2 mb-3" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>{{ cierreError }}
         </div>
 
         <div class="d-flex justify-content-end gap-2 mt-4">

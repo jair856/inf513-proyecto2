@@ -186,9 +186,6 @@
           </h5>
           <button type="button" class="btn-close" aria-label="Cerrar" @click="showCreateModal = false"></button>
         </div>
-        <div v-if="modalError" class="alert alert-danger py-2 small mb-3">
-          <i class="bi bi-exclamation-circle me-1"></i>{{ modalError }}
-        </div>
         <form @submit.prevent="handleCreate">
           <div class="mb-3">
             <label class="form-label fw-semibold text-secondary" for="usuarios-nombre">Nombre del Titular:</label>
@@ -224,6 +221,9 @@
             />
             <small class="text-muted d-block mt-1">Ej: SG-01. Lo usará la persona para ingresar.</small>
           </div>
+          <div v-if="modalError" class="alert alert-danger py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ modalError }}
+          </div>
           <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
             <button type="button" class="btn btn-light btn-sm" @click="showCreateModal = false">Cancelar</button>
             <button type="submit" class="btn btn-navy btn-sm" :disabled="loadingAction">
@@ -244,9 +244,6 @@
           </h5>
           <button type="button" class="btn-close" aria-label="Cerrar" @click="showReasignarModal = false"></button>
         </div>
-        <div v-if="modalError" class="alert alert-danger py-2 small mb-3">
-          <i class="bi bi-exclamation-circle me-1"></i>{{ modalError }}
-        </div>
         <form @submit.prevent="handleReasignar">
           <p class="small text-muted mb-3">
             Modificar cargo para el usuario: <strong class="text-navy">{{ usuarioSeleccionado?.name }}</strong> ({{ usuarioSeleccionado?.email }})
@@ -259,6 +256,9 @@
               <option value="secretario_hacienda">Secretario/a de Hacienda</option>
               <option value="docente_afiliado">Docente Afiliado</option>
             </select>
+          </div>
+          <div v-if="modalError" class="alert alert-danger py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ modalError }}
           </div>
           <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
             <button type="button" class="btn btn-light btn-sm" @click="showReasignarModal = false">Cancelar</button>

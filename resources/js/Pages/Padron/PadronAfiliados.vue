@@ -152,10 +152,6 @@
           <button type="button" class="btn-close" aria-label="Cerrar" @click="showRegisterModal = false"></button>
         </div>
 
-        <div v-if="modalRegisterError" class="alert alert-danger py-2 small mb-3">
-          <i class="bi bi-exclamation-circle me-1"></i>{{ modalRegisterError }}
-        </div>
-
         <form @submit.prevent="handleRegister">
           <div class="row g-3">
             <div class="col-md-6">
@@ -216,6 +212,10 @@
           <div class="alert alert-info py-2 small mt-3 mb-0">
             <i class="bi bi-info-circle me-1"></i>
             Al guardar, el docente queda registrado con estado <strong>Activo</strong> y el sistema creará automáticamente su cuenta de usuario con rol <strong>Docente Afiliado</strong> y su CI como contraseña de acceso.
+          </div>
+
+          <div v-if="modalRegisterError" class="alert alert-danger py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ modalRegisterError }}
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
