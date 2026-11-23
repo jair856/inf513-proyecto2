@@ -198,7 +198,7 @@
 
           <div class="mb-3">
             <label for="repositorio-fecha" class="form-label small fw-semibold">Fecha del Documento *</label>
-            <input id="repositorio-fecha" type="date" class="form-control form-control-sm" v-model="formDoc.fecha" required />
+            <input id="repositorio-fecha" type="date" class="form-control form-control-sm" v-model="formDoc.fecha" required :min="FECHA_MINIMA" :max="hoyLocal()" @click="abrirSelectorFecha" />
           </div>
 
           <div class="mb-3">
@@ -271,7 +271,7 @@ import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import { avisar } from '@/composables/useAviso';
 import { abrirArchivo } from '@/composables/useArchivo';
-import { formatFecha, hoyLocal } from '@/composables/useFechas';
+import { FECHA_MINIMA, abrirSelectorFecha, formatFecha, hoyLocal } from '@/composables/useFechas';
 
 const auth = useAuthStore();
 const documentos = ref<any[]>([]);

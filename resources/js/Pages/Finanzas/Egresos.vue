@@ -234,7 +234,7 @@
         <form @submit.prevent="handleGuardarSolicitud">
           <div class="mb-3">
             <label class="form-label small fw-semibold" for="egreso-fecha">Fecha del Gasto *</label>
-            <input id="egreso-fecha" type="date" class="form-control form-control-sm" v-model="formEgreso.fecha" required />
+            <input id="egreso-fecha" type="date" class="form-control form-control-sm" v-model="formEgreso.fecha" required :min="FECHA_MINIMA" :max="hoyLocal()" @click="abrirSelectorFecha" />
           </div>
 
           <div class="mb-3">
@@ -387,7 +387,7 @@ import { useAuthStore, api } from '@/stores/auth';
 import { confirmar } from '@/composables/useConfirm';
 import { avisar } from '@/composables/useAviso';
 import { abrirArchivo } from '@/composables/useArchivo';
-import { formatFecha, hoyLocal } from '@/composables/useFechas';
+import { FECHA_MINIMA, abrirSelectorFecha, formatFecha, hoyLocal } from '@/composables/useFechas';
 
 const auth = useAuthStore();
 const egresos = ref<any[]>([]);

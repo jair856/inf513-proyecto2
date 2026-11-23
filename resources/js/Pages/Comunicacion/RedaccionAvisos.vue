@@ -145,7 +145,7 @@
             <div class="row g-2 mb-2">
               <div class="col-md-4">
                 <label for="redaccion-fecha-evento" class="form-label small fw-semibold">Fecha del Evento *</label>
-                <input id="redaccion-fecha-evento" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required />
+                <input id="redaccion-fecha-evento" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required :min="FECHA_MINIMA" @click="abrirSelectorFecha" />
               </div>
               <div class="col-md-4">
                 <label for="redaccion-hora-evento" class="form-label small fw-semibold">Hora de Inicio *</label>
@@ -169,7 +169,7 @@
             <div class="row g-2 mb-0">
               <div class="col-md-4">
                 <label for="redaccion-actividad-fecha" class="form-label small fw-semibold">Fecha de la Actividad *</label>
-                <input id="redaccion-actividad-fecha" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required />
+                <input id="redaccion-actividad-fecha" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" required :min="FECHA_MINIMA" @click="abrirSelectorFecha" />
               </div>
               <div class="col-md-4">
                 <label for="redaccion-actividad-hora" class="form-label small fw-semibold">Hora (Opcional)</label>
@@ -187,7 +187,7 @@
             <div class="row g-2 mb-0">
               <div class="col-md-6">
                 <label for="redaccion-fecha-programada" class="form-label small fw-semibold">Fecha Programada / Efectiva (Opcional)</label>
-                <input id="redaccion-fecha-programada" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" />
+                <input id="redaccion-fecha-programada" type="date" class="form-control form-control-sm" v-model="formAviso.fecha_evento" :min="FECHA_MINIMA" @click="abrirSelectorFecha" />
                 <span class="small text-muted">Si se deja vacío, se publicará con la fecha del día en que el Presidente lo apruebe.</span>
               </div>
             </div>
@@ -224,6 +224,7 @@
 import { ref, onMounted } from 'vue';
 import { api } from '@/stores/auth';
 import { avisar } from '@/composables/useAviso';
+import { FECHA_MINIMA, abrirSelectorFecha } from '@/composables/useFechas';
 
 const avisos = ref<any[]>([]);
 const loadingAvisos = ref(true);

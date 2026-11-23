@@ -13,3 +13,13 @@ export const hoyLocal = (): string => {
   const dia = hoy.getDate().toString().padStart(2, '0');
   return `${anio}-${mes}-${dia}`;
 };
+
+export const FECHA_MINIMA = '2020-01-01';
+
+export const abrirSelectorFecha = (event: MouseEvent): void => {
+  try {
+    (event.currentTarget as HTMLInputElement & { showPicker: () => void }).showPicker();
+  } catch {
+    // El selector nativo puede no estar disponible en todos los navegadores.
+  }
+};
