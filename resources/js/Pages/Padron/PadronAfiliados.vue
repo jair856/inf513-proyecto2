@@ -251,6 +251,13 @@
             </span>
           </p>
 
+          <p v-if="nuevoEstadoDeseado === 'inactivo'" class="mb-3">
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Al pasar a Inactivo, también se desactiva su cuenta de acceso y se cierran sus sesiones.
+          </p>
+          <p v-else class="mb-3">
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Al pasar a Activo, también se activa su cuenta de acceso.
+          </p>
+
           <label class="form-label small fw-semibold" for="padron-motivo-cambio">Motivo del cambio (opcional):</label>
           <textarea id="padron-motivo-cambio" class="form-control form-control-sm" rows="3" v-model="motivoCambio" placeholder="Ej: Solicitud de licencia temporal, jubilación, reincorporación..."></textarea>
           <small class="text-muted d-block mt-1">Este cambio quedará registrado en el historial con fecha y usuario responsable.</small>
@@ -407,6 +414,12 @@ const handleCambiarEstado = async () => {
       motivo: motivoCambio.value,
     });
     showCambioEstadoModal.value = false;
+    avisar(
+      nuevoEstadoDeseado.value === 'inactivo'
+        ? 'Docente inactivado. Su cuenta de acceso también quedó desactivada y ya no puede ingresar.'
+        : 'Docente activado. Su cuenta de acceso también quedó activa.',
+      'exito',
+    );
     fetchDocentes();
   } catch (err: any) {
     avisar(err.response?.data?.message || 'Error al cambiar el estado.', 'error');
