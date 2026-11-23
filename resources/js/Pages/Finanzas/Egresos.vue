@@ -227,10 +227,6 @@
           <button type="button" class="btn-close" aria-label="Cerrar" @click="showModalSolicitud = false"></button>
         </div>
 
-        <div v-if="modalEgresoError" class="alert alert-danger py-2 small mb-3">
-          <i class="bi bi-exclamation-circle me-1"></i>{{ modalEgresoError }}
-        </div>
-
         <form @submit.prevent="handleGuardarSolicitud">
           <div class="mb-3">
             <label class="form-label small fw-semibold" for="egreso-fecha">Fecha del Gasto *</label>
@@ -262,6 +258,10 @@
           <div class="alert alert-info py-2 small mb-0">
             <i class="bi bi-info-circle me-1"></i>
             Toda solicitud nace con estado <strong>Pendiente de autorización</strong> y no descuenta del saldo hasta que Presidente la apruebe.
+          </div>
+
+          <div v-if="modalEgresoError" class="alert alert-danger py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ modalEgresoError }}
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
@@ -318,10 +318,6 @@
           <button type="button" class="btn-close" aria-label="Cerrar" @click="showModalEjecutar = false"></button>
         </div>
 
-        <div v-if="modalEjecucionError" class="alert alert-danger py-2 small mb-3">
-          <i class="bi bi-exclamation-circle me-1"></i>{{ modalEjecucionError }}
-        </div>
-
         <div class="mb-3 p-3 bg-light rounded-3">
           <div class="fw-semibold text-dark">{{ egresoAEjecutar?.concepto }}</div>
           <div class="text-muted" style="font-size: 1rem;">Beneficiario: {{ egresoAEjecutar?.beneficiario }}</div>
@@ -366,6 +362,10 @@
               required
             />
             <small class="text-muted d-block mt-1" style="font-size: 1rem;">Factura definitiva, recibo de desembolso o comprobante de pago.</small>
+          </div>
+
+          <div v-if="modalEjecucionError" class="alert alert-danger py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ modalEjecucionError }}
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">

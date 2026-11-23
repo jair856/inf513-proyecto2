@@ -171,10 +171,6 @@
           <button type="button" class="btn-close" aria-label="Cerrar" @click="showUploadModal = false"></button>
         </div>
 
-        <div v-if="modalUploadError" class="alert alert-danger py-2 small mb-3">
-          <i class="bi bi-exclamation-circle me-1"></i>{{ modalUploadError }}
-        </div>
-
         <form @submit.prevent="handleUpload">
           <div class="mb-3">
             <label for="repositorio-titulo" class="form-label small fw-semibold">Título del Documento *</label>
@@ -209,6 +205,10 @@
           <div class="mb-3">
             <label for="repositorio-archivo" class="form-label small fw-semibold">Archivo en Formato PDF *</label>
             <input id="repositorio-archivo" type="file" class="form-control form-control-sm" @change="onDocFileChange" accept=".pdf" required />
+          </div>
+
+          <div v-if="modalUploadError" class="alert alert-danger py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ modalUploadError }}
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
