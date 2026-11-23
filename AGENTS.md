@@ -76,9 +76,12 @@ Ya implementado: cierre de sesión por inactividad de 15 minutos.
 
 ## Frontend reutilizable (vue-best-practices, impeccable)
 
-- **Componentes compartidos**: `resources/js/components/`.
+- **Componentes compartidos**: `resources/js/components/` (`AppLayout.vue`, `ConfirmDialog.vue`, `AvisosHost.vue`, `BuscadorDocente.vue`, `EstadoVacio.vue`).
 - **Páginas**: `resources/js/Pages/<Carpeta>/`.
-- **Lógica compartida**: `resources/js/composables/` (`useArchivo.ts`, `useAppearance.ts`, `useInitials.ts`).
+- **Lógica compartida**: `resources/js/composables/` (`useArchivo.ts`, `useAppearance.ts`, `useInitials.ts`, `useFechas.ts`, `useConfirm.ts`, `useAviso.ts`).
+- **Sistema de confirmaciones y avisos**: Prohibido usar `window.alert()` o `window.confirm()`. Usar `confirmar({titulo, mensaje, textoConfirmar, peligro})` de `useConfirm.ts` (devuelve `Promise<boolean>`) y `avisar(mensaje, tipo, persistente)` de `useAviso.ts`.
+- **Modales propios (.modal-dialog-custom)**: La caja roja de error va DENTRO del form, justo encima de los botones de acción, sin clase `small`, con `role="alert"` y el ícono con `aria-hidden="true"`.
+- **Estados vacíos**: Usar el componente compartido `EstadoVacio.vue` (ícono, título, explicación y botón de acción opcional).
 - **Prohibido duplicar tablas o formularios entre páginas**: reutilizar componentes existentes.
 - El cliente HTTP único es la instancia `api` de `resources/js/stores/auth.ts`; no crear otra instancia de Axios.
 - Las tablas usan la clase `.tabla-tarjetas` de `resources/css/app.css`.

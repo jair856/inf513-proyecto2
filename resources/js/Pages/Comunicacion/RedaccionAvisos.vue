@@ -94,8 +94,15 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td colspan="6" class="text-center py-4 text-muted small">
-                  No hay avisos registrados todavía.
+                <td colspan="6" class="p-0 border-0">
+                  <EstadoVacio
+                    icono="bi-megaphone"
+                    titulo="Sin avisos redactados"
+                    mensaje="No hay avisos o comunicados registrados todavía en el sistema."
+                    texto-boton="Redactar Primer Aviso"
+                    icono-boton="bi-plus-circle"
+                    @accion="openNuevoModal"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -119,19 +126,42 @@
         </div>
 
         <form @submit.prevent="handleGuardar">
-          <div class="row g-2 mb-3">
-            <div class="col-md-4">
-              <label for="redaccion-tipo" class="form-label small fw-semibold">Tipo de Publicación *</label>
-              <select id="redaccion-tipo" class="form-select form-select-sm" v-model="formAviso.tipo" :disabled="!!editandoId" required>
-                <option value="comunicado">Comunicado / Aviso Oficial</option>
-                <option value="convocatoria">Convocatoria a Asamblea</option>
-                <option value="actividad">Actividad Institucional / Gremial</option>
-              </select>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold d-block">Tipo de Publicación</label>
+            <div class="btn-group btn-group-sm w-100" role="group" aria-label="Tipo de Publicación">
+              <button
+                type="button"
+                class="btn py-2"
+                :class="formAviso.tipo === 'comunicado' ? 'btn-primary' : 'btn-outline-secondary'"
+                :disabled="!!editandoId"
+                @click="formAviso.tipo = 'comunicado'"
+              >
+                <i class="bi bi-megaphone me-1" aria-hidden="true"></i>Comunicado
+              </button>
+              <button
+                type="button"
+                class="btn py-2"
+                :class="formAviso.tipo === 'convocatoria' ? 'btn-primary' : 'btn-outline-secondary'"
+                :disabled="!!editandoId"
+                @click="formAviso.tipo = 'convocatoria'"
+              >
+                <i class="bi bi-people me-1" aria-hidden="true"></i>Convocatoria
+              </button>
+              <button
+                type="button"
+                class="btn py-2"
+                :class="formAviso.tipo === 'actividad' ? 'btn-primary' : 'btn-outline-secondary'"
+                :disabled="!!editandoId"
+                @click="formAviso.tipo = 'actividad'"
+              >
+                <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Actividad
+              </button>
             </div>
-            <div class="col-md-8">
-              <label for="redaccion-titulo" class="form-label small fw-semibold">Título del Aviso *</label>
-              <input id="redaccion-titulo" type="text" class="form-control form-control-sm" v-model="formAviso.titulo" required placeholder="Título claro y oficial" />
-            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="redaccion-titulo" class="form-label small fw-semibold">Título del Aviso *</label>
+            <input id="redaccion-titulo" type="text" class="form-control form-control-sm" v-model="formAviso.titulo" required placeholder="Título claro y oficial" />
           </div>
 
           <div class="mb-3">
@@ -225,6 +255,7 @@ import { ref, onMounted } from 'vue';
 import { api } from '@/stores/auth';
 import { avisar } from '@/composables/useAviso';
 import { FECHA_MINIMA, abrirSelectorFecha } from '@/composables/useFechas';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 
 const avisos = ref<any[]>([]);
 const loadingAvisos = ref(true);

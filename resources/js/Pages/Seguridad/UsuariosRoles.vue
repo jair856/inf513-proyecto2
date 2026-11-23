@@ -166,9 +166,15 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td colspan="6" class="text-center py-5 text-muted">
-                  <i class="bi bi-people fs-2 d-block mb-2 text-secondary opacity-50"></i>
-                  No se encontraron usuarios registrados en el sistema.
+                <td colspan="6" class="p-0 border-0">
+                  <EstadoVacio
+                    icono="bi-people"
+                    titulo="Sin cuentas de usuario"
+                    mensaje="No se encontraron usuarios registrados en el sistema."
+                    texto-boton="Crear Cuenta de Cargo"
+                    icono-boton="bi-person-plus-fill"
+                    @accion="openCreateModal"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -276,6 +282,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/stores/auth';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 import { confirmar } from '@/composables/useConfirm';
 import { avisar } from '@/composables/useAviso';
 

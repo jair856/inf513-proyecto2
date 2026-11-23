@@ -26,11 +26,32 @@
             />
           </div>
           <div class="col-md-4">
-            <select class="form-select form-select-sm" aria-label="Filtrar por estado de afiliación" v-model="filtroEstado" @change="fetchDocentes(1)">
-              <option value="">Todos los Estados</option>
-              <option value="activo">Solo Activos</option>
-              <option value="inactivo">Solo Inactivos</option>
-            </select>
+            <div class="btn-group btn-group-sm w-100" role="group" aria-label="Filtrar por estado de afiliación">
+              <button
+                type="button"
+                class="btn"
+                :class="filtroEstado === '' ? 'btn-primary' : 'btn-outline-secondary'"
+                @click="setFiltroEstado('')"
+              >
+                Todos
+              </button>
+              <button
+                type="button"
+                class="btn"
+                :class="filtroEstado === 'activo' ? 'btn-primary' : 'btn-outline-secondary'"
+                @click="setFiltroEstado('activo')"
+              >
+                Activos
+              </button>
+              <button
+                type="button"
+                class="btn"
+                :class="filtroEstado === 'inactivo' ? 'btn-primary' : 'btn-outline-secondary'"
+                @click="setFiltroEstado('inactivo')"
+              >
+                Inactivos
+              </button>
+            </div>
           </div>
           <div class="col-md-2 text-md-end">
             <button class="btn btn-outline-secondary btn-sm w-100" @click="fetchDocentes(1)">
@@ -132,8 +153,15 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 6 : 5" class="text-center py-4 text-muted small">
-                  No se encontraron docentes en el padrón con los filtros seleccionados.
+                <td :colspan="auth.isSecretarioGeneral || auth.isPresidente ? 6 : 5" class="p-0 border-0">
+                  <EstadoVacio
+                    icono="bi-people"
+                    titulo="Sin docentes encontrados"
+                    mensaje="No se encontraron docentes en el padrón coincidentes con los filtros seleccionados."
+                    :texto-boton="filtroEstado ? 'Ver todos los docentes' : (auth.isSecretarioGeneral ? 'Registrar Docente' : '')"
+                    :icono-boton="filtroEstado ? 'bi-arrow-clockwise' : 'bi-person-plus'"
+                    @accion="filtroEstado ? setFiltroEstado('') : (showRegisterModal = true)"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -243,12 +271,12 @@
           <p class="small mb-3">
             Estado actual:
             <span class="badge" :class="docenteSeleccionado?.estado === 'activo' ? 'bg-success' : 'bg-secondary'">
-              {{ docenteSeleccionado?.estado }}
+              {{ docenteSeleccionado?.estado === 'activo' ? 'Activo' : 'Inactivo' }}
             </span>
-            <i class="bi bi-arrow-right mx-2"></i>
+            <i class="bi bi-arrow-right mx-2" aria-hidden="true"></i>
             Nuevo estado:
             <span class="badge" :class="nuevoEstadoDeseado === 'activo' ? 'bg-success' : 'bg-secondary'">
-              {{ nuevoEstadoDeseado }}
+              {{ nuevoEstadoDeseado === 'activo' ? 'Activo' : 'Inactivo' }}
             </span>
           </p>
 
@@ -310,6 +338,7 @@
 import { ref, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import BuscadorDocente from '@/components/BuscadorDocente.vue';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 import { avisar } from '@/composables/useAviso';
 
 const auth = useAuthStore();
@@ -317,6 +346,11 @@ const docentes = ref<any[]>([]);
 const loadingDocentes = ref(true);
 const errorDocentes = ref('');
 const filtroEstado = ref('');
+
+const setFiltroEstado = (estado: string) => {
+  filtroEstado.value = estado;
+  fetchDocentes(1);
+};
 
 const showRegisterModal = ref(false);
 const showCambioEstadoModal = ref(false);

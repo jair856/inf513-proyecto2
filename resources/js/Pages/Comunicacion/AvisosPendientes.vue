@@ -75,10 +75,12 @@
 
       <!-- ESTADO VACÍO -->
       <div v-else class="col-12">
-        <div class="card shadow-sm border-0 rounded-3 p-5 text-center text-muted">
-          <i class="bi bi-check2-all fs-1 text-success mb-2"></i>
-          <h5>No hay avisos pendientes de aprobación</h5>
-          <p class="small mb-0">Todos los comunicados y convocatorias han sido procesados.</p>
+        <div class="card shadow-sm border-0 rounded-3">
+          <EstadoVacio
+            icono="bi-check2-all"
+            titulo="Al día: sin avisos pendientes"
+            mensaje="Todos los comunicados y convocatorias redactados han sido revisados y procesados."
+          />
         </div>
       </div>
     </div>
@@ -121,6 +123,7 @@ import { ref, onMounted } from 'vue';
 import { api } from '@/stores/auth';
 import { confirmar } from '@/composables/useConfirm';
 import { avisar } from '@/composables/useAviso';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 
 const pendientes = ref<any[]>([]);
 const loadingPendientes = ref(true);

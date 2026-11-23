@@ -176,8 +176,12 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td :colspan="!estadoMesData.esta_cerrado && canManagePlanilla ? 8 : 7" class="text-center py-4 text-muted small">
-                  No hay aportes digitados todavía para este mes y gestión.
+                <td :colspan="!estadoMesData.esta_cerrado && canManagePlanilla ? 8 : 7" class="p-0 border-0">
+                  <EstadoVacio
+                    icono="bi-receipt"
+                    titulo="Sin aportes registrados en este período"
+                    mensaje="No hay aportes digitados todavía para este mes y gestión."
+                  />
                 </td>
               </tr>
             </tbody>
@@ -248,6 +252,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
 import BuscadorDocente from '@/components/BuscadorDocente.vue';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 import { confirmar } from '@/composables/useConfirm';
 import { avisar } from '@/composables/useAviso';
 

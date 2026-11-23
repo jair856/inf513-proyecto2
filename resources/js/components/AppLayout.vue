@@ -717,7 +717,7 @@ onBeforeUnmount(() => {
 }
 
 .topbar-executive {
-  height: 64px;
+  height: var(--header-h);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   display: flex;

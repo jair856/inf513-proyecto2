@@ -29,9 +29,15 @@
         <span class="spinner-border text-primary mx-auto mb-2" aria-hidden="true"></span>
         Cargando sus mensajes…
       </div>
-      <div v-else-if="!mensajes.length && !errorCarga" class="card border-0 shadow-sm p-4 text-center text-muted">
-        <i class="bi bi-inbox fs-2 mb-2" aria-hidden="true"></i>
-        <p class="mb-0">Todavía no ha enviado mensajes. Use «Nuevo mensaje» para escribir el primero.</p>
+      <div v-else-if="!mensajes.length && !errorCarga" class="card border-0 shadow-sm rounded-3">
+        <EstadoVacio
+          icono="bi-chat-left-dots"
+          titulo="Sin mensajes enviados"
+          mensaje="Todavía no ha enviado sugerencias, reclamos ni consultas a la directiva."
+          texto-boton="Escribir nuevo mensaje"
+          icono-boton="bi-pencil-square"
+          @accion="abrirModal"
+        />
       </div>
       <div v-else class="d-grid gap-3">
         <article v-for="mensaje in mensajes" :key="mensaje.id" class="card border-0 shadow-sm rounded-3">
@@ -62,32 +68,53 @@
           <button type="button" class="btn-close" aria-label="Cerrar" @click="cerrarModal"></button>
         </div>
 
-        <div v-if="errorEnvio" class="alert alert-danger" role="alert">
-          <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ errorEnvio }}
-          <ul v-if="erroresValidacion.length" class="mb-0 mt-2">
-            <li v-for="(error, index) in erroresValidacion" :key="index">{{ error }}</li>
-          </ul>
-        </div>
-
         <form @submit.prevent="enviarMensaje">
           <div class="mb-3">
-            <label for="buzon-tipo" class="form-label fw-semibold">Tipo de mensaje *</label>
-            <select id="buzon-tipo" v-model="formulario.tipo" class="form-select" required>
-              <option value="sugerencia">Sugerencia</option>
-              <option value="reclamo">Reclamo</option>
-              <option value="felicitacion">Felicitación</option>
-            </select>
+            <label class="form-label fw-semibold">Tipo de mensaje</label>
+            <div class="btn-group w-100" role="group" aria-label="Tipo de mensaje">
+              <button
+                type="button"
+                class="btn py-2"
+                :class="formulario.tipo === 'sugerencia' ? 'btn-primary' : 'btn-outline-secondary'"
+                @click="formulario.tipo = 'sugerencia'"
+              >
+                Sugerencia
+              </button>
+              <button
+                type="button"
+                class="btn py-2"
+                :class="formulario.tipo === 'reclamo' ? 'btn-primary' : 'btn-outline-secondary'"
+                @click="formulario.tipo = 'reclamo'"
+              >
+                Reclamo
+              </button>
+              <button
+                type="button"
+                class="btn py-2"
+                :class="formulario.tipo === 'felicitacion' ? 'btn-primary' : 'btn-outline-secondary'"
+                @click="formulario.tipo = 'felicitacion'"
+              >
+                Felicitación
+              </button>
+            </div>
           </div>
 
           <div class="mb-3">
-            <label for="buzon-asunto" class="form-label fw-semibold">Asunto *</label>
+            <label for="buzon-asunto" class="form-label fw-semibold">Asunto</label>
             <input id="buzon-asunto" v-model="formulario.asunto" class="form-control" type="text" maxlength="150" required />
           </div>
 
           <div class="mb-3">
-            <label for="buzon-mensaje" class="form-label fw-semibold">Mensaje *</label>
+            <label for="buzon-mensaje" class="form-label fw-semibold">Mensaje</label>
             <textarea id="buzon-mensaje" v-model="formulario.mensaje" class="form-control" rows="5" minlength="10" maxlength="2000" required></textarea>
             <div class="form-text">Mínimo 10 y máximo 2000 caracteres.</div>
+          </div>
+
+          <div v-if="errorEnvio" class="alert alert-danger mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ errorEnvio }}
+            <ul v-if="erroresValidacion.length" class="mb-0 mt-2">
+              <li v-for="(error, index) in erroresValidacion" :key="index">{{ error }}</li>
+            </ul>
           </div>
 
           <div class="d-flex justify-content-end flex-wrap gap-2 mt-4 pt-3 border-top">
@@ -107,6 +134,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, shallowRef } from 'vue';
 import { api } from '@/stores/auth';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 
 interface MensajeBuzon {
   id: number;

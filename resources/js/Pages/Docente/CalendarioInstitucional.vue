@@ -140,12 +140,12 @@
 
       <!-- ESTADO VACÍO -->
       <div v-else class="col-12">
-        <div class="card shadow-sm border-0 rounded-3 p-5 text-center text-muted">
-          <i class="bi bi-calendar-x fs-1 text-secondary mb-2"></i>
-          <h5>No hay publicaciones programadas para este mes</h5>
-          <p class="small mb-0">
-            No se registran convocatorias, actividades ni avisos aprobados en {{ nombresMeses[mesActual - 1] }} de {{ anoActual }}.
-          </p>
+        <div class="card shadow-sm border-0 rounded-3">
+          <EstadoVacio
+            icono="bi-calendar-x"
+            titulo="Sin publicaciones programadas"
+            :mensaje="`No se registran convocatorias, actividades ni avisos aprobados en ${nombresMeses[mesActual - 1]} de ${anoActual}.`"
+          />
         </div>
       </div>
     </div>
@@ -155,6 +155,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/stores/auth';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 
 const nombresMeses = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

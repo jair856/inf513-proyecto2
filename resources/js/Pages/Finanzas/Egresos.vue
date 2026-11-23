@@ -53,7 +53,7 @@
         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4 h-100">
           <small class="text-muted fw-semibold">En Espera de Autorización:</small>
           <div class="fs-4 fw-bold text-warning-dark">Bs {{ Number(saldoData.egresos_pendientes_monto || 0).toFixed(2) }}</div>
-          <small class="text-muted">{{ saldoData.egresos_pendientes_cantidad || 0 }} solicitudes pendientes</small>
+          <small class="text-muted">{{ saldoData.egresos_pendientes_cantidad || 0 }} {{ Number(saldoData.egresos_pendientes_cantidad || 0) === 1 ? 'solicitud pendiente' : 'solicitudes pendientes' }}</small>
         </div>
       </div>
     </div>
@@ -209,8 +209,15 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td :colspan="auth.isPresidente || auth.isSecretarioHacienda ? 8 : 7" class="text-center py-4 text-muted small">
-                  No se encontraron solicitudes de egreso con los filtros actuales.
+                <td :colspan="auth.isPresidente || auth.isSecretarioHacienda ? 8 : 7" class="p-0 border-0">
+                  <EstadoVacio
+                    icono="bi-cash-stack"
+                    titulo="Sin solicitudes de egreso"
+                    mensaje="No se encontraron solicitudes de egreso registradas o coincidentes con los filtros seleccionados."
+                    :texto-boton="(auth.isSecretarioHacienda || auth.isSecretarioGeneral) ? 'Registrar Solicitud' : ''"
+                    icono-boton="bi-plus-circle"
+                    @accion="openNuevaSolicitudModal"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -388,6 +395,7 @@ import { confirmar } from '@/composables/useConfirm';
 import { avisar } from '@/composables/useAviso';
 import { abrirArchivo } from '@/composables/useArchivo';
 import { FECHA_MINIMA, abrirSelectorFecha, formatFecha, hoyLocal } from '@/composables/useFechas';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 
 const auth = useAuthStore();
 const egresos = ref<any[]>([]);

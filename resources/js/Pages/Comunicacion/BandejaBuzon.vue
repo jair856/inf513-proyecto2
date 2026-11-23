@@ -90,7 +90,16 @@
             </template>
             <template v-else>
               <tr>
-                <td colspan="6" class="text-center py-5 text-muted">No hay mensajes para los filtros seleccionados.</td>
+                <td colspan="6" class="p-0 border-0">
+                  <EstadoVacio
+                    icono="bi-chat-left-text"
+                    titulo="Sin mensajes en el buzón"
+                    mensaje="No hay mensajes recibidos coincidentes con los filtros seleccionados."
+                    :texto-boton="filtroEstado || filtroTipo ? 'Restablecer filtros' : ''"
+                    icono-boton="bi-arrow-clockwise"
+                    @accion="limpiarFiltros"
+                  />
+                </td>
               </tr>
             </template>
           </tbody>
@@ -148,6 +157,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, shallowRef } from 'vue';
 import { useAuthStore, api } from '@/stores/auth';
+import EstadoVacio from '@/components/EstadoVacio.vue';
+import { abrirSelectorFecha } from '@/composables/useFechas';
 
 interface MensajeBuzon {
   id: number;
@@ -216,12 +227,10 @@ const alternarTexto = (id: number): void => {
   filasAbiertas[id] = !filasAbiertas[id];
 };
 
-const abrirSelectorFecha = (event: MouseEvent): void => {
-  try {
-    (event.currentTarget as HTMLInputElement & { showPicker: () => void }).showPicker();
-  } catch {
-    // El selector nativo puede no estar disponible en todos los navegadores.
-  }
+const limpiarFiltros = (): void => {
+  filtroEstado.value = '';
+  filtroTipo.value = '';
+  cargarMensajes();
 };
 
 const cargarMensajes = async (): Promise<void> => {

@@ -153,8 +153,15 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td colspan="6" class="text-center py-4 text-muted small">
-                  No se encontraron documentos en el repositorio con los filtros ingresados.
+                <td colspan="6" class="p-0 border-0">
+                  <EstadoVacio
+                    icono="bi-folder2-open"
+                    titulo="Sin documentos encontrados"
+                    mensaje="No se encontraron actas, resoluciones ni balances con los filtros ingresados."
+                    :texto-boton="!auth.isDocenteAfiliado ? 'Publicar Documento' : ''"
+                    icono-boton="bi-cloud-arrow-up"
+                    @accion="openUploadModal"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -272,6 +279,7 @@ import { useAuthStore, api } from '@/stores/auth';
 import { avisar } from '@/composables/useAviso';
 import { abrirArchivo } from '@/composables/useArchivo';
 import { FECHA_MINIMA, abrirSelectorFecha, formatFecha, hoyLocal } from '@/composables/useFechas';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 
 const auth = useAuthStore();
 const documentos = ref<any[]>([]);
