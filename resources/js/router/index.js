@@ -10,7 +10,14 @@ const roleHome = (auth) => {
 
 const routes = [
   {
-    path: '/login',
+    path: '/',
+    name: 'Inicio',
+    component: () => import('@/Pages/Public/InicioPublico.vue'),
+    meta: { public: true },
+  },
+  {
+    path: '/ingresar',
+    alias: '/login',
     name: 'Login',
     component: () => import('@/Pages/Auth/Login.vue'),
     meta: { guest: true },
@@ -24,11 +31,6 @@ const routes = [
     component: () => import('@/components/AppLayout.vue'),
     meta: { auth: true },
     children: [
-      {
-        path: '',
-        name: 'Home',
-        redirect: () => roleHome(useAuthStore()),
-      },
       // M1: Seguridad y Acceso
       {
         path: 'cambiar-clave',
@@ -131,6 +133,19 @@ router.beforeEach(async (to, _from, next) => {
     await auth.fetchMe();
   }
 
+  // Si va a la raíz "/"
+  if (to.path === '/') {
+    if (auth.isLoggedIn) {
+      return next(roleHome(auth));
+    }
+    return next();
+  }
+
+  // Si va a la página de login / ingresar pero ya está autenticado
+  if (to.meta.guest && auth.isLoggedIn) {
+    return next(roleHome(auth));
+  }
+
   // Si la ruta es pública
   if (to.meta.public) {
     return next();
@@ -138,12 +153,7 @@ router.beforeEach(async (to, _from, next) => {
 
   // Si la ruta requiere autenticación y no ha iniciado sesión
   if (to.meta.auth && !auth.isLoggedIn) {
-    return next('/login');
-  }
-
-  // Si va al login pero ya inició sesión
-  if (to.meta.guest && auth.isLoggedIn) {
-    return next('/');
+    return next('/ingresar');
   }
 
   // Guard por rol: cada pantalla declara sus cargos permitidos en meta.roles.

@@ -42,7 +42,7 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 - Cada cuenta ve las notificaciones propias (`user_id`) y las dirigidas a su **CARGO ACTIVO** (`cargo_destino`); puede marcar como leídas las propias y las dirigidas a su cargo activo, nunca las de otro cargo. En Modo Docente no ve las del cargo institucional.
 - Para decidir permisos usar `isPresidente()`, `isSecretarioGeneral()`, `isSecretarioHacienda()` o `isDocenteAfiliado()` (cargo activo), **nunca** `$user->cargo`. Un solo titular activo por cargo directivo.
 - Cambiar el cargo o desactivar una cuenta **revoca todos los tokens Sanctum** del usuario afectado.
-- El **último Presidente activo** no puede degradarse ni desactivarse a sí mismo.
+- El **último Presidente activo** no puede degradarse ni desactivarse a sí mismo (ni desde Usuarios ni al cambiar el estado de su docente en el Padrón; devuelve 422).
 - El CI y la contraseña **nunca** se incluyen en respuestas HTTP, tampoco dentro de relaciones anidadas.
 - El login es único: un código (`codigo_docente` de 3 a 6 dígitos, o `codigo_acceso` para quien no es docente) más la contraseña. `codigo_acceso` es único entre cuentas activas; en un relevo se desactiva al titular anterior y la cuenta nueva usa el mismo código.
 
