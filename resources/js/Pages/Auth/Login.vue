@@ -141,27 +141,9 @@
           <!-- Columna Derecha: Tarjeta de Login (Acceso al Sistema) -->
           <div class="col-lg-5" id="acceso">
             <div class="card shadow-2xl border-0 login-card mx-auto">
-              <!-- Encabezado de la Tarjeta con el Logo Oficial -->
-              <div class="card-header login-card-header text-white text-center py-4 px-3 border-0">
-                <div class="mb-3 text-center">
-                  <img
-                    :src="logoUrl"
-                    alt="Logo AUP"
-                    class="bg-white rounded-4 p-2 shadow-sm"
-                    style="width: 96px; height: 96px; object-fit: contain; display: inline-block;"
-                  />
-                </div>
-                <h3 class="fw-bold text-white mb-1" style="letter-spacing: 2px;">
-                  <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
-                </h3>
-                <div class="text-white-75 px-2" style="font-size: 0.85rem; line-height: 1.3; font-weight: 500;">
-                  Facultad Integral del Chaco — UAGRM
-                </div>
-              </div>
-
               <!-- Formulario de Inicio de Sesión -->
-              <div class="card-body p-4 p-md-4">
-                <h5 class="fw-bold text-center text-dark mb-3">Acceso al Sistema</h5>
+              <div class="card-body p-4 p-md-5">
+                <h4 class="fw-bold text-center text-navy mb-4">Acceso al Sistema</h4>
 
                 <!-- Aviso de sesión expirada por inactividad -->
                 <div v-if="avisoSesion" class="alert alert-info py-2 small mb-3 d-flex align-items-center" role="alert">
