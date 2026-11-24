@@ -207,9 +207,6 @@
                         <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" class="fs-5" aria-hidden="true"></i>
                       </button>
                     </div>
-                    <div class="form-text text-muted mt-2" style="font-size: 0.85rem; color: #64748b !important;">
-                      Tu contraseña inicial es tu número de Carnet de Identidad (CI).
-                    </div>
                   </div>
 
                   <!-- Botón de Ingreso -->
