@@ -292,7 +292,7 @@
           <div class="row g-2 mb-3">
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="egreso-monto">Monto en Bolivianos (Bs) *</label>
-              <input id="egreso-monto" type="number" step="0.01" class="form-control form-control-sm" v-model="formEgreso.monto" required min="0.01" />
+              <input id="egreso-monto" type="number" step="0.01" inputmode="decimal" class="form-control form-control-sm" v-model="formEgreso.monto" required min="0.01" />
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="egreso-beneficiario">Beneficiario / Proveedor *</label>
@@ -382,6 +382,7 @@
               id="ejecucion-monto-real"
               type="number"
               step="0.01"
+              inputmode="decimal"
               class="form-control form-control-sm"
               v-model="formEjecucion.monto_real"
               required

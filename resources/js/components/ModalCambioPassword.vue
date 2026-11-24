@@ -14,10 +14,6 @@
           Tu contraseña inicial es tu CI.
         </div>
 
-        <div v-if="errorMsg" class="alert alert-danger py-2 small mb-3">
-          {{ errorMsg }}
-        </div>
-
         <form @submit.prevent="handleSubmit">
           <div class="mb-3">
             <label class="form-label fw-semibold" for="modal-clave-actual">Contraseña Actual (o Temporal):</label>
@@ -27,6 +23,7 @@
               class="form-control"
               v-model="currentPassword"
               required
+              autocomplete="current-password"
               placeholder="Ingresa tu contraseña actual"
             />
           </div>
@@ -40,8 +37,12 @@
               v-model="newPassword"
               required
               minlength="8"
+              autocomplete="new-password"
               placeholder="Mínimo 8 caracteres"
             />
+            <div class="form-text text-muted small mt-1">
+              <i class="bi bi-info-circle me-1"></i>Debe contener al menos 8 caracteres.
+            </div>
           </div>
 
           <div class="mb-3">
@@ -52,8 +53,14 @@
               class="form-control"
               v-model="newPasswordConfirmation"
               required
+              autocomplete="new-password"
               placeholder="Repite la nueva contraseña"
             />
+          </div>
+
+          <div v-if="errorMsg" class="alert alert-danger py-2 small mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-1" aria-hidden="true"></i>
+            {{ errorMsg }}
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">

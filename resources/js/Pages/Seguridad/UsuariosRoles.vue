@@ -236,7 +236,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold text-secondary" for="usuarios-ci">Cédula de Identidad (CI - Contraseña de acceso):</label>
-            <input id="usuarios-ci" type="text" class="form-control bg-light" v-model="formCreate.ci" placeholder="Ej: 1234567" />
+            <input id="usuarios-ci" type="text" inputmode="numeric" class="form-control bg-light" v-model="formCreate.ci" placeholder="Ej: 1234567" />
             <small class="text-muted ayuda-ci">El CI será su contraseña institucional de ingreso.</small>
           </div>
           <div class="mb-3">
