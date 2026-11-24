@@ -65,15 +65,15 @@
                 <td class="small fw-semibold" data-label="Docente">{{ mensaje.autor?.name || 'Docente' }}</td>
                 <td data-label="Tipo"><span class="badge bg-light text-dark border">{{ tipoLabel(mensaje.tipo) }}</span></td>
                 <td data-label="Asunto y Mensaje">
-                  <div>
-                    <div class="fw-semibold text-navy text-start">{{ mensaje.asunto }}</div>
-                    <p class="text-break message-copy mb-0 text-start" :class="{ 'message-clamp': !filasAbiertas[mensaje.id] && mensaje.mensaje.length > 150 }">{{ mensaje.mensaje }}</p>
-                    <div v-if="mensaje.respuesta" class="mt-2 pt-2 border-top text-start">
-                      <span class="fw-semibold text-start">Respuesta:</span>
-                      <p class="text-break message-copy mb-0 text-start" :class="{ 'message-clamp': !filasAbiertas[mensaje.id] && mensaje.respuesta.length > 150 }">{{ mensaje.respuesta }}</p>
-                    </div>
-                    <button v-if="textoExpandible(mensaje)" type="button" class="btn btn-link text-start px-0 d-block" @click="alternarTexto(mensaje.id)">{{ filasAbiertas[mensaje.id] ? 'Ver menos' : 'Ver más' }}</button>
-                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 text-nowrap"
+                    :title="mensaje.asunto"
+                    @click="abrirModalDetalle(mensaje)"
+                  >
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                    <span>Ver asunto y mensaje</span>
+                  </button>
                 </td>
                 <td data-label="Estado"><span class="badge status-badge" :class="estadoBadgeClass(mensaje.estado)">{{ estadoLabel(mensaje.estado) }}</span></td>
                 <td class="text-end pe-3 celda-acciones">
@@ -151,6 +151,92 @@
         </form>
       </div>
     </div>
+
+    <!-- Modal Detalle: Ver Asunto y Mensaje -->
+    <div v-if="mensajeDetalle" class="modal-backdrop-custom buzon-modal" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-titulo">
+      <div class="modal-dialog-custom shadow-lg" style="max-width: 580px;">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <h5 id="modal-detalle-titulo" class="modal-title fw-bold text-navy mb-0">Detalle del Mensaje</h5>
+            <span class="badge status-badge" :class="estadoBadgeClass(mensajeDetalle.estado)">
+              {{ estadoLabel(mensajeDetalle.estado) }}
+            </span>
+          </div>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="cerrarModalDetalle"></button>
+        </div>
+
+        <div class="modal-body p-0">
+          <!-- Metadatos del Mensaje -->
+          <div class="bg-light p-3 rounded-3 mb-3 border">
+            <div class="row g-2 small">
+              <div class="col-sm-6">
+                <span class="text-muted d-block">Docente:</span>
+                <strong class="text-dark">{{ mensajeDetalle.autor?.name || 'Docente' }}</strong>
+              </div>
+              <div class="col-sm-6">
+                <span class="text-muted d-block">Fecha de envío:</span>
+                <span class="text-dark">{{ formatDate(mensajeDetalle.created_at) }}</span>
+              </div>
+              <div class="col-12 mt-1 pt-2 border-top d-flex align-items-center gap-2">
+                <span class="text-muted">Tipo de mensaje:</span>
+                <span class="badge bg-white text-dark border">{{ tipoLabel(mensajeDetalle.tipo) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Asunto -->
+          <div class="mb-3">
+            <label class="small text-muted fw-semibold d-block mb-1">Asunto:</label>
+            <div class="fw-bold text-navy p-2.5 bg-light rounded-2 border">
+              {{ mensajeDetalle.asunto }}
+            </div>
+          </div>
+
+          <!-- Mensaje -->
+          <div class="mb-3">
+            <label class="small text-muted fw-semibold d-block mb-1">Mensaje:</label>
+            <div class="p-3 bg-light rounded-3 border text-dark message-copy" style="max-height: 220px; overflow-y: auto;">
+              {{ mensajeDetalle.mensaje }}
+            </div>
+          </div>
+
+          <!-- Respuesta de la Directiva (si existe) -->
+          <div v-if="mensajeDetalle.respuesta || mensajeDetalle.fecha_estimada || mensajeDetalle.fecha_respuesta" class="mt-3 pt-3 border-top">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="fw-bold text-success d-flex align-items-center gap-1">
+                <i class="bi bi-reply-fill" aria-hidden="true"></i> Respuesta de la directiva
+              </span>
+              <span v-if="mensajeDetalle.fecha_respuesta" class="small text-muted">
+                {{ formatDate(mensajeDetalle.fecha_respuesta) }}
+              </span>
+            </div>
+            <div v-if="mensajeDetalle.respuesta" class="p-3 bg-success-subtle border border-success-subtle rounded-3 text-dark message-copy mb-2" style="max-height: 180px; overflow-y: auto;">
+              {{ mensajeDetalle.respuesta }}
+            </div>
+            <div v-if="mensajeDetalle.fecha_estimada" class="small text-muted">
+              <i class="bi bi-calendar-event me-1" aria-hidden="true"></i> Fecha estimada de atención: {{ formatDate(mensajeDetalle.fecha_estimada) }}
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-top pt-3 mt-3 d-flex justify-content-between align-items-center">
+          <div>
+            <button
+              v-if="mensajeDetalle.estado !== 'resuelto' && (auth.isSecretarioGeneral || auth.isSecretarioHacienda)"
+              type="button"
+              class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
+              @click="responderDesdeDetalle(mensajeDetalle)"
+            >
+              <i class="bi bi-reply" aria-hidden="true"></i>
+              Responder
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm px-4" @click="cerrarModalDetalle">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -184,8 +270,21 @@ const filtroEstado = shallowRef('');
 const filtroTipo = shallowRef('');
 const mostrarModal = shallowRef(false);
 const mensajeSeleccionado = shallowRef<MensajeBuzon | null>(null);
-const filasAbiertas = reactive<Record<number, boolean>>({});
+const mensajeDetalle = shallowRef<MensajeBuzon | null>(null);
 const formulario = reactive({ estado: 'en_proceso', respuesta: '', fecha_estimada: '' });
+
+const abrirModalDetalle = (mensaje: MensajeBuzon): void => {
+  mensajeDetalle.value = mensaje;
+};
+
+const cerrarModalDetalle = (): void => {
+  mensajeDetalle.value = null;
+};
+
+const responderDesdeDetalle = (mensaje: MensajeBuzon): void => {
+  cerrarModalDetalle();
+  abrirModal(mensaje);
+};
 
 const fechaMinima = (() => {
   const hoy = new Date();
@@ -218,13 +317,6 @@ const formatDate = (value: string | null): string => {
     return new Date(`${value}T12:00:00`).toLocaleDateString('es-BO');
   }
   return new Date(value).toLocaleString('es-BO');
-};
-
-const textoExpandible = (mensaje: MensajeBuzon): boolean =>
-  mensaje.mensaje.length > 150 || (mensaje.respuesta?.length || 0) > 150;
-
-const alternarTexto = (id: number): void => {
-  filasAbiertas[id] = !filasAbiertas[id];
 };
 
 const limpiarFiltros = (): void => {
