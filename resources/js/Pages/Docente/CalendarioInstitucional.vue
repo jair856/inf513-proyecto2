@@ -172,16 +172,6 @@
               {{ itemSeleccionado.orden_del_dia }}
             </div>
           </div>
-
-          <!-- Sello de Aprobación Institucional -->
-          <div class="border-top pt-3 mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span class="text-muted small">
-              <i class="bi bi-person-fill me-1"></i>Secretaría General
-            </span>
-            <span class="badge bg-success-subtle text-success border border-success-subtle py-1.5 px-2">
-              <i class="bi bi-check-circle-fill me-1"></i>Aprobado por Presidencia
-            </span>
-          </div>
         </div>
 
         <div class="modal-footer border-top pt-3 mt-3 d-flex justify-content-end">
