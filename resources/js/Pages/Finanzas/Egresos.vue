@@ -140,14 +140,14 @@
           <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
-                <th class="ps-3" style="width: 100px;">Fecha</th>
+                <th class="ps-3" style="width: 95px;">Fecha</th>
                 <th>Concepto / Justificación</th>
-                <th style="min-width: 140px;">Beneficiario</th>
-                <th style="width: 110px;">Monto</th>
-                <th style="width: 105px;">Comprobante</th>
-                <th v-if="filtroEstado === ''" style="width: 115px;">Estado</th>
-                <th style="min-width: 130px;">Registrado Por</th>
-                <th class="text-end pe-3" style="width: 165px;" v-if="auth.isPresidente || auth.isSecretarioHacienda">Acciones</th>
+                <th>Beneficiario</th>
+                <th style="width: 95px;">Monto</th>
+                <th style="width: 95px;">Comprobante</th>
+                <th v-if="filtroEstado === ''" style="width: 105px;">Estado</th>
+                <th>Registrado Por</th>
+                <th class="text-center px-2" style="width: 1%; white-space: nowrap;" v-if="auth.isPresidente || auth.isSecretarioHacienda">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -211,28 +211,33 @@
                   </span>
                 </td>
                 <td class="small text-muted" data-label="Registrado Por">{{ e.registrador?.name || 'Hacienda' }}</td>
-                <td class="text-end pe-3 celda-acciones text-nowrap" v-if="auth.isPresidente || auth.isSecretarioHacienda">
-                  <template v-if="auth.isPresidente && e.estado === 'pendiente'">
-                    <button class="btn btn-success btn-sm me-1 px-2 py-1" @click="handleAutorizar(e)">
-                      <i class="bi bi-check-lg me-1"></i>Autorizar
+                <td class="text-center px-2 celda-acciones text-nowrap" style="width: 1%; white-space: nowrap;" v-if="auth.isPresidente || auth.isSecretarioHacienda">
+                  <div class="d-inline-flex align-items-center gap-1">
+                    <template v-if="auth.isPresidente && e.estado === 'pendiente'">
+                      <button class="btn btn-success btn-sm px-2 py-1 d-inline-flex align-items-center" style="font-size: 0.8rem; height: 28px;" @click="handleAutorizar(e)" title="Autorizar solicitud">
+                        <i class="bi bi-check-lg me-1"></i>Autorizar
+                      </button>
+                      <button class="btn btn-outline-danger btn-sm px-2 py-1 d-inline-flex align-items-center" style="font-size: 0.8rem; height: 28px;" @click="openRechazoModal(e)" title="Rechazar solicitud">
+                        <i class="bi bi-x-lg me-1"></i>Rechazar
+                      </button>
+                    </template>
+                    <button
+                      v-if="auth.isSecretarioHacienda && e.estado === 'autorizado'"
+                      class="btn btn-primary btn-sm px-2 py-1 d-inline-flex align-items-center"
+                      style="font-size: 0.8rem; height: 28px;"
+                      @click="openEjecutarModal(e)"
+                      title="Registrar ejecución de egreso"
+                    >
+                      <i class="bi bi-cash-coin me-1"></i>Ejecutar
                     </button>
-                    <button class="btn btn-outline-danger btn-sm px-2 py-1" @click="openRechazoModal(e)">
-                      <i class="bi bi-x-lg me-1"></i>Rechazar
-                    </button>
-                  </template>
-                  <button
-                    v-if="auth.isSecretarioHacienda && e.estado === 'autorizado'"
-                    class="btn btn-primary btn-sm px-2 py-1"
-                    @click="openEjecutarModal(e)"
-                  >
-                    <i class="bi bi-cash-coin me-1"></i>Ejecutar
-                  </button>
-                  <span
-                    v-if="auth.isPresidente && e.estado !== 'pendiente' && (!auth.isSecretarioHacienda || e.estado !== 'autorizado')"
-                    class="text-muted small"
-                  >
-                    <i class="bi bi-lock me-1"></i>Procesado
-                  </span>
+                    <span
+                      v-if="auth.isPresidente && e.estado !== 'pendiente' && (!auth.isSecretarioHacienda || e.estado !== 'autorizado')"
+                      class="text-muted small d-inline-flex align-items-center"
+                      style="font-size: 0.8rem;"
+                    >
+                      <i class="bi bi-lock me-1"></i>Procesado
+                    </span>
+                  </div>
                 </td>
               </tr>
 
