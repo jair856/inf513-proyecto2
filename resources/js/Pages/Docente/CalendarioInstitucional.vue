@@ -95,43 +95,35 @@
 
               <!-- Título y Fecha Completa -->
               <h5 class="fw-bold text-navy mb-1">{{ item.titulo }}</h5>
-              <div class="text-muted mb-3">
+              <div class="text-muted small mb-3">
                 <i class="bi bi-calendar-event me-1"></i>{{ formatFullDate(item.fecha_efectiva || item.fecha_evento || item.fecha_publicacion) }}
               </div>
 
-              <!-- Contenido principal -->
-              <p class="text-secondary small mb-3 flex-grow-1 font-sans" style="line-height: 1.55;">
+              <!-- Contenido principal (resumen) -->
+              <p class="text-secondary small mb-3 flex-grow-1 font-sans line-clamp-3" style="line-height: 1.55;">
                 {{ item.contenido }}
               </p>
 
-              <!-- Detalles de Horario y Lugar (para convocatorias o actividades que tengan datos) -->
-              <div v-if="item.hora_evento || item.lugar_evento" class="bg-light p-3 rounded-3 small mb-3 border">
-                <div v-if="item.hora_evento" class="mb-1 text-secondary">
-                  <i class="bi bi-clock text-primary me-2"></i><strong>Hora:</strong> {{ item.hora_evento }}
-                </div>
-                <div v-if="item.lugar_evento" class="text-secondary">
-                  <i class="bi bi-geo-alt text-danger me-2"></i><strong>Lugar:</strong> {{ item.lugar_evento }}
-                </div>
+              <!-- Datos clave compactos (sin cuadros grandes) -->
+              <div v-if="item.hora_evento || item.lugar_evento" class="d-flex flex-wrap gap-2 small text-muted mb-3 pt-2 border-top">
+                <span v-if="item.hora_evento" class="d-inline-flex align-items-center gap-1">
+                  <i class="bi bi-clock text-primary"></i>{{ item.hora_evento }}
+                </span>
+                <span v-if="item.lugar_evento" class="d-inline-flex align-items-center gap-1 text-truncate" style="max-width: 100%;" :title="item.lugar_evento">
+                  <i class="bi bi-geo-alt text-danger"></i><span class="text-truncate">{{ item.lugar_evento }}</span>
+                </span>
               </div>
 
-              <!-- Orden del Día para Asambleas -->
-              <div v-if="item.orden_del_dia" class="border-top pt-2 mb-3">
-                <strong class="small text-secondary d-block mb-1">
-                  <i class="bi bi-list-ol me-1 text-primary"></i>Orden del Día:
-                </strong>
-                <div class="small text-muted font-sans bg-white p-2 rounded border" style="white-space: pre-line; font-size: 1rem;">
-                  {{ item.orden_del_dia }}
-                </div>
-              </div>
-
-              <!-- Sello de Aprobación Institucional -->
-              <div class="border-top pt-2 mt-auto d-flex flex-wrap align-items-center justify-content-between gap-1">
-                <span class="text-muted">
-                  <i class="bi bi-person-fill me-1"></i>Secretaría General
-                </span>
-                <span class="badge bg-success-subtle text-success border border-success-subtle">
-                  <i class="bi bi-check-circle-fill me-1"></i>Aprobado por Presidencia
-                </span>
+              <!-- Botón Ver Detalle -->
+              <div class="mt-auto pt-2 border-top">
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-1.5 fw-semibold"
+                  @click="abrirDetalle(item)"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                  <span>Ver Detalle</span>
+                </button>
               </div>
             </div>
           </div>
@@ -146,6 +138,74 @@
             titulo="Sin publicaciones programadas"
             :mensaje="`No se registran convocatorias, actividades ni avisos aprobados en ${nombresMeses[mesActual - 1]} de ${anoActual}.`"
           />
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE DETALLE COMPLETO -->
+    <div v-if="itemSeleccionado" class="modal-backdrop-custom" @click.self="itemSeleccionado = null">
+      <div class="modal-dialog-custom shadow-lg" style="max-width: 620px;">
+        <div class="modal-header border-bottom pb-2 mb-3 d-flex justify-content-between align-items-start">
+          <div class="pe-3">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge" :class="getBadgeClass(itemSeleccionado.tipo)">
+                <i :class="getBadgeIcon(itemSeleccionado.tipo)" class="me-1"></i>{{ getTipoLabel(itemSeleccionado.tipo) }}
+              </span>
+              <span class="fw-bold fs-6" :class="getDateColorClass(itemSeleccionado.tipo)">
+                {{ formatDay(itemSeleccionado.fecha_efectiva || itemSeleccionado.fecha_evento || itemSeleccionado.fecha_publicacion) }}
+              </span>
+            </div>
+            <h5 class="modal-title fw-bold text-navy mb-0">{{ itemSeleccionado.titulo }}</h5>
+          </div>
+          <button type="button" class="btn-close" aria-label="Cerrar" @click="itemSeleccionado = null"></button>
+        </div>
+
+        <div class="modal-body p-0">
+          <!-- Fecha completa -->
+          <div class="text-muted small mb-3">
+            <i class="bi bi-calendar-event me-1"></i>{{ formatFullDate(itemSeleccionado.fecha_efectiva || itemSeleccionado.fecha_evento || itemSeleccionado.fecha_publicacion) }}
+          </div>
+
+          <!-- Contenido Completo -->
+          <div class="text-secondary mb-3" style="line-height: 1.6; white-space: pre-line;">
+            {{ itemSeleccionado.contenido }}
+          </div>
+
+          <!-- Horario y Lugar (si existen) -->
+          <div v-if="itemSeleccionado.hora_evento || itemSeleccionado.lugar_evento" class="bg-light p-3 rounded-3 small mb-3 border">
+            <div v-if="itemSeleccionado.hora_evento" class="mb-1 text-secondary">
+              <i class="bi bi-clock text-primary me-2"></i><strong>Hora:</strong> {{ itemSeleccionado.hora_evento }}
+            </div>
+            <div v-if="itemSeleccionado.lugar_evento" class="text-secondary">
+              <i class="bi bi-geo-alt text-danger me-2"></i><strong>Lugar:</strong> {{ itemSeleccionado.lugar_evento }}
+            </div>
+          </div>
+
+          <!-- Orden del Día (si existe) -->
+          <div v-if="itemSeleccionado.orden_del_dia" class="mb-3">
+            <strong class="small text-secondary d-block mb-1">
+              <i class="bi bi-list-ol me-1 text-primary"></i>Orden del Día:
+            </strong>
+            <div class="small text-dark font-sans bg-light p-3 rounded-3 border" style="white-space: pre-line; line-height: 1.6;">
+              {{ itemSeleccionado.orden_del_dia }}
+            </div>
+          </div>
+
+          <!-- Sello de Aprobación Institucional -->
+          <div class="border-top pt-3 mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="text-muted small">
+              <i class="bi bi-person-fill me-1"></i>Secretaría General
+            </span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle py-1.5 px-2">
+              <i class="bi bi-check-circle-fill me-1"></i>Aprobado por Presidencia
+            </span>
+          </div>
+        </div>
+
+        <div class="modal-footer border-top pt-3 mt-3 d-flex justify-content-end">
+          <button type="button" class="btn btn-secondary btn-sm px-4" @click="itemSeleccionado = null">
+            Cerrar
+          </button>
         </div>
       </div>
     </div>
@@ -168,6 +228,11 @@ const convocatorias = ref<any[]>([]);
 const filtroTipo = ref<'todos' | 'convocatoria' | 'actividad' | 'comunicado'>('todos');
 const loadingCalendario = ref(true);
 const errorCalendario = ref('');
+const itemSeleccionado = ref<any | null>(null);
+
+const abrirDetalle = (item: any) => {
+  itemSeleccionado.value = item;
+};
 
 const fetchCalendario = async () => {
   loadingCalendario.value = true;
@@ -307,6 +372,13 @@ onMounted(fetchCalendario);
 </script>
 
 <style scoped>
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .btn-navy {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
