@@ -70,8 +70,8 @@
           <!-- Columna Izquierda: Mensaje y Presentación -->
           <div class="col-lg-7 text-white">
             <h1 class="display-5 fw-bold mb-3 hero-title" style="line-height: 1.15;">
-              <span class="d-block text-title-blue">Asociación Universitaria</span>
-              <span class="d-block text-title-blue">de Profesores</span>
+              <span class="d-block text-title-white">Asociación Universitaria</span>
+              <span class="d-block text-title-white">de Profesores</span>
               <span class="d-block text-title-blue">Facultad Integral del</span>
               <span class="d-block text-title-blue">Chaco — UAGRM</span>
             </h1>
@@ -735,6 +735,12 @@ const handleLogin = async () => {
 
 .text-navy {
   color: #0a1b38 !important;
+}
+
+.text-title-white {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
 }
 
 .text-title-blue,
