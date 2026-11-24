@@ -27,43 +27,43 @@
     <!-- Métricas Rápidas -->
     <div class="row g-3 mb-4">
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <div class="d-flex align-items-center gap-3">
-            <div class="stat-icon-box bg-blue-subtle text-primary">
-              <i class="bi bi-people fs-4"></i>
-            </div>
-            <div>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+              <div class="stat-icon-box bg-blue-subtle text-primary">
+                <i class="bi bi-people fs-4"></i>
+              </div>
               <div class="text-muted fw-semibold">TOTAL DE USUARIOS</div>
-              <div class="fs-4 fw-bold text-navy">{{ usuarios.length }}</div>
             </div>
+            <div class="fs-4 fw-bold text-navy flex-shrink-0">{{ usuarios.length }}</div>
           </div>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <div class="d-flex align-items-center gap-3">
-            <div class="stat-icon-box bg-success-subtle text-success">
-              <i class="bi bi-shield-check fs-4"></i>
-            </div>
-            <div>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+              <div class="stat-icon-box bg-success-subtle text-success">
+                <i class="bi bi-shield-check fs-4"></i>
+              </div>
               <div class="text-muted fw-semibold">CUENTAS ACTIVAS</div>
-              <div class="fs-4 fw-bold text-success">{{ usuariosActivosCount }}</div>
             </div>
+            <div class="fs-4 fw-bold text-success flex-shrink-0">{{ usuariosActivosCount }}</div>
           </div>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <div class="d-flex align-items-center gap-3">
-            <div class="stat-icon-box bg-warning-subtle text-warning-emphasis">
-              <i class="bi bi-award-fill fs-4"></i>
-            </div>
-            <div>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+              <div class="stat-icon-box bg-warning-subtle text-warning-emphasis">
+                <i class="bi bi-award-fill fs-4"></i>
+              </div>
               <div class="text-muted fw-semibold">MIEMBROS DE DIRECTIVA</div>
-              <div class="fs-4 fw-bold text-navy">{{ directivaCount }}</div>
             </div>
+            <div class="fs-4 fw-bold text-navy flex-shrink-0">{{ directivaCount }}</div>
           </div>
         </div>
       </div>
