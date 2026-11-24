@@ -113,10 +113,30 @@
 
           <!-- Columna Derecha: Tarjeta de Login (Acceso al Sistema) -->
           <div class="col-lg-5" id="acceso">
-            <div class="card shadow-2xl border-0 login-card mx-auto">
+            <div class="card border-0 login-card mx-auto position-relative">
+              <!-- Watermark sutil de la llama en el fondo del card -->
+              <div class="login-card-watermark" aria-hidden="true">
+                <img :src="logoAntorchaUrl" alt="" />
+              </div>
+
               <!-- Formulario de Inicio de Sesión -->
-              <div class="card-body p-4 p-md-5">
-                <h4 class="fw-bold text-center text-navy mb-4">Acceso al Sistema</h4>
+              <div class="card-body p-4 p-sm-5 position-relative" style="z-index: 1;">
+                <!-- Logo Horizontal AUP en la Cabecera del Card -->
+                <div class="text-center mb-3">
+                  <img
+                    :src="logoHorizontalUrl"
+                    alt="Logo AUP"
+                    style="max-width: 255px; width: 100%; height: auto; object-fit: contain;"
+                  />
+                </div>
+
+                <!-- Título con Subrayado Curvo -->
+                <div class="text-center mb-4">
+                  <h3 class="fw-bold text-navy mb-1" style="font-size: 1.65rem; letter-spacing: -0.5px;">
+                    Acceso al Sistema
+                  </h3>
+                  <div class="login-title-divider mx-auto"></div>
+                </div>
 
                 <!-- Aviso de sesión expirada por inactividad -->
                 <div v-if="avisoSesion" class="alert alert-info py-2 small mb-3 d-flex align-items-center" role="alert">
@@ -133,15 +153,17 @@
                 <form @submit.prevent="handleLogin">
                   <!-- Campo Código -->
                   <div class="mb-3">
-                    <label for="login-codigo" class="form-label fw-semibold text-secondary" style="font-size: 0.95rem;">
+                    <label for="login-codigo" class="form-label fw-bold text-navy mb-1" style="font-size: 0.95rem;">
                       Código:
                     </label>
-                    <div class="input-group">
-                      <span class="input-group-text bg-white"><i class="bi bi-person-badge text-muted" aria-hidden="true"></i></span>
+                    <div class="input-group login-input-group">
+                      <span class="input-group-text bg-white border-end-0 pe-2 text-navy">
+                        <i class="bi bi-person-badge fs-5" aria-hidden="true"></i>
+                      </span>
                       <input
                         id="login-codigo"
                         type="text"
-                        class="form-control font-monospace"
+                        class="form-control font-monospace border-start-0 ps-1"
                         v-model="codigo"
                         autocomplete="username"
                         inputmode="text"
@@ -156,15 +178,17 @@
 
                   <!-- Campo Contraseña -->
                   <div class="mb-4">
-                    <label for="login-password" class="form-label fw-semibold text-secondary" style="font-size: 0.95rem;">
+                    <label for="login-password" class="form-label fw-bold text-navy mb-1" style="font-size: 0.95rem;">
                       Contraseña (CI):
                     </label>
-                    <div class="input-group">
-                      <span class="input-group-text bg-white"><i class="bi bi-lock text-muted" aria-hidden="true"></i></span>
+                    <div class="input-group login-input-group">
+                      <span class="input-group-text bg-white border-end-0 pe-2 text-navy">
+                        <i class="bi bi-lock-fill fs-5" aria-hidden="true"></i>
+                      </span>
                       <input
                         id="login-password"
                         :type="showPassword ? 'text' : 'password'"
-                        class="form-control"
+                        class="form-control border-start-0 border-end-0 ps-1"
                         v-model="password"
                         autocomplete="current-password"
                         required
@@ -174,16 +198,16 @@
                       />
                       <button
                         type="button"
-                        class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
+                        class="btn bg-white border-start-0 text-secondary d-flex align-items-center justify-content-center"
                         @click="showPassword = !showPassword"
                         tabindex="-1"
                         aria-label="Mostrar u ocultar contraseña"
-                        style="min-height: 48px; min-width: 48px;"
+                        style="min-height: 48px; min-width: 46px;"
                       >
-                        <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" aria-hidden="true"></i>
+                        <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" class="fs-5" aria-hidden="true"></i>
                       </button>
                     </div>
-                    <div class="form-text text-muted mt-2" style="font-size: 0.88rem;">
+                    <div class="form-text text-muted mt-2" style="font-size: 0.85rem; color: #64748b !important;">
                       Tu contraseña inicial es tu número de Carnet de Identidad (CI).
                     </div>
                   </div>
@@ -191,11 +215,12 @@
                   <!-- Botón de Ingreso -->
                   <button
                     type="submit"
-                    class="btn btn-aup-primary w-100 py-2 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2"
+                    class="btn btn-aup-primary w-100 py-2 fw-bold shadow d-flex align-items-center justify-content-center gap-2"
                     :disabled="loading"
-                    style="min-height: 48px; font-size: 1.05rem;"
+                    style="min-height: 52px; font-size: 1.1rem; border-radius: 14px;"
                   >
                     <span v-if="loading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    <i v-else class="bi bi-box-arrow-in-right fs-5" aria-hidden="true"></i>
                     <span>{{ loading ? 'Verificando...' : 'Ingresar al Sistema' }}</span>
                   </button>
                 </form>
@@ -553,6 +578,18 @@ const logoUrl = computed(() => {
   return base + '/images/logo-aup.png';
 });
 
+const logoHorizontalUrl = computed(() => {
+  const cfg = (window as any).APP_CONFIG;
+  const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
+  return base + '/images/logo-horizontal.png';
+});
+
+const logoAntorchaUrl = computed(() => {
+  const cfg = (window as any).APP_CONFIG;
+  const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
+  return base + '/images/logo-antorcha.png';
+});
+
 const logoEmblemaUrl = computed(() => {
   const cfg = (window as any).APP_CONFIG;
   const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
@@ -760,11 +797,65 @@ const handleLogin = async () => {
 
 .login-card {
   width: 100%;
-  max-width: 440px;
-  border-radius: 14px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55) !important;
+  max-width: 460px;
+  border-radius: 26px !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.15) !important;
   background-color: #ffffff;
   overflow: hidden;
+  position: relative;
+}
+
+.login-card-watermark {
+  position: absolute;
+  right: -55px;
+  bottom: 25px;
+  width: 310px;
+  height: 310px;
+  opacity: 0.10;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+
+.login-card-watermark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.login-title-divider {
+  width: 58px;
+  height: 3.5px;
+  background: linear-gradient(90deg, transparent, #0044EE, transparent);
+  border-radius: 3px;
+  margin-top: 6px;
+}
+
+.login-input-group .input-group-text,
+.login-input-group .form-control,
+.login-input-group .btn {
+  border-color: #cbd5e1;
+}
+
+.login-input-group .input-group-text {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.login-input-group .btn:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.login-input-group .form-control:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.login-input-group:focus-within .input-group-text,
+.login-input-group:focus-within .form-control,
+.login-input-group:focus-within .btn {
+  border-color: #0044EE;
 }
 
 .login-card-header {
