@@ -267,9 +267,6 @@
     <section class="py-5 bg-light" id="mision-vision">
       <div class="container py-3">
         <div class="text-center mb-5">
-          <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2" style="font-size: 0.85rem;">
-            Identidad Institucional
-          </span>
           <h2 class="fw-bold text-navy">Misión, Visión y Objetivos</h2>
           <p class="text-muted mx-auto" style="max-width: 650px; font-size: 0.95rem;">
             Fundamentos y propósitos que guían el accionar de la Asociación Universitaria de Profesores de la Facultad Integral del Chaco.
@@ -327,9 +324,6 @@
       <div class="container py-3">
         <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
           <div>
-            <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-semibold mb-2" style="font-size: 0.85rem;">
-              Comunicación Institucional
-            </span>
             <h2 class="fw-bold text-navy mb-0">Noticias y Avisos Importantes</h2>
           </div>
           <a href="#contacto" class="text-primary fw-semibold text-decoration-none" style="font-size: 0.95rem;">
@@ -407,9 +401,6 @@
     <section class="py-5 bg-light" id="actividades">
       <div class="container py-3">
         <div class="text-center mb-5">
-          <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2" style="font-size: 0.85rem;">
-            Agenda Institucional
-          </span>
           <h2 class="fw-bold text-navy">Próximas Actividades</h2>
           <p class="text-muted mx-auto" style="max-width: 600px; font-size: 0.95rem;">
             Cronograma de reuniones, asambleas y eventos gremiales de la Asociación Universitaria de Profesores.
