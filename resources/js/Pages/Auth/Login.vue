@@ -797,6 +797,12 @@ const handleLogin = async () => {
   position: relative;
 }
 
+@media (min-width: 992px) {
+  .login-card {
+    margin-top: -36px;
+  }
+}
+
 .login-card-watermark {
   position: absolute;
   right: -55px;
