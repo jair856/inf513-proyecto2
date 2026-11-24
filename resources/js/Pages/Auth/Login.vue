@@ -556,7 +556,7 @@ const logoUrl = computed(() => {
 const logoEmblemaUrl = computed(() => {
   const cfg = (window as any).APP_CONFIG;
   const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
-  return base + '/images/logo-emblema.png';
+  return base + '/images/logo-antorcha.png';
 });
 
 const menuAbierto = ref(false);
