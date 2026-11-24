@@ -18,42 +18,67 @@
     <!-- Banner de Saldo Institucional (FIN-D5) -->
     <div class="row g-3 mb-4">
       <div class="col-12 col-sm-6 col-xl">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
-          <small class="text-muted fw-semibold">Total Ingresos Conciliados:</small>
-          <div class="fs-4 fw-bold text-dark">Bs {{ Number(saldoData.total_ingresos || 0).toFixed(2) }}</div>
-          <small class="text-muted">Aportes docentes por planilla DAF</small>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4 h-100 d-flex flex-column justify-content-between metric-card">
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="text-muted metric-label">Ingresos Conciliados</span>
+              <i class="bi bi-arrow-down-left-circle-fill text-success fs-5" aria-hidden="true"></i>
+            </div>
+            <div class="metric-value text-dark mb-1">Bs {{ Number(saldoData.total_ingresos || 0).toFixed(2) }}</div>
+          </div>
+          <div class="text-muted metric-desc">Aportes docentes por planilla DAF</div>
         </div>
       </div>
 
       <div class="col-12 col-sm-6 col-xl">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
-          <small class="text-muted fw-semibold">Egresos Ejecutados:</small>
-          <div class="fs-4 fw-bold text-dark">Bs {{ Number(saldoData.total_egresos_ejecutados || 0).toFixed(2) }}</div>
-          <small class="text-muted">Gastos ya ejecutados por Hacienda</small>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-danger border-4 h-100 d-flex flex-column justify-content-between metric-card">
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="text-muted metric-label">Egresos Ejecutados</span>
+              <i class="bi bi-arrow-up-right-circle-fill text-danger fs-5" aria-hidden="true"></i>
+            </div>
+            <div class="metric-value text-dark mb-1">Bs {{ Number(saldoData.total_egresos_ejecutados || 0).toFixed(2) }}</div>
+          </div>
+          <div class="text-muted metric-desc">Gastos desembolsados por Hacienda</div>
         </div>
       </div>
 
       <div class="col-12 col-sm-6 col-xl">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white h-100">
-          <small class="text-white fw-semibold">Saldo Disponible:</small>
-          <div class="fs-3 fw-bold text-white">Bs {{ Number(saldoData.saldo_disponible || 0).toFixed(2) }}</div>
-          <small class="text-white">Fondo institucional en caja/banco</small>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white border-start border-4 border-info h-100 d-flex flex-column justify-content-between metric-card">
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="text-white text-opacity-75 metric-label">Saldo Disponible</span>
+              <i class="bi bi-wallet2 text-info fs-5" aria-hidden="true"></i>
+            </div>
+            <div class="metric-value text-white mb-1">Bs {{ Number(saldoData.saldo_disponible || 0).toFixed(2) }}</div>
+          </div>
+          <div class="text-white text-opacity-75 metric-desc">Fondo institucional en caja/banco</div>
         </div>
       </div>
 
       <div class="col-12 col-sm-6 col-xl">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-info border-4 h-100">
-          <small class="text-muted fw-semibold">Comprometido (autorizado, sin ejecutar):</small>
-          <div class="fs-4 fw-bold text-dark">Bs {{ Number(saldoData.saldo_comprometido || 0).toFixed(2) }}</div>
-          <small class="text-muted">El saldo baja cuando Hacienda ejecuta el gasto.</small>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-info border-4 h-100 d-flex flex-column justify-content-between metric-card">
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="text-muted metric-label">Comprometido</span>
+              <i class="bi bi-clock-history text-info fs-5" aria-hidden="true"></i>
+            </div>
+            <div class="metric-value text-dark mb-1">Bs {{ Number(saldoData.saldo_comprometido || 0).toFixed(2) }}</div>
+          </div>
+          <div class="text-muted metric-desc">Autorizado (baja al ejecutar gasto)</div>
         </div>
       </div>
 
       <div class="col-12 col-sm-6 col-xl">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4 h-100">
-          <small class="text-muted fw-semibold">En Espera de Autorización:</small>
-          <div class="fs-4 fw-bold text-warning-dark">Bs {{ Number(saldoData.egresos_pendientes_monto || 0).toFixed(2) }}</div>
-          <small class="text-muted">{{ saldoData.egresos_pendientes_cantidad || 0 }} {{ Number(saldoData.egresos_pendientes_cantidad || 0) === 1 ? 'solicitud pendiente' : 'solicitudes pendientes' }}</small>
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4 h-100 d-flex flex-column justify-content-between metric-card">
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="text-muted metric-label">Por Autorizar</span>
+              <i class="bi bi-hourglass-split text-warning fs-5" aria-hidden="true"></i>
+            </div>
+            <div class="metric-value text-warning-dark mb-1">Bs {{ Number(saldoData.egresos_pendientes_monto || 0).toFixed(2) }}</div>
+          </div>
+          <div class="text-muted metric-desc">{{ saldoData.egresos_pendientes_cantidad || 0 }} {{ Number(saldoData.egresos_pendientes_cantidad || 0) === 1 ? 'solicitud pendiente' : 'solicitudes pendientes' }}</div>
         </div>
       </div>
     </div>
@@ -660,8 +685,28 @@ onMounted(() => {
 .badge {
   font-size: 0.875rem !important;
 }
-.small, small {
-  font-size: 1rem;
+.metric-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  min-height: 124px;
+}
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+}
+.metric-label {
+  font-size: 0.76rem;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.metric-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.metric-desc {
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 </style>
 
