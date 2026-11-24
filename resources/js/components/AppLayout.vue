@@ -485,26 +485,35 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-header {
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  position: relative;
   flex-shrink: 0;
+  text-align: center;
 }
 
 .brand-box {
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 
 .sidebar-logo {
-  max-width: 120px;
+  max-width: 130px;
   height: auto;
   display: block;
+  margin: 0 auto;
 }
 
 .btn-close-sidebar {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   background: none;
   border: none;
   color: var(--color-muted);
