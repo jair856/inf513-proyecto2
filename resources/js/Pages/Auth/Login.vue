@@ -16,14 +16,20 @@
     </div>
 
     <!-- NAVEGACIÓN PRINCIPAL (NAVBAR STICKY) -->
-    <header class="navbar navbar-expand-lg navbar-dark bg-navy sticky-top shadow-sm py-2">
+    <header class="navbar navbar-expand-lg navbar-dark bg-navy sticky-top shadow-sm py-1">
       <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="#inicio">
-          <div>
-            <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 2px; font-size: 1.4rem;">
+        <a class="navbar-brand d-flex align-items-center gap-2 me-lg-3 text-nowrap" href="#inicio">
+          <img
+            :src="logoUrl"
+            alt="Logo AUP"
+            class="rounded bg-white p-1 shadow-sm flex-shrink-0"
+            style="height: 38px; width: 38px; object-fit: contain;"
+          />
+          <div class="d-flex flex-column justify-content-center">
+            <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 1.5px; font-size: 1.25rem; line-height: 1.1;">
               <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
             </div>
-            <div class="text-white-75" style="font-size: 0.72rem; line-height: 1;">
+            <div class="text-white-75 d-none d-sm-block" style="font-size: 0.68rem; line-height: 1;">
               Asociación Universitaria de Profesores — FICH
             </div>
           </div>
@@ -31,43 +37,44 @@
 
         <!-- Botón Toggle Móvil -->
         <button
-          class="navbar-toggler border-0"
+          class="navbar-toggler border-0 py-1 px-2"
           type="button"
           @click="menuAbierto = !menuAbierto"
           aria-label="Abrir menú"
         >
-          <i class="bi" :class="menuAbierto ? 'bi-x-lg' : 'bi-list'" style="font-size: 1.5rem;" aria-hidden="true"></i>
+          <i class="bi" :class="menuAbierto ? 'bi-x-lg' : 'bi-list'" style="font-size: 1.4rem;" aria-hidden="true"></i>
         </button>
 
         <!-- Enlaces de Navegación -->
         <div class="collapse navbar-collapse" :class="{ show: menuAbierto }">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
             <li class="nav-item">
-              <a class="nav-link text-white-75" href="#inicio" @click="menuAbierto = false">Inicio</a>
+              <a class="nav-link text-white-75 text-nowrap" href="#inicio" @click="menuAbierto = false">Inicio</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-white-75" href="#presidencia" @click="menuAbierto = false">Presidencia</a>
+              <a class="nav-link text-white-75 text-nowrap" href="#presidencia" @click="menuAbierto = false">Presidencia</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-white-75" href="#mision-vision" @click="menuAbierto = false">Misión y Visión</a>
+              <a class="nav-link text-white-75 text-nowrap" href="#mision-vision" @click="menuAbierto = false">Misión y Visión</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-white-75" href="#noticias" @click="menuAbierto = false">Noticias y Avisos</a>
+              <a class="nav-link text-white-75 text-nowrap" href="#noticias" @click="menuAbierto = false">Noticias y Avisos</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-white-75" href="#actividades" @click="menuAbierto = false">Actividades</a>
+              <a class="nav-link text-white-75 text-nowrap" href="#actividades" @click="menuAbierto = false">Actividades</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-white-75" href="#contacto" @click="menuAbierto = false">Contacto</a>
+              <a class="nav-link text-white-75 text-nowrap" href="#contacto" @click="menuAbierto = false">Contacto</a>
             </li>
             <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
               <a
-                class="btn btn-aup-primary btn-sm fw-bold px-3 py-2 text-white shadow-sm d-flex align-items-center gap-1"
+                class="btn btn-aup-primary btn-sm fw-bold px-3 py-2 text-white shadow-sm d-inline-flex align-items-center justify-content-center text-nowrap"
                 href="#acceso"
                 @click="menuAbierto = false"
-                style="min-height: 44px;"
+                style="min-height: 38px; font-size: 0.9rem;"
               >
-                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Acceso al Sistema
+                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+                <span>Acceso al Sistema</span>
               </a>
             </li>
           </ul>
@@ -709,14 +716,17 @@ const handleLogin = async () => {
 .navbar {
   background-color: #0a1b38 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 0.35rem !important;
+  padding-bottom: 0.35rem !important;
 }
 
 .navbar-nav .nav-link {
   color: #ffffff !important;
   font-weight: 600 !important;
-  font-size: 0.95rem;
-  padding: 0.5rem 0.85rem !important;
+  font-size: 0.88rem;
+  padding: 0.35rem 0.55rem !important;
   opacity: 0.9;
+  white-space: nowrap !important;
 }
 
 .navbar-nav .nav-link:hover {
