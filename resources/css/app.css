@@ -355,6 +355,19 @@ table.aup-table tbody tr:last-child td { border-bottom: none; }
 .form-control.is-invalid:focus, .form-select.is-invalid:focus { box-shadow: 0 0 0 3px var(--color-danger-bg); }
 .invalid-feedback { font-size: var(--text-sm); color: var(--color-danger); margin-top: 5px; }
 
+/* =============================================
+   INPUTS NUMBER (Desactivar flechas / spinners)
+   ============================================= */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 .input-group { position: relative; }
 .input-group .form-control { padding-left: 42px; }
 .input-group .input-icon {

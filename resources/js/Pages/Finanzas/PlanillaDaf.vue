@@ -11,7 +11,7 @@
         <select class="form-select form-select-sm" aria-label="Mes de la planilla" v-model="mesSeleccionado" @change="cargarDatosMes">
           <option v-for="(nombre, idx) in meses" :key="idx" :value="idx + 1">{{ nombre }}</option>
         </select>
-        <input type="number" class="form-control form-control-sm" aria-label="Gestión de la planilla" style="width: 90px;" v-model="gestionSeleccionada" @change="cargarDatosMes" />
+        <input type="number" class="form-control form-control-sm text-center" aria-label="Gestión de la planilla" placeholder="Gestión" style="width: 90px;" v-model="gestionSeleccionada" @change="cargarDatosMes" />
 
         <button
           v-if="!estadoMesData.esta_cerrado && canManagePlanilla"

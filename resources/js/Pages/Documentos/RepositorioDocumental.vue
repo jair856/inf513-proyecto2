@@ -43,9 +43,9 @@
           <div class="col-md-2">
             <input
               type="number"
-              class="form-control form-control-sm"
+              class="form-control form-control-sm text-center"
               aria-label="Filtrar por gestión"
-              placeholder="Gestión (ej. 2026)"
+              placeholder="Gestión"
               v-model="filtroGestion"
               @change="fetchDocumentos"
             />
@@ -195,7 +195,7 @@
             </div>
             <div class="col-md-6">
               <label for="repositorio-gestion" class="form-label small fw-semibold">Gestión *</label>
-              <input id="repositorio-gestion" type="number" class="form-control form-control-sm" v-model="formDoc.gestion" required />
+              <input id="repositorio-gestion" type="number" class="form-control form-control-sm text-center" placeholder="Gestión" v-model="formDoc.gestion" required />
             </div>
           </div>
 
