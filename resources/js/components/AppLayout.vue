@@ -28,27 +28,6 @@
         </button>
       </div>
 
-      <!-- Bloque usuario y cambio de cargo (visible en todos los tamaños) -->
-      <div class="sidebar-user-block">
-        <div class="sidebar-user-info">
-          <div class="user-avatar-sidebar">{{ userInitial }}</div>
-          <div class="user-details">
-            <div class="user-name">{{ auth.user?.name }}</div>
-            <div class="user-cargo">{{ cargoLabel(auth.user?.cargo) }}</div>
-          </div>
-        </div>
-        <button
-          v-if="auth.hasDirectivaRole"
-          type="button"
-          class="btn-switch-role"
-          :title="auth.isDocenteAfiliado ? 'Cambiar a ' + cargoLabel(auth.user?.cargo_institucional) : 'Cambiar a Docente Afiliado'"
-          @click="cambiarRolActivo"
-        >
-          <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-          <span>{{ auth.isDocenteAfiliado ? cargoLabel(auth.user?.cargo_institucional) : 'Modo Docente' }}</span>
-        </button>
-      </div>
-
       <!-- Menú de Navegación por Rol -->
       <nav class="sidebar-nav">
         <!-- ROL: PRESIDENTE -->
@@ -207,7 +186,19 @@
         </div>
 
         <!-- Acciones Rápidas Superior -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+          <!-- Botón de Cambio de Cargo / Modo Docente (si es Directiva) -->
+          <button
+            v-if="auth.hasDirectivaRole"
+            type="button"
+            class="btn-topbar-role"
+            :title="auth.isDocenteAfiliado ? 'Cambiar a ' + cargoLabel(auth.user?.cargo_institucional) : 'Cambiar a Docente Afiliado'"
+            @click="cambiarRolActivo"
+          >
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">{{ auth.isDocenteAfiliado ? cargoLabel(auth.user?.cargo_institucional) : 'Modo Docente' }}</span>
+          </button>
+
           <!-- Campana de Notificaciones (SRV-02) -->
           <div class="position-relative">
             <!-- Backdrop invisible para cerrar al hacer clic afuera -->
@@ -275,10 +266,18 @@
             </div>
           </div>
 
-          <!-- Avatar -->
-          <div class="d-flex align-items-center border-start ps-2">
-            <div class="user-avatar-circle small-avatar">
+          <!-- Perfil de Usuario en Topbar: Avatar + Nombre + Cargo -->
+          <div class="d-flex align-items-center gap-2 border-start ps-2 ps-sm-3">
+            <div class="user-avatar-circle small-avatar flex-shrink-0">
               {{ userInitial }}
+            </div>
+            <div class="d-none d-sm-flex flex-column justify-content-center text-start" style="line-height: 1.2;">
+              <span class="fw-bold text-dark text-truncate" style="font-size: 0.88rem; max-width: 180px;">
+                {{ auth.user?.name }}
+              </span>
+              <span class="text-muted" style="font-size: 0.76rem;">
+                {{ cargoLabel(auth.user?.cargo) }}
+              </span>
             </div>
           </div>
         </div>
@@ -534,81 +533,29 @@ onBeforeUnmount(() => {
   color: var(--color-text);
 }
 
-/* Bloque usuario y cambio de cargo */
-.sidebar-user-block {
-  flex-shrink: 0;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg);
-}
-
-.sidebar-user-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.user-avatar-sidebar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-info-bg);
-  border: 1.5px solid var(--color-border);
-  color: var(--color-primary);
-  font-weight: 700;
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.user-details {
-  flex: 1;
-  overflow: hidden;
-}
-
-.user-name {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.3;
-}
-
-.user-cargo {
-  font-size: 1rem;
-  color: var(--color-muted);
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.btn-switch-role {
-  display: flex;
+/* Botón de cambio de rol en la barra superior */
+.btn-topbar-role {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: 100%;
-  min-height: var(--control-h);
-  padding: 8px 10px;
+  min-height: 34px;
+  padding: 5px 12px;
   background: var(--color-info-bg);
   border: 1.5px solid var(--color-primary);
-  border-radius: 8px;
+  border-radius: 20px;
   color: var(--color-primary);
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  white-space: nowrap;
+  transition: all 0.15s ease;
 }
 
-.btn-switch-role:hover {
+.btn-topbar-role:hover {
   background: var(--color-primary);
   color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 68, 238, 0.25);
 }
 
 /* NAV */
