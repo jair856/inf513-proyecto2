@@ -2,14 +2,15 @@
   <div class="landing-page" id="inicio">
     <!-- BARRA SUPERIOR INSTITUCIONAL (TOPBAR) -->
     <div class="topbar-institutional text-white py-1 d-none d-md-block">
-      <div class="container d-flex justify-content-between align-items-center text-xs">
+      <div class="container d-flex justify-content-between align-items-center" style="font-size: 0.85rem;">
         <div class="d-flex align-items-center gap-3">
-          <span><i class="bi bi-geo-alt-fill text-gold me-1"></i>Campus FICH - Camiri, Santa Cruz, Bolivia</span>
-          <span><i class="bi bi-envelope-fill text-gold me-1"></i>contacto@aupfich.org</span>
-          <span><i class="bi bi-telephone-fill text-gold me-1"></i>+591 70891234</span>
+          <span><i class="bi bi-geo-alt-fill text-aup-red me-1" aria-hidden="true"></i>Campus FICH - Camiri, Santa Cruz, Bolivia</span>
+          <span><i class="bi bi-envelope-fill text-aup-blue me-1" aria-hidden="true"></i>contacto@aupfich.org</span>
+          <span><i class="bi bi-telephone-fill text-aup-green me-1" aria-hidden="true"></i>+591 70891234</span>
         </div>
-        <div class="d-flex align-items-center gap-3">
-          <span class="badge bg-gold text-navy fw-bold px-2 py-1">UAGRM</span>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-white text-navy fw-bold px-2 py-1 shadow-sm">UAGRM</span>
+          <span class="badge bg-aup-blue text-white fw-semibold px-2 py-1">FICH</span>
         </div>
       </div>
     </div>
@@ -18,12 +19,16 @@
     <header class="navbar navbar-expand-lg navbar-dark bg-navy sticky-top shadow-sm py-2">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="#inicio">
-          <div class="brand-logo-shield">
-            <i class="bi bi-mortarboard-fill text-gold fs-4"></i>
-          </div>
+          <img
+            :src="logoUrl"
+            alt="Logo AUP"
+            class="brand-logo-img rounded bg-white p-1 shadow-sm"
+          />
           <div>
-            <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 2px; font-size: 1.35rem;">AUPFICH</div>
-            <div class="brand-subtitle text-gold-light" style="font-size: 0.68rem; line-height: 1;">
+            <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 2px; font-size: 1.35rem;">
+              <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
+            </div>
+            <div class="text-white-75" style="font-size: 0.72rem; line-height: 1;">
               Asociación Universitaria de Profesores — FICH
             </div>
           </div>
@@ -36,7 +41,7 @@
           @click="menuAbierto = !menuAbierto"
           aria-label="Abrir menú"
         >
-          <i class="bi" :class="menuAbierto ? 'bi-x-lg' : 'bi-list'" style="font-size: 1.5rem;"></i>
+          <i class="bi" :class="menuAbierto ? 'bi-x-lg' : 'bi-list'" style="font-size: 1.5rem;" aria-hidden="true"></i>
         </button>
 
         <!-- Enlaces de Navegación -->
@@ -61,8 +66,13 @@
               <a class="nav-link text-white-75" href="#contacto" @click="menuAbierto = false">Contacto</a>
             </li>
             <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-              <a class="btn btn-gold btn-sm fw-bold px-3 py-2 text-navy shadow-sm d-flex align-items-center gap-1" href="#acceso" @click="menuAbierto = false">
-                <i class="bi bi-box-arrow-in-right"></i> Acceso al Sistema
+              <a
+                class="btn btn-aup-primary btn-sm fw-bold px-3 py-2 text-white shadow-sm d-flex align-items-center gap-1"
+                href="#acceso"
+                @click="menuAbierto = false"
+                style="min-height: 44px;"
+              >
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Acceso al Sistema
               </a>
             </li>
           </ul>
@@ -77,12 +87,12 @@
           <!-- Columna Izquierda: Mensaje y Presentación -->
           <div class="col-lg-7 text-white">
             <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill badge-hero mb-3">
-              <i class="bi bi-patch-check-fill text-gold fs-6"></i>
-              <span class="text-xs fw-bold text-gold">Portal Oficial Institucional & Gremial</span>
+              <i class="bi bi-patch-check-fill text-aup-blue" aria-hidden="true"></i>
+              <span class="fw-bold text-white" style="font-size: 0.85rem;">Portal Oficial Institucional & Gremial</span>
             </div>
 
             <h1 class="display-5 fw-bold mb-3 text-white hero-title" style="line-height: 1.2;">
-              Asociación Universitaria de Profesores de la <span class="text-gold-highlight">Facultad Integral del Chaco</span>
+              Asociación Universitaria de Profesores de la <span class="text-highlight-chaco">Facultad Integral del Chaco</span>
             </h1>
 
             <p class="lead hero-lead mb-4">
@@ -92,23 +102,23 @@
             <!-- 2 Puntos Clave de la Asociación -->
             <div class="row g-3 mb-4">
               <div class="col-sm-6">
-                <div class="p-3 rounded-3 hero-feature-box h-100">
+                <div class="p-3 rounded-3 hero-feature-box h-100 border-start border-4 border-success">
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <i class="bi bi-shield-check text-gold fs-5"></i>
+                    <i class="bi bi-shield-check text-aup-green fs-5" aria-hidden="true"></i>
                     <h6 class="fw-bold mb-0 text-white">Transparencia DAF</h6>
                   </div>
-                  <p class="small hero-feature-desc mb-0">
-                    Conciliación mensual de planillas de aportes y estado de cuenta al día.
+                  <p class="hero-feature-desc mb-0">
+                    Conciliación mensual de planillas de aportes y estado de cuenta docente al día.
                   </p>
                 </div>
               </div>
               <div class="col-sm-6">
-                <div class="p-3 rounded-3 hero-feature-box h-100">
+                <div class="p-3 rounded-3 hero-feature-box h-100 border-start border-4 border-primary">
                   <div class="d-flex align-items-center gap-2 mb-1">
-                    <i class="bi bi-chat-left-text text-gold fs-5"></i>
-                    <h6 class="fw-bold mb-0 text-white">Buzón de Mensajes</h6>
+                    <i class="bi bi-chat-left-text text-aup-blue fs-5" aria-hidden="true"></i>
+                    <h6 class="fw-bold mb-0 text-white">Buzón Docente</h6>
                   </div>
-                  <p class="small hero-feature-desc mb-0">
+                  <p class="hero-feature-desc mb-0">
                     Envía sugerencias, reclamos o felicitaciones y recibe respuesta de la directiva.
                   </p>
                 </div>
@@ -117,11 +127,11 @@
 
             <!-- Botones de Acción Rápida -->
             <div class="d-flex flex-wrap gap-2">
-              <a href="#acceso" class="btn btn-gold fw-bold px-4 py-2 text-navy shadow">
-                <i class="bi bi-person-fill-lock me-1"></i> Iniciar Sesión
+              <a href="#acceso" class="btn btn-aup-primary fw-bold px-4 py-2 text-white shadow" style="min-height: 48px;">
+                <i class="bi bi-person-fill-lock me-1" aria-hidden="true"></i> Iniciar Sesión
               </a>
-              <a href="#mision-vision" class="btn btn-outline-light px-3 py-2 fw-semibold">
-                <i class="bi bi-info-circle me-1"></i> Conoce AUPFICH
+              <a href="#mision-vision" class="btn btn-outline-light px-3 py-2 fw-semibold" style="min-height: 48px;">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i> Conoce AUPFICH
               </a>
             </div>
           </div>
@@ -129,14 +139,16 @@
           <!-- Columna Derecha: Tarjeta de Login (Acceso al Sistema) -->
           <div class="col-lg-5" id="acceso">
             <div class="card shadow-2xl border-0 login-card mx-auto">
-              <!-- Encabezado de la Tarjeta Centrado -->
-              <div class="card-header bg-navy text-white text-center py-4 px-3 border-0">
-                <div class="d-inline-flex p-2 rounded-circle bg-white-10 mb-2">
-                  <i class="bi bi-shield-lock-fill text-gold fs-3"></i>
+              <!-- Encabezado de la Tarjeta con el Logo Oficial -->
+              <div class="card-header login-card-header text-white text-center py-4 px-3 border-0">
+                <div class="d-inline-flex p-1 rounded-circle bg-white shadow-sm mb-2" style="width: 76px; height: 76px;">
+                  <img :src="logoUrl" alt="AUP Logo" style="width: 100%; height: 100%; object-fit: contain;" />
                 </div>
-                <h3 class="fw-bold text-white mb-1" style="letter-spacing: 2px;">AUPFICH</h3>
-                <div class="text-gold-light px-2" style="font-size: 0.78rem; line-height: 1.3; font-weight: 500;">
-                  (Facultad Integral del Chaco - UAGRM)
+                <h3 class="fw-bold text-white mb-1" style="letter-spacing: 2px;">
+                  <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
+                </h3>
+                <div class="text-white-75 px-2" style="font-size: 0.85rem; line-height: 1.3; font-weight: 500;">
+                  Facultad Integral del Chaco — UAGRM
                 </div>
               </div>
 
@@ -144,67 +156,85 @@
               <div class="card-body p-4 p-md-4">
                 <h5 class="fw-bold text-center text-dark mb-3">Acceso al Sistema</h5>
 
+                <!-- Aviso de sesión expirada por inactividad -->
+                <div v-if="avisoSesion" class="alert alert-info py-2 small mb-3 d-flex align-items-center" role="alert">
+                  <i class="bi bi-info-circle-fill me-2 fs-5 flex-shrink-0" aria-hidden="true"></i>
+                  <div>{{ avisoSesion }}</div>
+                </div>
+
                 <!-- Mensaje de Error en caso de credenciales inválidas -->
-                <div v-if="error" class="alert alert-danger py-2 small mb-3 d-flex align-items-center">
-                  <i class="bi bi-exclamation-circle-fill me-2 fs-5"></i>
+                <div v-if="error" class="alert alert-danger py-2 small mb-3 d-flex align-items-center" role="alert">
+                  <i class="bi bi-exclamation-circle-fill me-2 fs-5 flex-shrink-0" aria-hidden="true"></i>
                   <div>{{ error }}</div>
                 </div>
 
                 <form @submit.prevent="handleLogin">
                   <!-- Campo Código -->
                   <div class="mb-3">
-                    <label for="login-codigo" class="form-label small fw-semibold text-secondary">
+                    <label for="login-codigo" class="form-label fw-semibold text-secondary" style="font-size: 0.95rem;">
                       Código:
                     </label>
                     <div class="input-group">
-                      <span class="input-group-text bg-white"><i class="bi bi-person-badge text-muted"></i></span>
+                      <span class="input-group-text bg-white"><i class="bi bi-person-badge text-muted" aria-hidden="true"></i></span>
                       <input
                         id="login-codigo"
                         type="text"
                         class="form-control font-monospace"
                         v-model="codigo"
-                        autocomplete="off"
+                        autocomplete="username"
+                        inputmode="text"
                         required
                         autofocus
-                        placeholder="Ej: 8590 o SG-01"
+                        placeholder="Ej: 10001 o SG-01"
                         :disabled="loading"
+                        style="min-height: 48px; font-size: 1rem;"
                       />
                     </div>
                   </div>
 
                   <!-- Campo Contraseña -->
                   <div class="mb-4">
-                    <label for="login-password" class="form-label small fw-semibold text-secondary">Contraseña (CI):</label>
+                    <label for="login-password" class="form-label fw-semibold text-secondary" style="font-size: 0.95rem;">
+                      Contraseña (CI):
+                    </label>
                     <div class="input-group">
-                      <span class="input-group-text bg-white"><i class="bi bi-lock text-muted"></i></span>
+                      <span class="input-group-text bg-white"><i class="bi bi-lock text-muted" aria-hidden="true"></i></span>
                       <input
                         id="login-password"
                         :type="showPassword ? 'text' : 'password'"
                         class="form-control"
                         v-model="password"
+                        autocomplete="current-password"
                         required
-                        placeholder="Ingresa tu CI"
+                        placeholder="Ingresa tu número de CI"
                         :disabled="loading"
+                        style="min-height: 48px; font-size: 1rem;"
                       />
                       <button
                         type="button"
-                        class="btn btn-outline-secondary"
+                        class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
                         @click="showPassword = !showPassword"
                         tabindex="-1"
-                        title="Mostrar u ocultar contraseña"
+                        aria-label="Mostrar u ocultar contraseña"
+                        style="min-height: 48px; min-width: 48px;"
                       >
-                        <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                        <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" aria-hidden="true"></i>
                       </button>
                     </div>
-                    <div class="form-text small text-muted">
-                      Tu contraseña inicial es tu CI.
+                    <div class="form-text text-muted mt-2" style="font-size: 0.88rem;">
+                      Tu contraseña inicial es tu número de Carnet de Identidad (CI).
                     </div>
                   </div>
 
                   <!-- Botón de Ingreso -->
-                  <button type="submit" class="btn btn-navy w-100 py-2 fw-semibold shadow-sm" :disabled="loading">
-                    <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
-                    <span>Ingresar al Sistema</span>
+                  <button
+                    type="submit"
+                    class="btn btn-aup-primary w-100 py-2 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2"
+                    :disabled="loading"
+                    style="min-height: 48px; font-size: 1.05rem;"
+                  >
+                    <span v-if="loading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    <span>{{ loading ? 'Verificando...' : 'Ingresar al Sistema' }}</span>
                   </button>
                 </form>
               </div>
@@ -217,30 +247,30 @@
     <!-- SECCIÓN: MENSAJE DE LA PRESIDENCIA -->
     <section class="py-5 bg-white border-bottom" id="presidencia">
       <div class="container py-3">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-light border-start border-4 border-primary">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-light border-start border-4 border-aup-blue">
           <div class="card-body p-4 p-md-5">
             <div class="row align-items-center g-4">
               <div class="col-md-3 text-center">
-                <div class="d-inline-flex align-items-center justify-content-center bg-navy text-gold rounded-circle shadow mb-3" style="width: 100px; height: 100px;">
-                  <i class="bi bi-award-fill fs-1 text-gold"></i>
+                <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow p-2 mb-3" style="width: 100px; height: 100px;">
+                  <img :src="logoUrl" alt="Emblema AUP" style="width: 85px; height: 85px; object-fit: contain;" />
                 </div>
                 <h5 class="fw-bold text-navy mb-0">Mesa Directiva</h5>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 text-xs mt-1">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 mt-1" style="font-size: 0.8rem;">
                   Presidencia AUPFICH
                 </span>
-                <p class="small text-muted mt-2 mb-0">Gestión 2024 - 2026</p>
+                <p class="text-muted mt-2 mb-0" style="font-size: 0.88rem;">Gestión 2024 - 2026</p>
               </div>
               <div class="col-md-9">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                  <i class="bi bi-chat-quote-fill text-gold fs-3"></i>
+                  <i class="bi bi-chat-quote-fill text-aup-blue fs-3" aria-hidden="true"></i>
                   <h4 class="fw-bold text-navy mb-0">Mensaje de la Presidencia</h4>
                 </div>
                 <blockquote class="text-secondary fst-italic mb-3" style="font-size: 1.05rem; line-height: 1.7;">
                   "Estimados colegas docentes de la Facultad Integral del Chaco: Nuestra asociación asume con firme convicción el compromiso de la modernización, la transparencia gremial y la rendición de cuentas. Ponemos a disposición de todo el profesorado esta plataforma para garantizar el seguimiento oportuno de aportes DAF, la gestión documental institucional y la atención integral a nuestras demandas docentes. Sigamos consolidando la unidad y la dignidad docente en nuestra querida facultad."
                 </blockquote>
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                  <span class="fw-semibold text-navy small">Arq. Carlos Mendoza / Presidencia AUPFICH</span>
-                  <span class="text-muted text-xs"><i class="bi bi-shield-check text-success me-1"></i>Compromiso Institucional y Gremial</span>
+                  <span class="fw-semibold text-navy" style="font-size: 0.95rem;">Arq. Carlos Mendoza / Presidencia AUPFICH</span>
+                  <span class="text-muted" style="font-size: 0.85rem;"><i class="bi bi-shield-check text-success me-1" aria-hidden="true"></i>Compromiso Institucional y Gremial</span>
                 </div>
               </div>
             </div>
@@ -249,57 +279,57 @@
       </div>
     </section>
 
-    <!-- SECCIÓN: MISIÓN, VISIÓN Y OBJETIVOS -->
+    <!-- SECCIÓN: MISIÓN, VISIÓN Y OBJETIVOS (Inspirada en los 3 colores del logo: Azul, Rojo y Verde) -->
     <section class="py-5 bg-light" id="mision-vision">
       <div class="container py-3">
         <div class="text-center mb-5">
-          <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill text-xs fw-semibold mb-2">
+          <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2" style="font-size: 0.85rem;">
             Identidad Institucional
           </span>
           <h2 class="fw-bold text-navy">Misión, Visión y Objetivos</h2>
-          <p class="text-muted small mx-auto" style="max-width: 650px;">
+          <p class="text-muted mx-auto" style="max-width: 650px; font-size: 0.95rem;">
             Fundamentos y propósitos que guían el accionar de la Asociación Universitaria de Profesores de la Facultad Integral del Chaco.
           </p>
         </div>
 
         <div class="row g-4">
-          <!-- Misión -->
+          <!-- Misión (Azul AUP: Representación y Dignidad) -->
           <div class="col-lg-4 col-md-6">
-            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-lift">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-lift border-top border-4 border-aup-blue">
               <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-3 p-3 mb-3" style="width: 54px; height: 54px;">
-                <i class="bi bi-bullseye fs-3"></i>
+                <i class="bi bi-bullseye fs-3" aria-hidden="true"></i>
               </div>
               <h4 class="fw-bold text-navy mb-2">Nuestra Misión</h4>
-              <p class="text-secondary small mb-0" style="line-height: 1.65;">
-                Representar, defender y promover el bienestar integral, los derechos laborales, gremiales y académicos de los profesores de la Facultad Integral del Chaco (UAGRM), velando por condiciones laborales dignas, excelencia pedagógica y solidaridad gremial permanente.
+              <p class="text-secondary mb-0" style="font-size: 0.92rem; line-height: 1.65;">
+                Representar, defender y promover el bienestar integral, los derechos laborales, gremiales y académicos de los profesores de la Facultad Integral del Chaco (UAGRM), velando por condiciones laborales dignas, excelencia pedagógica y solidaridad permanente.
               </p>
             </div>
           </div>
 
-          <!-- Visión -->
+          <!-- Visión (Rojo AUP: Liderazgo y Vanguardia) -->
           <div class="col-lg-4 col-md-6">
-            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-lift">
-              <div class="d-inline-flex align-items-center justify-content-center bg-warning-subtle text-warning-emphasis rounded-3 p-3 mb-3" style="width: 54px; height: 54px;">
-                <i class="bi bi-eye-fill fs-3 text-warning"></i>
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-lift border-top border-4 border-aup-red">
+              <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-3 p-3 mb-3" style="width: 54px; height: 54px;">
+                <i class="bi bi-eye-fill fs-3" aria-hidden="true"></i>
               </div>
               <h4 class="fw-bold text-navy mb-2">Nuestra Visión</h4>
-              <p class="text-secondary small mb-0" style="line-height: 1.65;">
-                Consolidarse como una asociación gremial referente, transparente y participativa en el sistema universitario nacional, reconocida por su solvencia ética, el liderazgo gremial de vanguardia y la modernización tecnológica al servicio del docente universitario.
+              <p class="text-secondary mb-0" style="font-size: 0.92rem; line-height: 1.65;">
+                Consolidarse como una asociación gremial referente, transparente y participativa en el sistema universitario nacional, reconocida por su solvencia ética, el liderazgo gremial de vanguardia y la modernización tecnológica al servicio del profesorado.
               </p>
             </div>
           </div>
 
-          <!-- Objetivos -->
+          <!-- Objetivos (Verde AUP: Transparencia y Bienestar) -->
           <div class="col-lg-4 col-md-12">
-            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-lift">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-lift border-top border-4 border-aup-green">
               <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success rounded-3 p-3 mb-3" style="width: 54px; height: 54px;">
-                <i class="bi bi-check2-circle fs-3"></i>
+                <i class="bi bi-check2-circle fs-3" aria-hidden="true"></i>
               </div>
               <h4 class="fw-bold text-navy mb-2">Objetivos Estratégicos</h4>
-              <ul class="text-secondary small ps-3 mb-0" style="line-height: 1.65;">
+              <ul class="text-secondary ps-3 mb-0" style="font-size: 0.92rem; line-height: 1.65;">
                 <li class="mb-1">Garantizar la conciliación mensual de aportes retenidos por la DAF con total transparencia.</li>
                 <li class="mb-1">Promover la digitalización y el acceso ágil a la documentación gremial institucional.</li>
-                <li class="mb-1">Atender con agilidad las sugerencias, reclamos y felicitaciones del claustro docente mediante el Buzón de Mensajes.</li>
+                <li class="mb-1">Atender con agilidad las sugerencias y demandas del claustro mediante el Buzón de Mensajes.</li>
                 <li>Defender la estabilidad laboral y la autonomía universitaria.</li>
               </ul>
             </div>
@@ -313,13 +343,13 @@
       <div class="container py-3">
         <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
           <div>
-            <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill text-xs fw-semibold mb-2">
+            <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-semibold mb-2" style="font-size: 0.85rem;">
               Comunicación Institucional
             </span>
             <h2 class="fw-bold text-navy mb-0">Noticias y Avisos Importantes</h2>
           </div>
-          <a href="#contacto" class="text-primary small fw-semibold text-decoration-none">
-            Ver canales de difusión oficial <i class="bi bi-arrow-right"></i>
+          <a href="#contacto" class="text-primary fw-semibold text-decoration-none" style="font-size: 0.95rem;">
+            Ver canales de difusión oficial <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </a>
         </div>
 
@@ -329,15 +359,15 @@
             <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden border-top border-4 border-danger">
               <div class="card-body p-4 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="badge bg-danger text-white text-xs">Aviso Urgente</span>
-                  <span class="text-muted text-xs"><i class="bi bi-calendar3 me-1"></i>18 Nov 2026</span>
+                  <span class="badge bg-danger text-white">Aviso Gremial</span>
+                  <span class="text-muted" style="font-size: 0.85rem;"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Noviembre 2026</span>
                 </div>
                 <h5 class="fw-bold text-navy mb-2">Convocatoria a Asamblea General Ordinaria</h5>
-                <p class="text-muted small flex-grow-1 mb-3">
+                <p class="text-muted flex-grow-1 mb-3" style="font-size: 0.92rem;">
                   Se convoca a todos los docentes afiliados a la Asamblea General Ordinaria para la presentación y aprobación de balances financieros y proyectos de bienestar docente.
                 </p>
-                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-xs text-secondary">
-                  <span><i class="bi bi-geo-alt me-1"></i>Salón de Actos FICH</span>
+                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-secondary" style="font-size: 0.85rem;">
+                  <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Salón de Actos FICH</span>
                   <span class="fw-semibold">18:30 hrs</span>
                 </div>
               </div>
@@ -349,16 +379,16 @@
             <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden border-top border-4 border-success">
               <div class="card-body p-4 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="badge bg-success text-white text-xs">Finanzas DAF</span>
-                  <span class="text-muted text-xs"><i class="bi bi-calendar3 me-1"></i>10 Nov 2026</span>
+                  <span class="badge bg-success text-white">Finanzas DAF</span>
+                  <span class="text-muted" style="font-size: 0.85rem;"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Gestión Mensual</span>
                 </div>
                 <h5 class="fw-bold text-navy mb-2">Conciliación y Cierre de Planillas de Aportes</h5>
-                <p class="text-muted small flex-grow-1 mb-3">
-                  La Secretaría de Hacienda comunica que se ha completado la conciliación del último periodo con la DAF. Los docentes al día pueden consultar su estado en el portal.
+                <p class="text-muted flex-grow-1 mb-3" style="font-size: 0.92rem;">
+                  La Secretaría de Hacienda comunica la conciliación del periodo con la DAF. Los docentes al día pueden consultar su estado directamente en el portal.
                 </p>
-                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-xs text-secondary">
-                  <span><i class="bi bi-cash-stack me-1"></i>100 Bs / mes</span>
-                  <span class="fw-semibold text-success">Conciliado</span>
+                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-secondary" style="font-size: 0.85rem;">
+                  <span><i class="bi bi-cash-stack me-1" aria-hidden="true"></i>100 Bs / mes</span>
+                  <span class="fw-semibold text-success">Al Día</span>
                 </div>
               </div>
             </div>
@@ -369,15 +399,15 @@
             <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden border-top border-4 border-primary">
               <div class="card-body p-4 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="badge bg-primary text-white text-xs">Gestión Documental</span>
-                  <span class="text-muted text-xs"><i class="bi bi-calendar3 me-1"></i>02 Nov 2026</span>
+                  <span class="badge bg-primary text-white">Gestión Documental</span>
+                  <span class="text-muted" style="font-size: 0.85rem;"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Institucional</span>
                 </div>
                 <h5 class="fw-bold text-navy mb-2">Repositorio Digital y Resoluciones</h5>
-                <p class="text-muted small flex-grow-1 mb-3">
-                  Los docentes afiliados pueden consultar las resoluciones gremiales, actas de asambleas, reglamentos y comunicados oficiales directamente en el portal.
+                <p class="text-muted flex-grow-1 mb-3" style="font-size: 0.92rem;">
+                  Los docentes afiliados pueden consultar las resoluciones gremiales, actas de asambleas, reglamentos y comunicados oficiales en el sistema.
                 </p>
-                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-xs text-secondary">
-                  <span><i class="bi bi-folder2-open me-1"></i>Acceso Transparente</span>
+                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-secondary" style="font-size: 0.85rem;">
+                  <span><i class="bi bi-folder2-open me-1" aria-hidden="true"></i>Acceso Transparente</span>
                   <a href="#acceso" class="text-primary fw-semibold text-decoration-none">
                     Consultar en Portal
                   </a>
@@ -393,12 +423,12 @@
     <section class="py-5 bg-light" id="actividades">
       <div class="container py-3">
         <div class="text-center mb-5">
-          <span class="badge bg-warning-subtle text-warning-emphasis px-3 py-1 rounded-pill text-xs fw-semibold mb-2">
+          <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2" style="font-size: 0.85rem;">
             Agenda Institucional
           </span>
           <h2 class="fw-bold text-navy">Próximas Actividades</h2>
-          <p class="text-muted small mx-auto" style="max-width: 600px;">
-            Cronograma de reuniones, asambleas y eventos académicos de la Asociación Universitaria de Profesores.
+          <p class="text-muted mx-auto" style="max-width: 600px; font-size: 0.95rem;">
+            Cronograma de reuniones, asambleas y eventos gremiales de la Asociación Universitaria de Profesores.
           </p>
         </div>
 
@@ -408,15 +438,15 @@
             <div class="card border-0 shadow-sm rounded-3 mb-3 p-3 bg-white">
               <div class="d-flex align-items-center gap-3">
                 <div class="date-box bg-navy text-white text-center rounded-3 p-2 flex-shrink-0" style="min-width: 65px;">
-                  <span class="d-block fw-bold fs-4 text-gold" style="line-height: 1;">18</span>
-                  <span class="text-xs text-uppercase">NOV</span>
+                  <span class="d-block fw-bold fs-4 text-aup-blue" style="line-height: 1;">1</span>
+                  <span class="text-uppercase" style="font-size: 0.75rem;">Gremial</span>
                 </div>
                 <div class="flex-grow-1">
                   <h6 class="fw-bold text-navy mb-1">Asamblea General Extraordinaria de Docentes</h6>
-                  <p class="text-muted small mb-0">Presentación del balance financiero y de las resoluciones de la directiva.</p>
+                  <p class="text-muted mb-0" style="font-size: 0.88rem;">Presentación del balance financiero y resoluciones de la directiva.</p>
                 </div>
-                <div class="text-end text-muted small d-none d-sm-block">
-                  <i class="bi bi-clock me-1"></i>18:30 hrs<br>
+                <div class="text-end text-muted d-none d-sm-block" style="font-size: 0.88rem;">
+                  <i class="bi bi-clock me-1" aria-hidden="true"></i>18:30 hrs<br>
                   <span class="badge bg-light text-secondary border">Presencial</span>
                 </div>
               </div>
@@ -426,16 +456,16 @@
             <div class="card border-0 shadow-sm rounded-3 mb-3 p-3 bg-white">
               <div class="d-flex align-items-center gap-3">
                 <div class="date-box bg-navy text-white text-center rounded-3 p-2 flex-shrink-0" style="min-width: 65px;">
-                  <span class="d-block fw-bold fs-4 text-gold" style="line-height: 1;">25</span>
-                  <span class="text-xs text-uppercase">NOV</span>
+                  <span class="d-block fw-bold fs-4 text-aup-green" style="line-height: 1;">2</span>
+                  <span class="text-uppercase" style="font-size: 0.75rem;">Finanzas</span>
                 </div>
                 <div class="flex-grow-1">
                   <h6 class="fw-bold text-navy mb-1">Cierre de Planilla Mensual de Aportes</h6>
-                  <p class="text-muted small mb-0">Plazo para el cierre del mes y la validación de la planilla de aportes DAF.</p>
+                  <p class="text-muted mb-0" style="font-size: 0.88rem;">Plazo para la validación y conciliación de la planilla mensual de aportes DAF.</p>
                 </div>
-                <div class="text-end text-muted small d-none d-sm-block">
-                  <i class="bi bi-clock me-1"></i>16:00 hrs<br>
-                  <span class="badge bg-light text-secondary border">Secretaría</span>
+                <div class="text-end text-muted d-none d-sm-block" style="font-size: 0.88rem;">
+                  <i class="bi bi-clock me-1" aria-hidden="true"></i>16:00 hrs<br>
+                  <span class="badge bg-light text-secondary border">Hacienda</span>
                 </div>
               </div>
             </div>
@@ -444,16 +474,16 @@
             <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
               <div class="d-flex align-items-center gap-3">
                 <div class="date-box bg-navy text-white text-center rounded-3 p-2 flex-shrink-0" style="min-width: 65px;">
-                  <span class="d-block fw-bold fs-4 text-gold" style="line-height: 1;">05</span>
-                  <span class="text-xs text-uppercase">DIC</span>
+                  <span class="d-block fw-bold fs-4 text-aup-red" style="line-height: 1;">3</span>
+                  <span class="text-uppercase" style="font-size: 0.75rem;">Social</span>
                 </div>
                 <div class="flex-grow-1">
                   <h6 class="fw-bold text-navy mb-1">Jornada de Confraternización del Claustro Docente FICH</h6>
-                  <p class="text-muted small mb-0">Actividad de integración anual en conmemoración del aniversario de nuestra facultad.</p>
+                  <p class="text-muted mb-0" style="font-size: 0.88rem;">Actividad de integración anual en conmemoración del aniversario de nuestra facultad.</p>
                 </div>
-                <div class="text-end text-muted small d-none d-sm-block">
-                  <i class="bi bi-clock me-1"></i>12:00 hrs<br>
-                  <span class="badge bg-light text-secondary border">Social</span>
+                <div class="text-end text-muted d-none d-sm-block" style="font-size: 0.88rem;">
+                  <i class="bi bi-clock me-1" aria-hidden="true"></i>12:00 hrs<br>
+                  <span class="badge bg-light text-secondary border">Claustro</span>
                 </div>
               </div>
             </div>
@@ -469,25 +499,28 @@
           <!-- Columna 1: Marca y Propósito -->
           <div class="col-lg-4 col-md-6">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <div class="brand-logo-shield">
-                <i class="bi bi-mortarboard-fill text-gold fs-4"></i>
+              <img
+                :src="logoUrl"
+                alt="Logo AUP"
+                class="rounded bg-white p-1 shadow-sm"
+                style="height: 48px; width: auto; object-fit: contain;"
+              />
+              <div>
+                <h4 class="fw-bold mb-0 text-white" style="letter-spacing: 1.5px;">
+                  <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
+                </h4>
+                <div class="text-white-50" style="font-size: 0.75rem;">FICH - UAGRM</div>
               </div>
-              <h4 class="fw-bold mb-0 text-white" style="letter-spacing: 1.5px;">AUPFICH</h4>
             </div>
-            <p class="text-white-75 small mb-3" style="line-height: 1.6;">
+            <p class="text-white-75 mb-3" style="font-size: 0.9rem; line-height: 1.6;">
               Asociación Universitaria de Profesores de la Facultad Integral del Chaco, afiliada a la UAGRM. Defensa gremial, transparencia financiera y servicio ético para el claustro docente.
             </p>
-            <div class="d-flex gap-2">
-              <a href="#" class="btn btn-outline-light btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Facebook"><i class="bi bi-facebook"></i></a>
-              <a href="#" class="btn btn-outline-light btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
-              <a href="#" class="btn btn-outline-light btn-sm rounded-circle p-2" style="width: 36px; height: 36px;" title="Correo"><i class="bi bi-envelope"></i></a>
-            </div>
           </div>
 
           <!-- Columna 2: Enlaces Rápidos -->
           <div class="col-lg-2 col-md-6">
-            <h6 class="fw-bold text-gold text-uppercase mb-3" style="font-size: 0.85rem;">Navegación</h6>
-            <ul class="list-unstyled text-white-75 small mb-0" style="line-height: 2;">
+            <h6 class="fw-bold text-white text-uppercase mb-3" style="font-size: 0.85rem; letter-spacing: 1px;">Navegación</h6>
+            <ul class="list-unstyled text-white-75 mb-0" style="font-size: 0.9rem; line-height: 2;">
               <li><a href="#inicio" class="text-white-75 text-decoration-none hover-white">Inicio</a></li>
               <li><a href="#presidencia" class="text-white-75 text-decoration-none hover-white">Mensaje Presidencia</a></li>
               <li><a href="#mision-vision" class="text-white-75 text-decoration-none hover-white">Misión y Visión</a></li>
@@ -499,22 +532,22 @@
 
           <!-- Columna 3: Datos de Contacto -->
           <div class="col-lg-3 col-md-6">
-            <h6 class="fw-bold text-gold text-uppercase mb-3" style="font-size: 0.85rem;">Datos de Contacto</h6>
-            <ul class="list-unstyled text-white-75 small mb-0" style="line-height: 1.8;">
+            <h6 class="fw-bold text-white text-uppercase mb-3" style="font-size: 0.85rem; letter-spacing: 1px;">Datos de Contacto</h6>
+            <ul class="list-unstyled text-white-75 mb-0" style="font-size: 0.9rem; line-height: 1.8;">
               <li class="mb-2">
-                <i class="bi bi-geo-alt-fill text-gold me-2"></i>
+                <i class="bi bi-geo-alt-fill text-aup-red me-2" aria-hidden="true"></i>
                 Campus Universitario FICH, Av. Petrolera s/n, Camiri - Santa Cruz, Bolivia.
               </li>
               <li class="mb-2">
-                <i class="bi bi-telephone-fill text-gold me-2"></i>
+                <i class="bi bi-telephone-fill text-aup-green me-2" aria-hidden="true"></i>
                 +591 (3) 952-2045 / +591 70891234
               </li>
               <li class="mb-2">
-                <i class="bi bi-envelope-fill text-gold me-2"></i>
+                <i class="bi bi-envelope-fill text-aup-blue me-2" aria-hidden="true"></i>
                 contacto@aupfich.org
               </li>
               <li>
-                <i class="bi bi-clock-fill text-gold me-2"></i>
+                <i class="bi bi-clock-fill text-white-50 me-2" aria-hidden="true"></i>
                 Lun - Vie: 08:00 - 12:00 | 14:00 - 18:00
               </li>
             </ul>
@@ -522,18 +555,18 @@
 
           <!-- Columna 4: Acceso Directo -->
           <div class="col-lg-3 col-md-6">
-            <h6 class="fw-bold text-gold text-uppercase mb-3" style="font-size: 0.85rem;">Acceso al Portal</h6>
-            <p class="text-white-75 small mb-3">
+            <h6 class="fw-bold text-white text-uppercase mb-3" style="font-size: 0.85rem; letter-spacing: 1px;">Acceso al Portal</h6>
+            <p class="text-white-75 mb-3" style="font-size: 0.9rem;">
               ¿Eres docente afiliado o miembro de la mesa directiva? Ingresa con tu CI institucional.
             </p>
-            <a href="#acceso" class="btn btn-gold btn-sm w-100 fw-bold py-2 text-navy shadow-sm">
-              <i class="bi bi-box-arrow-in-right me-1"></i> Ir al Formulario de Ingreso
+            <a href="#acceso" class="btn btn-aup-primary w-100 fw-bold py-2 text-white shadow-sm" style="min-height: 44px;">
+              <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Ir al Formulario de Ingreso
             </a>
           </div>
         </div>
 
-        <div class="border-top border-white-15 pt-3 mt-4 text-center text-white-50 text-xs">
-          © 2026 AUPFICH — Asociación Universitaria de Profesores de la Facultad Integral del Chaco (UAGRM). Todos los derechos reservados.
+        <div class="border-top border-white-15 pt-3 mt-4 text-center text-white-50" style="font-size: 0.85rem;">
+          &copy; 2026 AUPFICH — Asociación Universitaria de Profesores de la Facultad Integral del Chaco (UAGRM). Todos los derechos reservados.
         </div>
       </div>
     </footer>
@@ -541,22 +574,40 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
 const router = useRouter();
 
+const logoUrl = computed(() => {
+  const cfg = (window as any).APP_CONFIG;
+  const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
+  return base + '/images/logo-aup.png';
+});
+
 const menuAbierto = ref(false);
 const codigo = ref('');
 const password = ref('');
 const showPassword = ref(false);
 const error = ref('');
+const avisoSesion = ref('');
 const loading = ref(false);
+
+onMounted(() => {
+  try {
+    const aviso = sessionStorage.getItem('aupfich_aviso_sesion');
+    if (aviso) {
+      avisoSesion.value = aviso;
+      sessionStorage.removeItem('aupfich_aviso_sesion');
+    }
+  } catch {}
+});
 
 const handleLogin = async () => {
   error.value = '';
+  avisoSesion.value = '';
 
   const cleanCodigo = codigo.value.trim();
   if (!cleanCodigo || !password.value) {
@@ -599,72 +650,96 @@ const handleLogin = async () => {
   background-color: #ffffff;
 }
 
+/* Colores basados en el logotipo oficial de AUP */
+.text-aup-blue {
+  color: #0044EE !important;
+}
+
+.bg-aup-blue {
+  background-color: #0044EE !important;
+}
+
+.text-aup-red {
+  color: #DC2626 !important;
+}
+
+.bg-aup-red {
+  background-color: #DC2626 !important;
+}
+
+.text-aup-green {
+  color: #16A34A !important;
+}
+
+.bg-aup-green {
+  background-color: #16A34A !important;
+}
+
+.border-aup-blue {
+  border-color: #0044EE !important;
+}
+
+.border-aup-red {
+  border-color: #DC2626 !important;
+}
+
+.border-aup-green {
+  border-color: #16A34A !important;
+}
+
+.btn-aup-primary {
+  background: linear-gradient(135deg, #0044EE 0%, #002BB8 100%);
+  border: 1px solid #002BB8;
+  color: #ffffff !important;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.btn-aup-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #002BB8 0%, #001F85 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 68, 238, 0.35);
+}
+
 .topbar-institutional {
-  background: #060d17 !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #061124 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .navbar {
-  background-color: #0c1a2e !important;
+  background-color: #0a1b38 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .navbar-nav .nav-link {
   color: #ffffff !important;
   font-weight: 600 !important;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   padding: 0.5rem 0.85rem !important;
-  opacity: 0.92;
+  opacity: 0.9;
 }
 
 .navbar-nav .nav-link:hover {
-  color: #fbbf24 !important;
+  color: #60a5fa !important;
   opacity: 1;
 }
 
 .bg-navy {
-  background-color: #0c1a2e !important;
+  background-color: #0a1b38 !important;
 }
 
 .text-navy {
-  color: #0c1a2e !important;
+  color: #0a1b38 !important;
 }
 
-.bg-gold {
-  background-color: #f59e0b !important;
-}
-
-.text-gold {
-  color: #fbbf24 !important;
-}
-
-.text-gold-light {
-  color: #fde68a !important;
-}
-
-.text-gold-highlight {
-  color: #fbbf24 !important;
+.text-highlight-chaco {
+  color: #60a5fa !important;
   font-weight: 800 !important;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
-.btn-gold {
-  background-color: #f59e0b;
-  color: #0c1a2e;
-  border: none;
-  font-weight: 700;
-  transition: all 0.2s ease;
-}
-
-.btn-gold:hover {
-  background-color: #d97706;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
 .hero-section {
-  background-color: #0c1a2e !important;
-  background: #0c1a2e radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px), linear-gradient(135deg, #060d17 0%, #0c1a2e 50%, #152744 100%) !important;
+  background: #08162d radial-gradient(rgba(0, 68, 238, 0.15) 1px, transparent 1px), linear-gradient(135deg, #061022 0%, #0a1b38 60%, #0c2552 100%) !important;
   background-size: 24px 24px, 100% 100% !important;
   color: #ffffff !important;
   position: relative;
@@ -685,34 +760,28 @@ const handleLogin = async () => {
 }
 
 .badge-hero {
-  background-color: rgba(6, 13, 23, 0.9) !important;
-  border: 1px solid rgba(251, 191, 36, 0.6) !important;
+  background-color: rgba(6, 16, 34, 0.9) !important;
+  border: 1px solid rgba(96, 165, 250, 0.5) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .hero-feature-box {
-  background-color: rgba(12, 26, 46, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background-color: rgba(10, 27, 56, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
   backdrop-filter: blur(6px);
 }
 
 .hero-feature-desc {
   color: #e2e8f0 !important;
-  font-size: 0.84rem !important;
+  font-size: 0.88rem !important;
   line-height: 1.45 !important;
 }
 
-.brand-logo-shield {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.brand-logo-img {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
 }
 
 .login-card {
@@ -724,45 +793,8 @@ const handleLogin = async () => {
   overflow: hidden;
 }
 
-.btn-navy {
-  background-color: #0c1a2e;
-  color: #fff;
-  border: none;
-  transition: all 0.2s ease;
-}
-
-.btn-navy:hover:not(:disabled) {
-  background-color: #172c4c;
-  color: #fff;
-}
-
-.role-btn-active {
-  background-color: #eff6ff !important;
-  border-color: #3b82f6 !important;
-  color: #0c1a2e;
-  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.15);
-}
-
-.role-btn-inactive {
-  background-color: #ffffff;
-  border-color: #e2e8f0;
-  color: #334155;
-}
-
-.role-btn-inactive:hover {
-  background-color: #f8fafc;
-  border-color: #cbd5e1;
-}
-
-.role-icon-box {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  flex-shrink: 0;
+.login-card-header {
+  background: linear-gradient(135deg, #061124 0%, #0a1b38 50%, #0d2859 100%) !important;
 }
 
 .hover-lift {
@@ -778,17 +810,13 @@ const handleLogin = async () => {
   color: #ffffff !important;
 }
 
-.text-xs {
-  font-size: 0.75rem;
-}
-
 .form-control {
   cursor: text !important;
   pointer-events: auto !important;
 }
 
 .form-control:focus {
-  border-color: #0c1a2e;
-  box-shadow: 0 0 0 0.2rem rgba(12, 26, 46, 0.18);
+  border-color: #0044EE;
+  box-shadow: 0 0 0 0.2rem rgba(0, 68, 238, 0.2);
 }
 </style>
