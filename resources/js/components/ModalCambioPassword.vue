@@ -141,7 +141,7 @@ const handleSubmit = async () => {
   border-radius: 10px;
   width: 90%;
   max-width: 440px;
-  padding: 24px;
+  padding: 16px 20px 20px;
 }
 </style>
 
