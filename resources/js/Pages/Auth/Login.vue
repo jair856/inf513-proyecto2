@@ -1,20 +1,5 @@
 <template>
   <div class="landing-page" id="inicio">
-    <!-- BARRA SUPERIOR INSTITUCIONAL (TOPBAR) -->
-    <div class="topbar-institutional text-white py-1 d-none d-md-block">
-      <div class="container d-flex justify-content-between align-items-center" style="font-size: 0.85rem;">
-        <div class="d-flex align-items-center gap-3">
-          <span><i class="bi bi-geo-alt-fill text-aup-red me-1" aria-hidden="true"></i>Campus FICH - Camiri, Santa Cruz, Bolivia</span>
-          <span><i class="bi bi-envelope-fill text-aup-blue me-1" aria-hidden="true"></i>contacto@aupfich.org</span>
-          <span><i class="bi bi-telephone-fill text-aup-green me-1" aria-hidden="true"></i>+591 70891234</span>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-          <span class="badge bg-white text-navy fw-bold px-2 py-1 shadow-sm">UAGRM</span>
-          <span class="badge bg-aup-blue text-white fw-semibold px-2 py-1">FICH</span>
-        </div>
-      </div>
-    </div>
-
     <!-- NAVEGACIÓN PRINCIPAL (NAVBAR STICKY) -->
     <header class="navbar navbar-expand-lg navbar-dark bg-navy sticky-top shadow-sm py-1">
       <div class="container">
@@ -236,12 +221,16 @@
     <!-- SECCIÓN: MENSAJE DE LA PRESIDENCIA -->
     <section class="py-5 bg-white border-bottom" id="presidencia">
       <div class="container py-3">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-light border-start border-4 border-aup-blue">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-light">
           <div class="card-body p-4 p-md-5">
             <div class="row align-items-center g-4">
               <div class="col-md-3 text-center">
-                <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow p-2 mb-3" style="width: 100px; height: 100px;">
-                  <img :src="logoUrl" alt="Emblema AUP" style="width: 85px; height: 85px; object-fit: contain;" />
+                <div class="mb-3 text-center">
+                  <img
+                    :src="logoUrl"
+                    alt="Logo AUP"
+                    style="max-width: 120px; height: auto; object-fit: contain; display: inline-block;"
+                  />
                 </div>
                 <h5 class="fw-bold text-navy mb-0">Mesa Directiva</h5>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 mt-1" style="font-size: 0.8rem;">
