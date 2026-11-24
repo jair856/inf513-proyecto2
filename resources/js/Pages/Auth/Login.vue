@@ -73,9 +73,11 @@
         <div class="row align-items-center g-4 g-lg-5">
           <!-- Columna Izquierda: Mensaje y Presentación -->
           <div class="col-lg-7 text-white">
-            <h1 class="display-5 fw-bold mb-3 text-white hero-title" style="line-height: 1.18;">
-              Asociación Universitaria de Profesores
-              <span class="d-block text-highlight-chaco mt-1">Facultad Integral del Chaco</span>
+            <h1 class="display-5 fw-bold mb-3 hero-title" style="line-height: 1.15;">
+              <span class="d-block text-white">Asociación Universitaria</span>
+              <span class="d-block text-white">de Profesores</span>
+              <span class="d-block text-highlight-chaco">Facultad Integral del</span>
+              <span class="d-block text-highlight-chaco">Chaco</span>
             </h1>
 
             <p class="lead hero-lead mb-4">
