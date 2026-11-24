@@ -18,14 +18,9 @@
     <!-- NAVEGACIÓN PRINCIPAL (NAVBAR STICKY) -->
     <header class="navbar navbar-expand-lg navbar-dark bg-navy sticky-top shadow-sm py-2">
       <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="#inicio">
-          <img
-            :src="logoUrl"
-            alt="Logo AUP"
-            class="brand-logo-img rounded bg-white p-1 shadow-sm"
-          />
+        <a class="navbar-brand d-flex align-items-center" href="#inicio">
           <div>
-            <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 2px; font-size: 1.35rem;">
+            <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 2px; font-size: 1.4rem;">
               <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
             </div>
             <div class="text-white-75" style="font-size: 0.72rem; line-height: 1;">
@@ -141,8 +136,13 @@
             <div class="card shadow-2xl border-0 login-card mx-auto">
               <!-- Encabezado de la Tarjeta con el Logo Oficial -->
               <div class="card-header login-card-header text-white text-center py-4 px-3 border-0">
-                <div class="d-inline-flex p-1 rounded-circle bg-white shadow-sm mb-2" style="width: 76px; height: 76px;">
-                  <img :src="logoUrl" alt="AUP Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+                <div class="mb-3 text-center">
+                  <img
+                    :src="logoUrl"
+                    alt="Logo AUP"
+                    class="bg-white rounded-4 p-2 shadow-sm"
+                    style="width: 96px; height: 96px; object-fit: contain; display: inline-block;"
+                  />
                 </div>
                 <h3 class="fw-bold text-white mb-1" style="letter-spacing: 2px;">
                   <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
