@@ -75,9 +75,9 @@
           <div class="col-lg-7 text-white">
             <h1 class="display-5 fw-bold mb-3 hero-title" style="line-height: 1.15;">
               <span class="d-block text-title-blue">Asociación Universitaria</span>
-              <span class="d-block text-title-red">de Profesores</span>
-              <span class="d-block text-title-green">Facultad Integral del</span>
-              <span class="d-block text-title-green">Chaco — UAGRM</span>
+              <span class="d-block text-title-blue">de Profesores</span>
+              <span class="d-block text-title-blue">Facultad Integral del</span>
+              <span class="d-block text-title-blue">Chaco — UAGRM</span>
             </h1>
 
             <p class="lead hero-lead mb-4">
@@ -741,21 +741,9 @@ const handleLogin = async () => {
   color: #0a1b38 !important;
 }
 
-.text-title-blue {
-  color: #5fa5fa !important;
-  font-weight: 800 !important;
-  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
-}
-
-.text-title-red {
-  color: #f87171 !important;
-  font-weight: 800 !important;
-  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
-}
-
-.text-title-green,
+.text-title-blue,
 .text-highlight-chaco {
-  color: #4ade80 !important;
+  color: #5fa5fa !important;
   font-weight: 800 !important;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
 }
