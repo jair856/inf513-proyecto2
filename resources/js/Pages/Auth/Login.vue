@@ -74,10 +74,10 @@
           <!-- Columna Izquierda: Mensaje y Presentación -->
           <div class="col-lg-7 text-white">
             <h1 class="display-5 fw-bold mb-3 hero-title" style="line-height: 1.15;">
-              <span class="d-block text-white">Asociación Universitaria</span>
-              <span class="d-block text-white">de Profesores</span>
+              <span class="d-block text-hero-white">Asociación Universitaria</span>
+              <span class="d-block text-hero-white">de Profesores</span>
               <span class="d-block text-highlight-chaco">Facultad Integral del</span>
-              <span class="d-block text-highlight-chaco">Chaco</span>
+              <span class="d-block text-highlight-chaco">Chaco — UAGRM</span>
             </h1>
 
             <p class="lead hero-lead mb-4">
@@ -744,10 +744,16 @@ const handleLogin = async () => {
   color: #0a1b38 !important;
 }
 
-.text-highlight-chaco {
-  color: #60a5fa !important;
+.text-hero-white {
+  color: #ffffff !important;
   font-weight: 800 !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.text-highlight-chaco {
+  color: #5fa5fa !important;
+  font-weight: 800 !important;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .hero-section {
@@ -760,7 +766,8 @@ const handleLogin = async () => {
 .hero-title {
   color: #ffffff !important;
   font-weight: 800 !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  letter-spacing: -0.5px;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .hero-lead {
