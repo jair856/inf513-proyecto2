@@ -187,18 +187,6 @@
 
         <!-- Acciones Rápidas Superior -->
         <div class="d-flex align-items-center gap-2 gap-sm-3">
-          <!-- Botón de Cambio de Cargo / Modo Docente (si es Directiva) -->
-          <button
-            v-if="auth.hasDirectivaRole"
-            type="button"
-            class="btn-topbar-role"
-            :title="auth.isDocenteAfiliado ? 'Cambiar a ' + cargoLabel(auth.user?.cargo_institucional) : 'Cambiar a Docente Afiliado'"
-            @click="cambiarRolActivo"
-          >
-            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-            <span class="d-none d-sm-inline">{{ auth.isDocenteAfiliado ? cargoLabel(auth.user?.cargo_institucional) : 'Modo Docente' }}</span>
-          </button>
-
           <!-- Campana de Notificaciones (SRV-02) -->
           <div class="position-relative">
             <!-- Backdrop invisible para cerrar al hacer clic afuera -->
@@ -265,6 +253,18 @@
               </div>
             </div>
           </div>
+
+          <!-- Botón de Cambio de Cargo / Modo Docente (si es Directiva) -->
+          <button
+            v-if="auth.hasDirectivaRole"
+            type="button"
+            class="btn-topbar-role"
+            :title="auth.isDocenteAfiliado ? 'Cambiar a ' + cargoLabel(auth.user?.cargo_institucional) : 'Cambiar a Docente Afiliado'"
+            @click="cambiarRolActivo"
+          >
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">{{ auth.isDocenteAfiliado ? cargoLabel(auth.user?.cargo_institucional) : 'Modo Docente' }}</span>
+          </button>
 
           <!-- Perfil de Usuario en Topbar: Avatar + Nombre + Cargo -->
           <div class="d-flex align-items-center gap-2 border-start ps-2 ps-sm-3">
