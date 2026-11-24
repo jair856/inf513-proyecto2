@@ -5,7 +5,7 @@
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2 me-lg-3 text-nowrap" href="#inicio">
           <img
-            :src="logoUrl"
+            :src="logoEmblemaUrl"
             alt="Logo AUP"
             class="rounded bg-white p-1 shadow-sm flex-shrink-0"
             style="height: 38px; width: 38px; object-fit: contain;"
@@ -485,7 +485,7 @@
           <div class="col-lg-4 col-md-6">
             <div class="d-flex align-items-center gap-2 mb-3">
               <img
-                :src="logoUrl"
+                :src="logoEmblemaUrl"
                 alt="Logo AUP"
                 class="rounded bg-white p-1 shadow-sm"
                 style="height: 48px; width: auto; object-fit: contain;"
@@ -570,6 +570,12 @@ const logoUrl = computed(() => {
   const cfg = (window as any).APP_CONFIG;
   const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
   return base + '/images/logo-aup.png';
+});
+
+const logoEmblemaUrl = computed(() => {
+  const cfg = (window as any).APP_CONFIG;
+  const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
+  return base + '/images/logo-emblema.png';
 });
 
 const menuAbierto = ref(false);
