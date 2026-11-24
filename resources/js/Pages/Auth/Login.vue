@@ -70,7 +70,7 @@
     <!-- SECCIÓN HERO: PRESENTACIÓN INSTITUCIONAL + LOGIN (ACCESO) -->
     <section class="hero-section py-5 position-relative overflow-hidden">
       <div class="container py-lg-4 position-relative" style="z-index: 2;">
-        <div class="row align-items-center g-4 g-lg-5">
+        <div class="row align-items-start g-4 g-lg-5">
           <!-- Columna Izquierda: Mensaje y Presentación -->
           <div class="col-lg-7 text-white">
             <h1 class="display-5 fw-bold mb-3 hero-title" style="line-height: 1.15;">
@@ -177,7 +177,7 @@
                   </div>
 
                   <!-- Campo Contraseña -->
-                  <div class="mb-4">
+                  <div class="mb-4 pb-2">
                     <label for="login-password" class="form-label fw-bold text-navy mb-1" style="font-size: 0.95rem;">
                       Contraseña (CI):
                     </label>
@@ -212,7 +212,7 @@
                   <!-- Botón de Ingreso -->
                   <button
                     type="submit"
-                    class="btn btn-aup-primary w-100 py-2 fw-bold shadow d-flex align-items-center justify-content-center gap-2"
+                    class="btn btn-aup-primary w-100 py-2 fw-bold shadow d-flex align-items-center justify-content-center gap-2 mt-2"
                     :disabled="loading"
                     style="min-height: 52px; font-size: 1.1rem; border-radius: 14px;"
                   >
