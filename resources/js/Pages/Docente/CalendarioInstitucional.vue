@@ -83,42 +83,24 @@
             :class="getCardBorderClass(item.tipo)"
           >
             <div class="card-body p-4 d-flex flex-column flex-grow-1">
-              <!-- Encabezado de la tarjeta con tipo y fecha -->
-              <div class="d-flex justify-content-between align-items-start mb-2">
+              <!-- Categoría -->
+              <div class="mb-2">
                 <span class="badge" :class="getBadgeClass(item.tipo)">
                   <i :class="getBadgeIcon(item.tipo)" class="me-1"></i>{{ getTipoLabel(item.tipo) }}
-                </span>
-                <span class="fw-bold fs-5" :class="getDateColorClass(item.tipo)">
-                  {{ formatDay(item.fecha_efectiva || item.fecha_evento || item.fecha_publicacion) }}
                 </span>
               </div>
 
               <!-- Título y Fecha Completa -->
-              <h5 class="fw-bold text-navy mb-1">{{ item.titulo }}</h5>
+              <h5 class="fw-bold text-navy mb-2">{{ item.titulo }}</h5>
               <div class="text-muted small mb-3">
                 <i class="bi bi-calendar-event me-1"></i>{{ formatFullDate(item.fecha_efectiva || item.fecha_evento || item.fecha_publicacion) }}
               </div>
 
-              <!-- Contenido principal (resumen) -->
-              <p class="text-secondary small mb-3 flex-grow-1 font-sans line-clamp-3" style="line-height: 1.55;">
-                {{ item.contenido }}
-              </p>
-
-              <!-- Datos clave compactos (sin cuadros grandes) -->
-              <div v-if="item.hora_evento || item.lugar_evento" class="d-flex flex-wrap gap-2 small text-muted mb-3 pt-2 border-top">
-                <span v-if="item.hora_evento" class="d-inline-flex align-items-center gap-1">
-                  <i class="bi bi-clock text-primary"></i>{{ item.hora_evento }}
-                </span>
-                <span v-if="item.lugar_evento" class="d-inline-flex align-items-center gap-1 text-truncate" style="max-width: 100%;" :title="item.lugar_evento">
-                  <i class="bi bi-geo-alt text-danger"></i><span class="text-truncate">{{ item.lugar_evento }}</span>
-                </span>
-              </div>
-
               <!-- Botón Ver Detalle -->
-              <div class="mt-auto pt-2 border-top">
+              <div class="mt-auto pt-3 border-top">
                 <button
                   type="button"
-                  class="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-1.5 fw-semibold"
+                  class="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-1.5 fw-semibold py-2"
                   @click="abrirDetalle(item)"
                 >
                   <i class="bi bi-eye" aria-hidden="true"></i>
