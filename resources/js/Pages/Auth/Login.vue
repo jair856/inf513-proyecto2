@@ -27,7 +27,7 @@
 
         <!-- Enlaces de Navegación -->
         <div class="collapse navbar-collapse" :class="{ show: menuAbierto }">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1 ps-lg-3">
             <li class="nav-item">
               <a class="nav-link text-white-75 text-nowrap" href="#inicio" @click="menuAbierto = false">Inicio</a>
             </li>
@@ -46,18 +46,19 @@
             <li class="nav-item">
               <a class="nav-link text-white-75 text-nowrap" href="#contacto" @click="menuAbierto = false">Contacto</a>
             </li>
-            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-              <a
-                class="btn btn-aup-primary btn-sm fw-bold px-3 py-2 text-white shadow-sm d-inline-flex align-items-center justify-content-center text-nowrap"
-                href="#acceso"
-                @click="menuAbierto = false"
-                style="min-height: 38px; font-size: 0.9rem;"
-              >
-                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
-                <span>Acceso al Sistema</span>
-              </a>
-            </li>
           </ul>
+
+          <div class="d-flex align-items-center mt-2 mt-lg-0">
+            <a
+              class="btn btn-aup-primary btn-sm fw-bold px-3 py-2 text-white shadow-sm d-inline-flex align-items-center justify-content-center text-nowrap"
+              href="#acceso"
+              @click="menuAbierto = false"
+              style="min-height: 38px; font-size: 0.9rem;"
+            >
+              <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+              <span>Acceso al Sistema</span>
+            </a>
+          </div>
         </div>
       </div>
     </header>
