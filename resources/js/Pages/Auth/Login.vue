@@ -10,13 +10,8 @@
             class="rounded bg-white p-1 shadow-sm flex-shrink-0"
             style="height: 38px; width: 38px; object-fit: contain;"
           />
-          <div class="d-flex flex-column justify-content-center">
-            <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 1.5px; font-size: 1.25rem; line-height: 1.1;">
-              <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
-            </div>
-            <div class="text-white-75 d-none d-sm-block" style="font-size: 0.68rem; line-height: 1;">
-              Asociación Universitaria de Profesores — FICH
-            </div>
+          <div class="fw-bold tracking-wider brand-name" style="letter-spacing: 1.5px; font-size: 1.25rem; line-height: 1;">
+            <span class="text-aup-blue">A</span><span class="text-aup-red">U</span><span class="text-aup-blue">P</span><span class="text-white">FICH</span>
           </div>
         </a>
 
