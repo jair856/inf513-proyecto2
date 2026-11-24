@@ -212,18 +212,28 @@
                 </td>
                 <td class="small text-muted" data-label="Registrado Por">{{ e.registrador?.name || 'Hacienda' }}</td>
                 <td class="text-center px-2 celda-acciones text-nowrap" style="width: 1%; white-space: nowrap;" v-if="auth.isPresidente || auth.isSecretarioHacienda">
-                  <div class="d-inline-flex align-items-center gap-1">
+                  <div class="d-inline-flex flex-column align-items-stretch gap-1">
                     <template v-if="auth.isPresidente && e.estado === 'pendiente'">
-                      <button class="btn btn-success btn-sm px-2 py-1 d-inline-flex align-items-center" style="font-size: 0.8rem; height: 28px;" @click="handleAutorizar(e)" title="Autorizar solicitud">
+                      <button
+                        class="btn btn-success btn-sm px-2 py-0 d-inline-flex align-items-center justify-content-center"
+                        style="font-size: 0.78rem; height: 24px; min-width: 84px;"
+                        @click="handleAutorizar(e)"
+                        title="Autorizar solicitud"
+                      >
                         <i class="bi bi-check-lg me-1"></i>Autorizar
                       </button>
-                      <button class="btn btn-outline-danger btn-sm px-2 py-1 d-inline-flex align-items-center" style="font-size: 0.8rem; height: 28px;" @click="openRechazoModal(e)" title="Rechazar solicitud">
+                      <button
+                        class="btn btn-outline-danger btn-sm px-2 py-0 d-inline-flex align-items-center justify-content-center"
+                        style="font-size: 0.78rem; height: 24px; min-width: 84px;"
+                        @click="openRechazoModal(e)"
+                        title="Rechazar solicitud"
+                      >
                         <i class="bi bi-x-lg me-1"></i>Rechazar
                       </button>
                     </template>
                     <button
                       v-if="auth.isSecretarioHacienda && e.estado === 'autorizado'"
-                      class="btn btn-primary btn-sm px-2 py-1 d-inline-flex align-items-center"
+                      class="btn btn-primary btn-sm px-2 py-1 d-inline-flex align-items-center justify-content-center"
                       style="font-size: 0.8rem; height: 28px;"
                       @click="openEjecutarModal(e)"
                       title="Registrar ejecución de egreso"
@@ -232,7 +242,7 @@
                     </button>
                     <span
                       v-if="auth.isPresidente && e.estado !== 'pendiente' && (!auth.isSecretarioHacienda || e.estado !== 'autorizado')"
-                      class="text-muted small d-inline-flex align-items-center"
+                      class="text-muted small d-inline-flex align-items-center justify-content-center"
                       style="font-size: 0.8rem;"
                     >
                       <i class="bi bi-lock me-1"></i>Procesado
