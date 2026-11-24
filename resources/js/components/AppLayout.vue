@@ -16,8 +16,6 @@
             :src="logoUrl"
             alt="AUP, Asociación Universitaria de Profesores FICH-UAGRM"
             class="sidebar-logo"
-            width="120"
-            height="120"
           />
         </div>
         <button
@@ -321,7 +319,7 @@ let removeAfterEach: (() => void) | null = null;
 const logoUrl = computed(() => {
   const cfg = (window as any).APP_CONFIG;
   const base = cfg?.basePath ? cfg.basePath.replace(/\/$/, '') : '';
-  return base + '/images/logo.png';
+  return base + '/images/logo-horizontal.png';
 });
 
 const userInitial = computed(() => {
@@ -485,7 +483,7 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-header {
-  padding: 14px 16px;
+  padding: 16px 14px;
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
@@ -503,10 +501,12 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-logo {
-  max-width: 130px;
+  max-width: 215px;
+  width: 100%;
   height: auto;
   display: block;
   margin: 0 auto;
+  object-fit: contain;
 }
 
 .btn-close-sidebar {
