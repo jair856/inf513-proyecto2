@@ -140,20 +140,20 @@
           <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light">
               <tr>
-                <th class="ps-3">Fecha</th>
+                <th class="ps-3" style="width: 100px;">Fecha</th>
                 <th>Concepto / Justificación</th>
-                <th>Beneficiario</th>
-                <th>Monto</th>
-                <th>Comprobante</th>
-                <th>Estado</th>
-                <th>Registrado Por</th>
-                <th class="text-end pe-3" v-if="auth.isPresidente || auth.isSecretarioHacienda">Acciones</th>
+                <th style="min-width: 140px;">Beneficiario</th>
+                <th style="width: 110px;">Monto</th>
+                <th style="width: 105px;">Comprobante</th>
+                <th v-if="filtroEstado === ''" style="width: 115px;">Estado</th>
+                <th style="min-width: 130px;">Registrado Por</th>
+                <th class="text-end pe-3" style="width: 165px;" v-if="auth.isPresidente || auth.isSecretarioHacienda">Acciones</th>
               </tr>
             </thead>
             <tbody>
               <!-- ESTADO DE CARGA -->
               <tr v-if="loadingEgresos">
-                <td :colspan="auth.isPresidente || auth.isSecretarioHacienda ? 8 : 7" class="text-center py-5">
+                <td :colspan="totalColumnas" class="text-center py-5">
                   <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
                   <span class="text-muted small">Cargando solicitudes de egreso...</span>
                 </td>
@@ -161,7 +161,7 @@
 
               <!-- DATOS -->
               <tr v-else-if="egresos.length > 0" v-for="e in egresos" :key="e.id">
-                <td class="ps-3 small text-muted" data-label="Fecha">{{ formatFecha(e.fecha) }}</td>
+                <td class="ps-3 small text-muted text-nowrap" data-label="Fecha">{{ formatFecha(e.fecha) }}</td>
                 <td data-label="Concepto / Justificación">
                   <div>
                     <div class="fw-semibold small text-dark">{{ e.concepto }}</div>
@@ -174,54 +174,58 @@
                   </div>
                 </td>
                 <td class="small" data-label="Beneficiario">{{ e.beneficiario }}</td>
-                <td class="small fw-bold text-dark" data-label="Monto">
+                <td class="small fw-bold text-dark text-nowrap" data-label="Monto">
                   <div v-if="e.monto_real != null">
-                    <div>Solicitado: Bs {{ Number(e.monto).toFixed(2) }}</div>
+                    <div>Sol: Bs {{ Number(e.monto).toFixed(2) }}</div>
                     <div>Real: Bs {{ Number(e.monto_real).toFixed(2) }}</div>
                   </div>
                   <span v-else>Bs {{ Number(e.monto).toFixed(2) }}</span>
                 </td>
                 <td data-label="Comprobante">
-                  <div>
+                  <div class="d-flex flex-wrap gap-1">
                     <button
                       type="button"
                       v-if="e.comprobante_path"
-                      class="btn btn-outline-secondary btn-sm px-2 me-1"
+                      class="btn btn-outline-secondary btn-sm px-2 py-0"
+                      style="font-size: 0.8rem; height: 26px;"
                       @click="abrirComprobante(e.id)"
+                      title="Ver comprobante de solicitud"
                     >
                       <i class="bi bi-paperclip me-1"></i>Ver
                     </button>
                     <button
                       type="button"
                       v-if="e.comprobante_ejecucion_path"
-                      class="btn btn-outline-primary btn-sm px-2"
+                      class="btn btn-outline-primary btn-sm px-2 py-0"
+                      style="font-size: 0.8rem; height: 26px;"
                       @click="abrirComprobanteEjecucion(e.id)"
+                      title="Ver comprobante de ejecución"
                     >
-                      <i class="bi bi-file-earmark-check me-1"></i>Ver ejecución
+                      <i class="bi bi-file-earmark-check me-1"></i>Ejecución
                     </button>
                   </div>
                 </td>
-                <td data-label="Estado">
-                  <span class="badge" :class="estadoBadgeClass(e.estado)">
+                <td data-label="Estado" v-if="filtroEstado === ''">
+                  <span class="badge" :class="estadoBadgeClass(e.estado)" :title="estadoTooltip(e.estado)">
                     {{ estadoLabel(e.estado) }}
                   </span>
                 </td>
                 <td class="small text-muted" data-label="Registrado Por">{{ e.registrador?.name || 'Hacienda' }}</td>
-                <td class="text-end pe-3 celda-acciones" v-if="auth.isPresidente || auth.isSecretarioHacienda">
+                <td class="text-end pe-3 celda-acciones text-nowrap" v-if="auth.isPresidente || auth.isSecretarioHacienda">
                   <template v-if="auth.isPresidente && e.estado === 'pendiente'">
-                    <button class="btn btn-success btn-sm me-1 px-2" @click="handleAutorizar(e)">
+                    <button class="btn btn-success btn-sm me-1 px-2 py-1" @click="handleAutorizar(e)">
                       <i class="bi bi-check-lg me-1"></i>Autorizar
                     </button>
-                    <button class="btn btn-outline-danger btn-sm px-2" @click="openRechazoModal(e)">
+                    <button class="btn btn-outline-danger btn-sm px-2 py-1" @click="openRechazoModal(e)">
                       <i class="bi bi-x-lg me-1"></i>Rechazar
                     </button>
                   </template>
                   <button
                     v-if="auth.isSecretarioHacienda && e.estado === 'autorizado'"
-                    class="btn btn-primary btn-sm px-2"
+                    class="btn btn-primary btn-sm px-2 py-1"
                     @click="openEjecutarModal(e)"
                   >
-                    <i class="bi bi-cash-coin me-1"></i>Registrar ejecución
+                    <i class="bi bi-cash-coin me-1"></i>Ejecutar
                   </button>
                   <span
                     v-if="auth.isPresidente && e.estado !== 'pendiente' && (!auth.isSecretarioHacienda || e.estado !== 'autorizado')"
@@ -234,7 +238,7 @@
 
               <!-- ESTADO VACÍO -->
               <tr v-else>
-                <td :colspan="auth.isPresidente || auth.isSecretarioHacienda ? 8 : 7" class="p-0 border-0">
+                <td :colspan="totalColumnas" class="p-0 border-0">
                   <EstadoVacio
                     icono="bi-cash-stack"
                     titulo="Sin solicitudes de egreso"
@@ -472,6 +476,13 @@ const abrirComprobanteEjecucion = (id: number) => {
   abrirArchivo(`/api/finanzas/egresos/${id}/comprobante-ejecucion`);
 };
 
+const totalColumnas = computed(() => {
+  let cols = 6;
+  if (filtroEstado.value === '') cols++;
+  if (auth.isPresidente || auth.isSecretarioHacienda) cols++;
+  return cols;
+});
+
 const estadoBadgeClass = (estado: string) => {
   switch (estado) {
     case 'pendiente': return 'bg-warning text-dark';
@@ -484,10 +495,20 @@ const estadoBadgeClass = (estado: string) => {
 
 const estadoLabel = (estado: string) => {
   switch (estado) {
-    case 'pendiente': return 'Pendiente de autorización';
-    case 'autorizado': return 'Autorizado, pendiente de ejecución';
+    case 'pendiente': return 'Pendiente';
+    case 'autorizado': return 'Autorizado';
     case 'ejecutado': return 'Ejecutado';
     case 'rechazado': return 'Rechazado';
+    default: return estado;
+  }
+};
+
+const estadoTooltip = (estado: string) => {
+  switch (estado) {
+    case 'pendiente': return 'Pendiente de autorización';
+    case 'autorizado': return 'Autorizado, pendiente de ejecución';
+    case 'ejecutado': return 'Gasto ejecutado por Hacienda';
+    case 'rechazado': return 'Solicitud rechazada';
     default: return estado;
   }
 };
