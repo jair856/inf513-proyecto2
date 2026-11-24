@@ -810,6 +810,12 @@ onBeforeUnmount(() => {
 }
 
 /* RESPONSIVE */
+@media (min-width: 992px) and (max-width: 1366px) {
+  .page-content-wrapper {
+    padding: 20px 18px;
+  }
+}
+
 @media (max-width: 991.98px) {
   .sidebar-executive {
     transform: translateX(-100%);

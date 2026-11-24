@@ -101,7 +101,7 @@
 
     <!-- Tabla Principal de Cuentas -->
     <div class="card shadow-sm border-0 rounded-3 bg-white overflow-hidden">
-      <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+      <div class="card-header bg-white py-3 px-3 border-bottom d-flex justify-content-between align-items-center">
         <h6 class="fw-bold text-navy mb-0">
           <i class="bi bi-person-lines-fill me-2 text-secondary"></i>Directorio de Usuarios y Cargos
         </h6>
@@ -124,14 +124,14 @@
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0 tabla-tarjetas">
-            <thead class="table-light text-secondary text-uppercase">
+            <thead class="table-light text-secondary text-uppercase small">
               <tr>
-                <th class="ps-4 py-3" style="min-width: 130px;">Nombre</th>
-                <th style="min-width: 140px;">Correo Electrónico</th>
-                <th style="width: 130px; white-space: nowrap;">Cargo / Rol</th>
-                <th style="min-width: 140px;">Docente Vinculado</th>
-                <th class="text-center" style="width: 85px;">Estado</th>
-                <th class="text-center px-3" style="width: 1%; white-space: nowrap;">Acciones</th>
+                <th class="ps-3 py-2" style="min-width: 110px;">Nombre</th>
+                <th class="py-2" style="min-width: 120px;">Correo Electrónico</th>
+                <th class="py-2" style="width: 120px;">Cargo / Rol</th>
+                <th class="py-2" style="min-width: 120px;">Docente Vinculado</th>
+                <th class="text-center py-2" style="width: 75px;">Estado</th>
+                <th class="text-center py-2 px-2" style="width: 90px; white-space: nowrap;">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -145,14 +145,22 @@
 
               <!-- DATOS -->
               <tr v-else-if="usuariosOrdenados.length > 0" v-for="u in usuariosOrdenados" :key="u.id">
-                <td class="ps-4 fw-semibold text-dark" data-label="Nombre">{{ u.name }}</td>
-                <td class="text-secondary" data-label="Correo Electrónico"><span>{{ u.email }}</span></td>
+                <td class="ps-3 fw-semibold text-dark small" data-label="Nombre">{{ u.name }}</td>
+                <td class="text-secondary small" data-label="Correo Electrónico">
+                  <span class="d-inline-block text-truncate" style="max-width: 160px; vertical-align: middle;" :title="u.email">
+                    {{ u.email }}
+                  </span>
+                </td>
                 <td data-label="Cargo / Rol">
-                  <span class="badge rounded-pill fw-medium px-2 py-1 badge-text" :class="cargoBadgeClass(u.cargo)">
+                  <span
+                    class="badge rounded-pill fw-medium px-2 py-1"
+                    style="font-size: 0.78rem;"
+                    :class="cargoBadgeClass(u.cargo)"
+                  >
                     {{ cargoLabel(u.cargo) }}
                   </span>
                 </td>
-                <td data-label="Docente Vinculado">
+                <td class="small" data-label="Docente Vinculado">
                   <span v-if="u.docente" class="text-primary fw-medium">
                     <i class="bi bi-mortarboard me-1"></i>{{ u.docente.nombres }} {{ u.docente.apellidos }} ({{ u.docente.codigo_docente }})
                   </span>
@@ -163,25 +171,26 @@
                 </td>
                 <td class="text-center" data-label="Estado">
                   <span
-                    class="badge rounded-pill fw-medium px-2 py-1 badge-text"
+                    class="badge rounded-pill fw-medium px-2 py-1"
+                    style="font-size: 0.78rem;"
                     :class="u.is_active ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'"
                   >
                     {{ u.is_active ? 'Activa' : 'Inactiva' }}
                   </span>
                 </td>
-                <td class="text-center px-3 celda-acciones text-nowrap" style="width: 1%; white-space: nowrap;">
-                  <div class="d-inline-flex flex-column align-items-stretch gap-1">
+                <td class="text-center px-2 celda-acciones text-nowrap" style="width: 90px; white-space: nowrap;">
+                  <div class="d-inline-flex flex-column align-items-center gap-1">
                     <button
                       class="btn btn-outline-primary btn-sm py-0 px-2 d-inline-flex align-items-center justify-content-center rounded-pill"
-                      style="font-size: 0.78rem; height: 26px; min-width: 115px;"
+                      style="font-size: 0.75rem; height: 23px; min-width: 82px;"
                       title="Reasignar Cargo / Rol"
                       @click="openReasignarModal(u)"
                     >
-                      <i class="bi bi-arrow-repeat me-1"></i>Cambiar cargo
+                      <i class="bi bi-arrow-repeat me-1"></i>Cambiar
                     </button>
                     <button
                       class="btn btn-sm py-0 px-2 d-inline-flex align-items-center justify-content-center rounded-pill"
-                      style="font-size: 0.78rem; height: 26px; min-width: 115px;"
+                      style="font-size: 0.75rem; height: 23px; min-width: 82px;"
                       :class="u.is_active ? 'btn-outline-danger' : 'btn-outline-success'"
                       :title="u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
                       @click="toggleActivo(u)"
