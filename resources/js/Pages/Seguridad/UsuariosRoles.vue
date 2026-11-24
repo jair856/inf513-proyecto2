@@ -126,12 +126,12 @@
           <table class="table table-hover align-middle mb-0 tabla-tarjetas">
             <thead class="table-light text-secondary text-uppercase">
               <tr>
-                <th class="ps-4 py-3">Nombre</th>
-                <th>Correo Electrónico</th>
-                <th>Cargo / Rol</th>
-                <th>Docente Vinculado</th>
-                <th>Estado</th>
-                <th class="text-end pe-4">Acciones</th>
+                <th class="ps-4 py-3" style="min-width: 130px;">Nombre</th>
+                <th style="min-width: 140px;">Correo Electrónico</th>
+                <th style="width: 130px; white-space: nowrap;">Cargo / Rol</th>
+                <th style="min-width: 140px;">Docente Vinculado</th>
+                <th class="text-center" style="width: 85px;">Estado</th>
+                <th class="text-center px-3" style="width: 1%; white-space: nowrap;">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -161,7 +161,7 @@
                   </span>
                   <span v-else class="text-muted">Sin vincular</span>
                 </td>
-                <td data-label="Estado">
+                <td class="text-center" data-label="Estado">
                   <span
                     class="badge rounded-pill fw-medium px-2 py-1 badge-text"
                     :class="u.is_active ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'"
@@ -169,22 +169,26 @@
                     {{ u.is_active ? 'Activa' : 'Inactiva' }}
                   </span>
                 </td>
-                <td class="text-end pe-4 celda-acciones">
-                  <button
-                    class="btn btn-outline-primary btn-sm me-1 rounded-pill px-2"
-                    title="Reasignar Cargo / Rol"
-                    @click="openReasignarModal(u)"
-                  >
-                    <i class="bi bi-arrow-repeat me-1"></i>Cambiar cargo
-                  </button>
-                  <button
-                    class="btn btn-sm rounded-pill px-2"
-                    :class="u.is_active ? 'btn-outline-danger' : 'btn-outline-success'"
-                    :title="u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
-                    @click="toggleActivo(u)"
-                  >
-                    <i class="bi me-1" :class="u.is_active ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>{{ u.is_active ? 'Desactivar' : 'Activar' }}
-                  </button>
+                <td class="text-center px-3 celda-acciones text-nowrap" style="width: 1%; white-space: nowrap;">
+                  <div class="d-inline-flex flex-column align-items-stretch gap-1">
+                    <button
+                      class="btn btn-outline-primary btn-sm py-0 px-2 d-inline-flex align-items-center justify-content-center rounded-pill"
+                      style="font-size: 0.78rem; height: 26px; min-width: 115px;"
+                      title="Reasignar Cargo / Rol"
+                      @click="openReasignarModal(u)"
+                    >
+                      <i class="bi bi-arrow-repeat me-1"></i>Cambiar cargo
+                    </button>
+                    <button
+                      class="btn btn-sm py-0 px-2 d-inline-flex align-items-center justify-content-center rounded-pill"
+                      style="font-size: 0.78rem; height: 26px; min-width: 115px;"
+                      :class="u.is_active ? 'btn-outline-danger' : 'btn-outline-success'"
+                      :title="u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
+                      @click="toggleActivo(u)"
+                    >
+                      <i class="bi me-1" :class="u.is_active ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>{{ u.is_active ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  </div>
                 </td>
               </tr>
 
