@@ -77,13 +77,39 @@
       </div>
     </div>
 
+    <!-- Buscador de Docente -->
+    <div class="card shadow-sm border-0 rounded-3 mb-4 bg-white" style="overflow: visible !important;">
+      <div class="card-body p-3" style="overflow: visible !important;">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-6">
+            <BuscadorDocente
+              ref="buscadorDocenteRef"
+              placeholder="Buscar docente por nombre o número de registro..."
+              @select="onDocenteSelected"
+              @clear="onClearDocente"
+            />
+          </div>
+          <div class="col-md-6 d-flex align-items-center justify-content-md-end gap-2" v-if="docenteFiltrado">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-2 px-3 small">
+              <i class="bi bi-person-check-fill me-1"></i>{{ docenteFiltrado.nombres }} {{ docenteFiltrado.apellidos }} (Reg: {{ docenteFiltrado.codigo_docente }})
+            </span>
+            <button class="btn btn-outline-secondary btn-sm" @click="onClearDocente" title="Restablecer filtro">
+              <i class="bi bi-arrow-clockwise me-1"></i>Ver todos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Tabla Principal de Cuentas -->
     <div class="card shadow-sm border-0 rounded-3 bg-white overflow-hidden">
       <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
         <h6 class="fw-bold text-navy mb-0">
           <i class="bi bi-person-lines-fill me-2 text-secondary"></i>Directorio de Usuarios y Cargos
         </h6>
-        <span class="badge bg-light text-secondary border small fw-normal">{{ usuarios.length }} cuentas registradas</span>
+        <span class="badge bg-light text-secondary border small fw-normal">
+          {{ docenteFiltrado ? `${usuariosOrdenados.length} de ${usuarios.length} cuentas` : `${usuarios.length} cuentas registradas` }}
+        </span>
       </div>
 
       <!-- Alerta de Error de Carga -->
@@ -120,7 +146,7 @@
               </tr>
 
               <!-- DATOS -->
-              <tr v-else-if="usuarios.length > 0" v-for="u in usuariosOrdenados" :key="u.id">
+              <tr v-else-if="usuariosOrdenados.length > 0" v-for="u in usuariosOrdenados" :key="u.id">
                 <td class="ps-4 fw-semibold text-dark" data-label="Nombre">{{ u.name }}</td>
                 <td class="text-secondary" data-label="Correo Electrónico"><span>{{ u.email }}</span></td>
                 <td data-label="Cargo / Rol">
@@ -169,11 +195,11 @@
                 <td colspan="6" class="p-0 border-0">
                   <EstadoVacio
                     icono="bi-people"
-                    titulo="Sin cuentas de usuario"
-                    mensaje="No se encontraron usuarios registrados en el sistema."
-                    texto-boton="Crear Cuenta de Cargo"
-                    icono-boton="bi-person-plus-fill"
-                    @accion="openCreateModal"
+                    :titulo="docenteFiltrado ? 'Sin cuenta para este docente' : 'Sin cuentas de usuario'"
+                    :mensaje="docenteFiltrado ? `El docente ${docenteFiltrado.nombres} ${docenteFiltrado.apellidos} (${docenteFiltrado.codigo_docente}) no tiene una cuenta de usuario vinculada.` : 'No se encontraron usuarios registrados en el sistema.'"
+                    :texto-boton="docenteFiltrado ? 'Restablecer búsqueda' : 'Crear Cuenta de Cargo'"
+                    :icono-boton="docenteFiltrado ? 'bi-arrow-clockwise' : 'bi-person-plus-fill'"
+                    @accion="docenteFiltrado ? onClearDocente() : openCreateModal()"
                   />
                 </td>
               </tr>
@@ -282,6 +308,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/stores/auth';
+import BuscadorDocente from '@/components/BuscadorDocente.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
 import { confirmar } from '@/composables/useConfirm';
 import { avisar } from '@/composables/useAviso';
@@ -296,6 +323,16 @@ const usuarioSeleccionado = ref<any>(null);
 const nuevoCargo = ref('docente_afiliado');
 const nuevoUsuarioData = ref<any>(null);
 const loadingAction = ref(false);
+const docenteFiltrado = ref<any | null>(null);
+const buscadorDocenteRef = ref<any | null>(null);
+
+const onDocenteSelected = (docente: any) => {
+  docenteFiltrado.value = docente;
+};
+
+const onClearDocente = () => {
+  docenteFiltrado.value = null;
+};
 
 const formCreate = ref({
   name: '',
@@ -326,8 +363,28 @@ const cargoOrderWeight = (cargo?: string): number => {
   }
 };
 
+const usuariosFiltrados = computed(() => {
+  if (!docenteFiltrado.value) {
+    return usuarios.value;
+  }
+  const cod = String(docenteFiltrado.value.codigo_docente || '').trim();
+  const idDoc = docenteFiltrado.value.id;
+  const nombreDoc = `${docenteFiltrado.value.nombres || ''} ${docenteFiltrado.value.apellidos || ''}`.toLowerCase().trim();
+
+  return usuarios.value.filter((u) => {
+    if (u.docente) {
+      if (idDoc && u.docente.id === idDoc) return true;
+      if (cod && String(u.docente.codigo_docente || '').trim() === cod) return true;
+    }
+    if (idDoc && u.docente_id === idDoc) return true;
+    if (nombreDoc && u.name && u.name.toLowerCase().includes(nombreDoc)) return true;
+    if (cod && u.codigo_acceso && String(u.codigo_acceso).trim() === cod) return true;
+    return false;
+  });
+});
+
 const usuariosOrdenados = computed(() => {
-  return [...usuarios.value].sort((a, b) => {
+  return [...usuariosFiltrados.value].sort((a, b) => {
     const wA = cargoOrderWeight(a.cargo);
     const wB = cargoOrderWeight(b.cargo);
     if (wA !== wB) {
