@@ -73,27 +73,6 @@
         <div class="row align-items-center g-4 g-lg-5">
           <!-- Columna Izquierda: Mensaje y Presentación -->
           <div class="col-lg-7 text-white">
-            <!-- Identidad Institucional: Logo Oficial + Badge -->
-            <div class="d-flex align-items-center gap-3 mb-3">
-              <div class="hero-logo-box bg-white rounded-3 p-2 shadow d-flex align-items-center justify-content-center flex-shrink-0">
-                <img
-                  :src="logoUrl"
-                  alt="Logo AUP"
-                  style="max-height: 100%; max-width: 100%; object-fit: contain;"
-                />
-              </div>
-              <div class="d-flex flex-column justify-content-center">
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill badge-hero mb-1 align-self-start">
-                  <i class="bi bi-patch-check-fill text-aup-blue" aria-hidden="true"></i>
-                  <span class="fw-bold text-white" style="font-size: 0.82rem;">Portal Institucional & Gremial</span>
-                </div>
-                <div class="text-white-75 fw-semibold" style="font-size: 0.82rem; letter-spacing: 0.5px;">
-                  <i class="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true"></i>
-                  Facultad Integral del Chaco — UAGRM
-                </div>
-              </div>
-            </div>
-
             <h1 class="display-5 fw-bold mb-3 text-white hero-title" style="line-height: 1.18;">
               Asociación Universitaria de Profesores
               <span class="d-block text-highlight-chaco mt-1">Facultad Integral del Chaco</span>
@@ -756,28 +735,6 @@ const handleLogin = async () => {
 .text-highlight-inline {
   color: #93c5fd;
   font-weight: 600;
-}
-
-.hero-logo-box {
-  width: 76px;
-  height: 76px;
-  background-color: #ffffff;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-
-@media (max-width: 576px) {
-  .hero-logo-box {
-    width: 60px;
-    height: 60px;
-  }
-}
-
-.badge-hero {
-  background-color: rgba(6, 16, 34, 0.9) !important;
-  border: 1px solid rgba(96, 165, 250, 0.5) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .hero-feature-box {
