@@ -128,16 +128,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Botones de Acción Rápida -->
-            <div class="d-flex flex-wrap gap-2">
-              <a href="#acceso" class="btn btn-aup-primary fw-bold px-4 py-2 text-white shadow" style="min-height: 48px;">
-                <i class="bi bi-person-fill-lock me-1" aria-hidden="true"></i> Iniciar Sesión
-              </a>
-              <a href="#mision-vision" class="btn btn-outline-light px-3 py-2 fw-semibold" style="min-height: 48px;">
-                <i class="bi bi-info-circle me-1" aria-hidden="true"></i> Conoce AUPFICH
-              </a>
-            </div>
           </div>
 
           <!-- Columna Derecha: Tarjeta de Login (Acceso al Sistema) -->
