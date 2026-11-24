@@ -120,7 +120,7 @@
               </div>
 
               <!-- Formulario de Inicio de Sesión -->
-              <div class="card-body p-4 p-sm-5 position-relative" style="z-index: 1;">
+              <div class="card-body pt-3 pt-sm-3 px-4 px-sm-5 pb-4 pb-sm-5 position-relative" style="z-index: 1;">
                 <!-- Logo Horizontal AUP en la Cabecera del Card -->
                 <div class="text-center mb-3">
                   <img
