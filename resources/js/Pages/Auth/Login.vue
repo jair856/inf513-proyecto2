@@ -236,7 +236,7 @@
                   <img
                     :src="logoUrl"
                     alt="Logo AUP"
-                    style="max-width: 120px; height: auto; object-fit: contain; display: inline-block;"
+                    style="max-width: 185px; width: 100%; height: auto; object-fit: contain; display: inline-block;"
                   />
                 </div>
                 <h5 class="fw-bold text-navy mb-0">Mesa Directiva</h5>
