@@ -1,19 +1,11 @@
 <template>
   <div>
     <!-- Encabezado de Página -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-      <div>
-        <h4 class="fw-bold text-navy mb-1">
-          <i class="bi bi-people-fill me-2 text-primary"></i>Gestión de Cuentas y Cargos
-        </h4>
-        <p class="text-muted small mb-0">Creación de cuentas por cargo y asignación de roles directivos.</p>
-      </div>
-      <div>
-        <button class="btn btn-navy shadow-sm d-flex align-items-center gap-2" @click="openCreateModal">
-          <i class="bi bi-person-plus-fill"></i>
-          <span>Crear Cuenta de Cargo</span>
-        </button>
-      </div>
+    <div class="mb-4">
+      <h4 class="fw-bold text-navy mb-1">
+        <i class="bi bi-people-fill me-2 text-primary"></i>Gestión de Cuentas y Cargos
+      </h4>
+      <p class="text-muted small mb-0">Creación de cuentas por cargo y asignación de roles directivos.</p>
     </div>
 
     <!-- Alerta de cuenta de cargo creada -->
@@ -77,11 +69,11 @@
       </div>
     </div>
 
-    <!-- Buscador de Docente -->
+    <!-- Buscador de Docente y Acción Principal -->
     <div class="card shadow-sm border-0 rounded-3 mb-4 bg-white" style="overflow: visible !important;">
       <div class="card-body p-3" style="overflow: visible !important;">
-        <div class="row g-2 align-items-center">
-          <div class="col-md-6">
+        <div class="row g-2 align-items-center justify-content-between">
+          <div class="col-12 col-md-6 col-lg-5">
             <BuscadorDocente
               ref="buscadorDocenteRef"
               placeholder="Buscar docente por nombre o número de registro..."
@@ -89,12 +81,18 @@
               @clear="onClearDocente"
             />
           </div>
-          <div class="col-md-6 d-flex align-items-center justify-content-md-end gap-2" v-if="docenteFiltrado">
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-2 px-3 small">
-              <i class="bi bi-person-check-fill me-1"></i>{{ docenteFiltrado.nombres }} {{ docenteFiltrado.apellidos }} (Reg: {{ docenteFiltrado.codigo_docente }})
-            </span>
-            <button class="btn btn-outline-secondary btn-sm" @click="onClearDocente" title="Restablecer filtro">
-              <i class="bi bi-arrow-clockwise me-1"></i>Ver todos
+          <div class="col-12 col-md-6 col-lg-7 d-flex align-items-center justify-content-md-end flex-wrap gap-2">
+            <template v-if="docenteFiltrado">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-2 px-3 small">
+                <i class="bi bi-person-check-fill me-1"></i>{{ docenteFiltrado.nombres }} {{ docenteFiltrado.apellidos }} (Reg: {{ docenteFiltrado.codigo_docente }})
+              </span>
+              <button class="btn btn-outline-secondary btn-sm" @click="onClearDocente" title="Restablecer filtro">
+                <i class="bi bi-arrow-clockwise me-1"></i>Ver todos
+              </button>
+            </template>
+            <button class="btn btn-navy shadow-sm d-inline-flex align-items-center gap-2" @click="openCreateModal">
+              <i class="bi bi-person-plus-fill"></i>
+              <span>Crear Cuenta de Cargo</span>
             </button>
           </div>
         </div>
