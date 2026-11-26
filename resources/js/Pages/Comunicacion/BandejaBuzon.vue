@@ -9,24 +9,45 @@
 
     <section class="card border-0 shadow-sm rounded-3 mb-4" aria-label="Filtros del buzón">
       <div class="card-body p-3">
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label for="buzon-filtro-estado" class="form-label fw-semibold">Filtrar por estado</label>
-            <select id="buzon-filtro-estado" v-model="filtroEstado" class="form-select" @change="cargarMensajes">
-              <option value="">Todos los estados</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="en_proceso">En proceso</option>
-              <option value="resuelto">Resuelto</option>
-            </select>
+        <div class="row g-2 g-sm-3 align-items-center">
+          <div class="col-12 col-md">
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted border-end-0">
+                <i class="bi bi-funnel"></i>
+              </span>
+              <select id="buzon-filtro-estado" v-model="filtroEstado" class="form-select border-start-0" @change="cargarMensajes" aria-label="Filtrar por estado">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en_proceso">En proceso</option>
+                <option value="resuelto">Resuelto</option>
+              </select>
+            </div>
           </div>
-          <div class="col-md-6">
-            <label for="buzon-filtro-tipo" class="form-label fw-semibold">Filtrar por tipo</label>
-            <select id="buzon-filtro-tipo" v-model="filtroTipo" class="form-select" @change="cargarMensajes">
-              <option value="">Todos los tipos</option>
-              <option value="sugerencia">Sugerencia</option>
-              <option value="reclamo">Reclamo</option>
-              <option value="felicitacion">Felicitación</option>
-            </select>
+          <div class="col-12 col-md">
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted border-end-0">
+                <i class="bi bi-funnel"></i>
+              </span>
+              <select id="buzon-filtro-tipo" v-model="filtroTipo" class="form-select border-start-0" @change="cargarMensajes" aria-label="Filtrar por tipo">
+                <option value="">Todos los tipos</option>
+                <option value="sugerencia">Sugerencia</option>
+                <option value="reclamo">Reclamo</option>
+                <option value="felicitacion">Felicitación</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-12 col-md-auto ms-md-auto">
+            <button
+              type="button"
+              class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-1.5 px-3 w-100 w-md-auto"
+              style="min-height: 38px; white-space: nowrap;"
+              :disabled="!filtroEstado && !filtroTipo"
+              @click="limpiarFiltros"
+              title="Limpiar"
+            >
+              <i class="bi bi-arrow-counterclockwise"></i>
+              <span>Limpiar</span>
+            </button>
           </div>
         </div>
       </div>
@@ -42,7 +63,7 @@
         <table class="table table-hover align-middle mb-0 tabla-tarjetas">
           <thead class="table-light">
             <tr>
-              <th class="ps-3">Fecha</th>
+              <th class="ps-3">Fecha y Hora</th>
               <th>Docente</th>
               <th>Tipo</th>
               <th>Asunto y Mensaje</th>
@@ -61,24 +82,26 @@
             </template>
             <template v-else-if="mensajes.length">
               <tr v-for="mensaje in mensajes" :key="mensaje.id">
-                <td class="ps-3 small text-muted" data-label="Fecha">{{ formatDate(mensaje.created_at) }}</td>
+                <td class="ps-3 small text-muted" data-label="Fecha y Hora">{{ formatDate(mensaje.created_at) }}</td>
                 <td class="small fw-semibold" data-label="Docente">{{ mensaje.autor?.name || 'Docente' }}</td>
                 <td data-label="Tipo"><span class="badge bg-light text-dark border">{{ tipoLabel(mensaje.tipo) }}</span></td>
                 <td data-label="Asunto y Mensaje">
                   <button
                     type="button"
-                    class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 text-nowrap"
+                    class="btn btn-sm btn-outline-primary px-3 py-1 d-inline-flex align-items-center gap-1.5"
+                    style="min-height: 29px; font-size: 0.81rem;"
                     :title="mensaje.asunto"
                     @click="abrirModalDetalle(mensaje)"
                   >
                     <i class="bi bi-eye" aria-hidden="true"></i>
-                    <span>Ver asunto y mensaje</span>
+                    <span class="d-none d-sm-inline">Ver asunto y mensaje</span>
+                    <span class="d-inline d-sm-none text-nowrap">Ver mensaje</span>
                   </button>
                 </td>
                 <td data-label="Estado"><span class="badge status-badge" :class="estadoBadgeClass(mensaje.estado)">{{ estadoLabel(mensaje.estado) }}</span></td>
                 <td class="text-end pe-3 celda-acciones">
                   <span v-if="mensaje.estado === 'resuelto'" class="text-success fw-semibold">Atendido</span>
-                  <button v-else-if="auth.isSecretarioGeneral || auth.isSecretarioHacienda" type="button" class="btn btn-outline-primary" @click="abrirModal(mensaje)">Responder</button>
+                  <button v-else-if="auth.isSecretarioGeneral || auth.isSecretarioHacienda" type="button" class="btn btn-sm btn-outline-primary px-3 py-1" style="min-height: 29px; font-size: 0.81rem;" @click="abrirModal(mensaje)">Responder</button>
                   <span v-else class="text-muted">Solo lectura</span>
                 </td>
               </tr>
@@ -95,8 +118,8 @@
                     icono="bi-chat-left-text"
                     titulo="Sin mensajes en el buzón"
                     mensaje="No hay mensajes recibidos coincidentes con los filtros seleccionados."
-                    :texto-boton="filtroEstado || filtroTipo ? 'Restablecer filtros' : ''"
-                    icono-boton="bi-arrow-clockwise"
+                    :texto-boton="filtroEstado || filtroTipo ? 'Limpiar' : ''"
+                    icono-boton="bi-arrow-counterclockwise"
                     @accion="limpiarFiltros"
                   />
                 </td>
@@ -186,7 +209,7 @@
 
           <!-- Asunto -->
           <div class="mb-3">
-            <label class="small text-muted fw-semibold d-block mb-1">Asunto:</label>
+            <span class="small text-muted fw-semibold d-block mb-1">Asunto:</span>
             <div class="fw-bold text-navy p-2.5 bg-light rounded-2 border">
               {{ mensajeDetalle.asunto }}
             </div>
@@ -194,7 +217,7 @@
 
           <!-- Mensaje -->
           <div class="mb-3">
-            <label class="small text-muted fw-semibold d-block mb-1">Mensaje:</label>
+            <span class="small text-muted fw-semibold d-block mb-1">Mensaje:</span>
             <div class="p-3 bg-light rounded-3 border text-dark message-copy" style="max-height: 220px; overflow-y: auto;">
               {{ mensajeDetalle.mensaje }}
             </div>

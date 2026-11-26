@@ -20,7 +20,8 @@
         <div class="row g-2 align-items-center">
           <div class="col-md-6">
             <BuscadorDocente
-              placeholder="Buscar por nombre completo o número de registro..."
+              ref="buscadorDocenteRef"
+              placeholder="Buscar por nombre o registro..."
               @select="onDocenteSelected"
               @clear="fetchDocentes(1)"
             />
@@ -54,8 +55,8 @@
             </div>
           </div>
           <div class="col-md-2 text-md-end">
-            <button class="btn btn-outline-secondary btn-sm w-100" @click="fetchDocentes(1)">
-              <i class="bi bi-arrow-clockwise me-1"></i>Refrescar
+            <button class="btn btn-outline-secondary btn-sm w-100" @click="limpiarFiltros" title="Limpiar">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar
             </button>
           </div>
         </div>
@@ -97,7 +98,7 @@
                 <th>Carrera / Área</th>
                 <th>Contacto</th>
                 <th>Estado Afiliación</th>
-                <th class="text-end pe-3" v-if="auth.isSecretarioGeneral || auth.isPresidente">Acciones</th>
+                <th class="text-center px-2" style="width: 120px; white-space: nowrap;" v-if="auth.isSecretarioGeneral || auth.isPresidente">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -130,24 +131,28 @@
                     {{ d.estado === 'activo' ? 'Activo' : 'Inactivo' }}
                   </span>
                 </td>
-                <td class="text-end pe-3 celda-acciones" v-if="auth.isSecretarioGeneral || auth.isPresidente">
-                  <button
-                    class="btn btn-outline-primary btn-sm me-1"
-                    title="Historial de cambios de estado"
-                    @click="verHistorial(d)"
-                  >
-                    <i class="bi bi-clock-history" aria-hidden="true"></i> Historial
-                  </button>
-                  <button
-                    v-if="auth.isSecretarioGeneral"
-                    class="btn btn-sm"
-                    :class="d.estado === 'activo' ? 'btn-outline-danger' : 'btn-outline-success'"
-                    :title="d.estado === 'activo' ? 'Pasar a Inactivo' : 'Pasar a Activo'"
-                    @click="openCambioEstadoModal(d)"
-                  >
-                    <i class="bi" :class="d.estado === 'activo' ? 'bi-person-dash' : 'bi-person-check'" aria-hidden="true"></i>
-                    {{ d.estado === 'activo' ? 'Inactivar' : 'Activar' }}
-                  </button>
+                <td class="text-center px-2 celda-acciones text-nowrap" v-if="auth.isSecretarioGeneral || auth.isPresidente">
+                  <div class="d-inline-flex flex-row flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-2 gap-sm-2">
+                    <button
+                      class="btn btn-outline-primary btn-sm px-3 py-1 d-inline-flex align-items-center justify-content-center rounded-2"
+                      style="font-size: 0.81rem; min-height: 29px; min-width: 102px; width: 102px;"
+                      title="Historial de cambios de estado"
+                      @click="verHistorial(d)"
+                    >
+                      <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Historial
+                    </button>
+                    <button
+                      v-if="auth.isSecretarioGeneral"
+                      class="btn btn-sm px-3 py-1 d-inline-flex align-items-center justify-content-center rounded-2"
+                      style="font-size: 0.81rem; min-height: 29px; min-width: 102px; width: 102px;"
+                      :class="d.estado === 'activo' ? 'btn-outline-danger' : 'btn-outline-success'"
+                      :title="d.estado === 'activo' ? 'Pasar a Inactivo' : 'Pasar a Activo'"
+                      @click="openCambioEstadoModal(d)"
+                    >
+                      <i class="bi me-1" :class="d.estado === 'activo' ? 'bi-person-dash' : 'bi-person-check'" aria-hidden="true"></i>
+                      {{ d.estado === 'activo' ? 'Inactivar' : 'Activar' }}
+                    </button>
+                  </div>
                 </td>
               </tr>
 
@@ -158,9 +163,9 @@
                     icono="bi-people"
                     titulo="Sin docentes encontrados"
                     mensaje="No se encontraron docentes en el padrón coincidentes con los filtros seleccionados."
-                    :texto-boton="filtroEstado ? 'Ver todos los docentes' : (auth.isSecretarioGeneral ? 'Registrar Docente' : '')"
-                    :icono-boton="filtroEstado ? 'bi-arrow-clockwise' : 'bi-person-plus'"
-                    @accion="filtroEstado ? setFiltroEstado('') : (showRegisterModal = true)"
+                    :texto-boton="filtroEstado ? 'Limpiar' : (auth.isSecretarioGeneral ? 'Registrar Docente' : '')"
+                    :icono-boton="filtroEstado ? 'bi-arrow-counterclockwise' : 'bi-person-plus'"
+                    @accion="filtroEstado ? limpiarFiltros() : (showRegisterModal = true)"
                   />
                 </td>
               </tr>
@@ -192,7 +197,18 @@
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="padron-ci">Cédula de Identidad (CI) *</label>
-              <input id="padron-ci" type="text" class="form-control form-control-sm" v-model="formDocente.ci" required />
+              <input
+                id="padron-ci"
+                type="text"
+                class="form-control form-control-sm"
+                v-model="formDocente.ci"
+                maxlength="7"
+                inputmode="numeric"
+                placeholder="Ej: 1234567"
+                @input="formDocente.ci = (formDocente.ci || '').replace(/\D/g, '').slice(0, 7)"
+                required
+              />
+              <div class="small text-muted">Hasta 7 dígitos numéricos.</div>
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="padron-codigo-docente">Número de Registro (3 a 6 dígitos numéricos) *</label>
@@ -346,9 +362,18 @@ const docentes = ref<any[]>([]);
 const loadingDocentes = ref(true);
 const errorDocentes = ref('');
 const filtroEstado = ref('');
+const buscadorDocenteRef = ref<any>(null);
 
 const setFiltroEstado = (estado: string) => {
   filtroEstado.value = estado;
+  fetchDocentes(1);
+};
+
+const limpiarFiltros = () => {
+  filtroEstado.value = '';
+  if (buscadorDocenteRef.value) {
+    buscadorDocenteRef.value.clearSearch();
+  }
   fetchDocentes(1);
 };
 

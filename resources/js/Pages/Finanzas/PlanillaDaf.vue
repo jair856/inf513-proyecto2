@@ -8,7 +8,7 @@
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <!-- Selector Mes y Gestión -->
-        <select class="form-select form-select-sm" aria-label="Mes de la planilla" v-model="mesSeleccionado" @change="cargarDatosMes">
+        <select class="form-select form-select-sm" style="width: 145px;" aria-label="Mes de la planilla" v-model="mesSeleccionado" @change="cargarDatosMes">
           <option v-for="(nombre, idx) in meses" :key="idx" :value="idx + 1">{{ nombre }}</option>
         </select>
         <input type="number" class="form-control form-control-sm text-center" aria-label="Gestión de la planilla" placeholder="Gestión" style="width: 90px;" v-model="gestionSeleccionada" @change="cargarDatosMes" />
@@ -26,32 +26,38 @@
     <!-- Banner Estado del Mes -->
     <div class="row g-3 mb-4">
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3" :class="estadoMesData.esta_cerrado ? 'bg-light-success border-start border-success border-4' : 'bg-light-warning border-start border-warning border-4'">
-          <div class="small text-muted fw-semibold">Estado del Período:</div>
-          <div class="fs-5 fw-bold" :class="estadoMesData.esta_cerrado ? 'text-success' : 'text-warning-dark'">
-            <i class="bi" :class="estadoMesData.esta_cerrado ? 'bi-check-circle-fill' : 'bi-unlock-fill'"></i>
-            {{ estadoMesData.esta_cerrado ? 'Mes Cerrado y Conciliado' : 'Mes Abierto (En Digitación)' }}
+        <div class="card h-100 border-0 shadow-sm rounded-3 p-3 d-flex flex-column justify-content-between" :class="estadoMesData.esta_cerrado ? 'bg-light-success border-start border-success border-4' : 'bg-light-warning border-start border-warning border-4'">
+          <div>
+            <div class="small text-muted fw-semibold mb-1">Estado del Período:</div>
+            <div class="fs-5 fw-bold" :class="estadoMesData.esta_cerrado ? 'text-success' : 'text-warning-dark'">
+              <i class="bi me-1" :class="estadoMesData.esta_cerrado ? 'bi-check-circle-fill' : 'bi-unlock-fill'"></i>
+              {{ estadoMesData.esta_cerrado ? 'Mes Cerrado y Conciliado' : 'Mes Abierto (En Digitación)' }}
+            </div>
           </div>
-          <small v-if="estadoMesData.esta_cerrado" class="text-muted">
+          <small v-if="estadoMesData.esta_cerrado" class="text-muted d-block mt-2">
             Cerrado el {{ formatDate(estadoMesData.datos_cierre?.fecha_cierre) }} por {{ estadoMesData.datos_cierre?.cerrador?.name || 'Hacienda' }}
           </small>
-          <small v-else class="text-muted">Se permite el registro y edición de aportes.</small>
+          <small v-else class="text-muted d-block mt-2">Se permite el registro y edición de aportes.</small>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <div class="small text-muted fw-semibold">Total Aportes Digitados:</div>
-          <div class="fs-4 fw-bold text-navy">Bs {{ Number(estadoMesData.suma_digitada || 0).toFixed(2) }}</div>
-          <small class="text-muted">{{ estadoMesData.cantidad_aportes || 0 }} aportes registrados</small>
+        <div class="card h-100 border-0 shadow-sm rounded-3 p-3 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <div class="small text-muted fw-semibold mb-1">Total Aportes Digitados:</div>
+            <div class="fs-5 fw-bold text-navy">Bs {{ Number(estadoMesData.suma_digitada || 0).toFixed(2) }}</div>
+          </div>
+          <small class="text-muted d-block mt-2">{{ estadoMesData.cantidad_aportes || 0 }} aportes registrados</small>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <div class="small text-muted fw-semibold">Cuota Mensual Fija:</div>
-          <div class="fs-4 fw-bold text-dark">Bs 100.00 / mes</div>
-          <small class="text-muted">Descuento institucional por planilla DAF</small>
+        <div class="card h-100 border-0 shadow-sm rounded-3 p-3 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <div class="small text-muted fw-semibold mb-1">Cuota Mensual Fija:</div>
+            <div class="fs-5 fw-bold text-dark">Bs 100.00 / mes</div>
+          </div>
+          <small class="text-muted d-block mt-2">Descuento institucional por planilla DAF</small>
         </div>
       </div>
     </div>
@@ -68,7 +74,7 @@
             <BuscadorDocente
               input-id="daf-buscador"
               ref="buscadorRef"
-              placeholder="Buscar por nombre completo o número de registro..."
+              placeholder="Buscar por nombre o registro..."
               @select="onDocenteSelected"
               @clear="deseleccionarDocente"
             />
@@ -99,14 +105,15 @@
           <div class="col-md-3">
             <label class="form-label small fw-semibold" for="daf-monto">Monto del Aporte (Bs):</label>
             <input id="daf-monto" type="number" class="form-control form-control-sm" v-model="formAporte.monto" required readonly />
-            <small class="text-muted" style="font-size: 1rem;">Fijo: 100 Bs/mes</small>
+            <small class="text-muted d-block mt-1" style="font-size: 0.82rem;">Fijo: 100 Bs/mes</small>
           </div>
 
           <div class="col-md-3">
-            <button type="submit" class="btn btn-primary btn-sm w-100" :disabled="!formAporte.docente_id || loadingAporte">
+            <button type="submit" class="btn btn-primary btn-sm w-100 py-1.5" style="min-height: 33px;" :disabled="!formAporte.docente_id || loadingAporte">
               <span v-if="loadingAporte" class="spinner-border spinner-border-sm me-1"></span>
               <i class="bi bi-plus-circle me-1"></i>Registrar Aporte
             </button>
+            <div style="height: 19px;" class="d-none d-md-block"></div>
           </div>
         </form>
       </div>

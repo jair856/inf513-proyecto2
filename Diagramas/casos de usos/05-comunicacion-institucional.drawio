@@ -1,41 +1,64 @@
 <mxfile host="Electron" agent="Antigravity">
   <diagram id="diag_05-comunicacion-institucional" name="05-comunicacion-institucional">
-    <mxGraphModel dx="1314" dy="1389" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="520" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="1000" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="710" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="boundary_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;" value="Sistema AUPFICH - Comunicación institucional" vertex="1">
-          <mxGeometry height="450" width="380" x="330" y="20" as="geometry" />
+        <mxCell id="frame_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="670" width="900" x="20" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="actor_3" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=16;fontStyle=1;" value="Secretario/a&lt;br/&gt;General" vertex="1">
-          <mxGeometry height="70" width="36" x="240" y="100" as="geometry" />
+        <mxCell id="boundary_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;" value="Sistema AUPFICH - 05. Comunicación Institucional" vertex="1">
+          <mxGeometry height="620" width="520" x="340" y="45" as="geometry" />
         </mxCell>
-        <mxCell id="actor_4" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=16;fontStyle=1;" value="Presidente" vertex="1">
-          <mxGeometry height="70" width="36" x="240" y="223" as="geometry" />
+        <mxCell id="actor_sg" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Secretario/a&lt;br/&gt;General" vertex="1">
+          <mxGeometry height="70" width="36" x="140" y="95" as="geometry" />
         </mxCell>
-        <mxCell id="actor_5" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=16;fontStyle=1;" value="Docente Afiliado" vertex="1">
-          <mxGeometry height="70" width="36" x="230" y="350" as="geometry" />
+        <mxCell id="actor_pres" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Presidente" vertex="1">
+          <mxGeometry height="70" width="36" x="140" y="255" as="geometry" />
         </mxCell>
-        <mxCell id="uc_6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=16;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" value="CU-18 Redactar comunicado o convocatoria" vertex="1">
-          <mxGeometry height="68" width="280" x="390" y="100" as="geometry" />
+        <mxCell id="actor_sh" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Secretario/a&lt;br/&gt;de Hacienda" vertex="1">
+          <mxGeometry height="70" width="36" x="140" y="405" as="geometry" />
         </mxCell>
-        <mxCell id="uc_7" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=16;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" value="CU-19 Aprobar o devolver aviso" vertex="1">
-          <mxGeometry height="68" width="280" x="390" y="225" as="geometry" />
+        <mxCell id="actor_doc" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Docente Afiliado" vertex="1">
+          <mxGeometry height="70" width="36" x="140" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="uc_8" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=16;strokeWidth=1.2;spacingLeft=14;spacingRight=14;" value="CU-20 Consultar calendario institucional" vertex="1">
-          <mxGeometry height="68" width="280" x="390" y="350" as="geometry" />
+        <mxCell id="uc_23" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-23 Redactar aviso institucional&#xa;(comunicado, convocatoria o actividad)" vertex="1">
+          <mxGeometry height="76" width="360" x="420" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="assoc_9" edge="1" parent="1" source="actor_3" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;fontSize=16;" target="uc_6" value="">
+        <mxCell id="uc_24" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-24 Editar aviso borrador o devuelto&#xa;y revisar observación" vertex="1">
+          <mxGeometry height="76" width="360" x="420" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_25" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-25 Aprobar o devolver aviso&#xa;pendiente con observaciones" vertex="1">
+          <mxGeometry height="76" width="360" x="420" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_26" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-26 Consultar calendario institucional&#xa;(ver avisos oficiales y detalle)" vertex="1">
+          <mxGeometry height="76" width="360" x="420" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_sg_23" edge="1" parent="1" source="actor_sg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_23" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="assoc_10" edge="1" parent="1" source="actor_4" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;fontSize=16;" target="uc_7" value="">
+        <mxCell id="assoc_sg_24" edge="1" parent="1" source="actor_sg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.55;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_24" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="assoc_11" edge="1" parent="1" source="actor_5" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;fontSize=16;" target="uc_8" value="">
+        <mxCell id="assoc_sg_26" edge="1" parent="1" source="actor_sg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.2;entryDx=0;entryDy=0;" target="uc_26" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="295" y="148" />
+              <mxPoint x="295" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assoc_pres_25" edge="1" parent="1" source="actor_pres" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_25" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5ONnzSitcXUAuJ2619iK-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;" value="" vertex="1">
-          <mxGeometry height="530" width="590" x="170" y="-20" as="geometry" />
+        <mxCell id="assoc_pres_26" edge="1" parent="1" source="actor_pres" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.38;entryDx=0;entryDy=0;" target="uc_26" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_sh_26" edge="1" parent="1" source="actor_sh" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.56;entryDx=0;entryDy=0;" target="uc_26" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_doc_26" edge="1" parent="1" source="actor_doc" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.78;entryDx=0;entryDy=0;" target="uc_26" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

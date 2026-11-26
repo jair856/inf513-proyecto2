@@ -147,7 +147,7 @@
                 <th style="width: 95px;">Comprobante</th>
                 <th v-if="filtroEstado === ''" style="width: 105px;">Estado</th>
                 <th>Registrado Por</th>
-                <th class="text-center px-2" style="width: 1%; white-space: nowrap;" v-if="auth.isPresidente || auth.isSecretarioHacienda">Acciones</th>
+                <th class="text-center px-2" style="width: 115px; white-space: nowrap;" v-if="auth.isPresidente || auth.isSecretarioHacienda">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -211,20 +211,20 @@
                   </span>
                 </td>
                 <td class="small text-muted" data-label="Registrado Por">{{ e.registrador?.name || 'Hacienda' }}</td>
-                <td class="text-center px-2 celda-acciones text-nowrap" style="width: 1%; white-space: nowrap;" v-if="auth.isPresidente || auth.isSecretarioHacienda">
-                  <div class="d-inline-flex flex-column align-items-stretch gap-1">
+                <td class="text-center px-2 celda-acciones text-nowrap" v-if="auth.isPresidente || auth.isSecretarioHacienda">
+                  <div class="d-inline-flex flex-row flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-2 gap-sm-2">
                     <template v-if="auth.isPresidente && e.estado === 'pendiente'">
                       <button
-                        class="btn btn-success btn-sm px-2 py-0 d-inline-flex align-items-center justify-content-center"
-                        style="font-size: 0.78rem; height: 24px; min-width: 84px;"
+                        class="btn btn-success btn-sm px-3 py-1 d-inline-flex align-items-center justify-content-center rounded-2"
+                        style="font-size: 0.81rem; min-height: 29px; min-width: 102px; width: 102px;"
                         @click="handleAutorizar(e)"
                         title="Autorizar solicitud"
                       >
                         <i class="bi bi-check-lg me-1"></i>Autorizar
                       </button>
                       <button
-                        class="btn btn-outline-danger btn-sm px-2 py-0 d-inline-flex align-items-center justify-content-center"
-                        style="font-size: 0.78rem; height: 24px; min-width: 84px;"
+                        class="btn btn-outline-danger btn-sm px-3 py-1 d-inline-flex align-items-center justify-content-center rounded-2"
+                        style="font-size: 0.81rem; min-height: 29px; min-width: 102px; width: 102px;"
                         @click="openRechazoModal(e)"
                         title="Rechazar solicitud"
                       >
@@ -233,8 +233,8 @@
                     </template>
                     <button
                       v-if="auth.isSecretarioHacienda && e.estado === 'autorizado'"
-                      class="btn btn-primary btn-sm px-2 py-1 d-inline-flex align-items-center justify-content-center"
-                      style="font-size: 0.8rem; height: 28px;"
+                      class="btn btn-primary btn-sm px-3 py-1 d-inline-flex align-items-center justify-content-center rounded-2"
+                      style="font-size: 0.81rem; min-height: 29px; min-width: 102px; width: 102px;"
                       @click="openEjecutarModal(e)"
                       title="Registrar ejecución de egreso"
                     >
@@ -480,7 +480,7 @@ const montoDifiere = computed(() => {
   if (!egresoAEjecutar.value) return false;
   const solicitado = Number(egresoAEjecutar.value.monto);
   const real = Number(formEjecucion.value.monto_real);
-  if (isNaN(real)) return false;
+  if (Number.isNaN(real)) return false;
   return Math.abs(solicitado - real) >= 0.005;
 });
 

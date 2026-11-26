@@ -140,35 +140,35 @@
                   <div>{{ avisoSesion }}</div>
                 </div>
 
-                <!-- Mensaje de Error en caso de credenciales inválidas -->
-                <div v-if="error" class="alert alert-danger py-2 small mb-3 d-flex align-items-center" role="alert">
-                  <i class="bi bi-exclamation-circle-fill me-2 fs-5 flex-shrink-0" aria-hidden="true"></i>
-                  <div>{{ error }}</div>
-                </div>
-
-                <form @submit.prevent="handleLogin">
+                <form @submit.prevent="handleLogin" novalidate>
                   <!-- Campo Código -->
                   <div class="mb-3">
                     <label for="login-codigo" class="form-label fw-bold text-navy mb-1" style="font-size: 0.95rem;">
                       Código:
                     </label>
-                    <div class="input-group login-input-group">
-                      <span class="input-group-text bg-white border-end-0 pe-2 text-navy">
-                        <i class="bi bi-person-badge fs-5" aria-hidden="true"></i>
+                    <div class="input-group login-input-group" :class="{ 'has-error': !!errorCodigo }">
+                      <span class="input-group-text bg-white border-end-0 pe-2 text-navy" :class="{ 'border-danger': !!errorCodigo }">
+                        <i class="bi bi-person-badge fs-5" aria-hidden="true" :class="{ 'text-danger': !!errorCodigo }"></i>
                       </span>
                       <input
                         id="login-codigo"
                         type="text"
                         class="form-control font-monospace border-start-0 ps-1"
+                        :class="{ 'border-danger': !!errorCodigo }"
                         v-model="codigo"
                         autocomplete="username"
-                        inputmode="text"
+                        inputmode="numeric"
+                        maxlength="5"
+                        @input="onInputCodigo"
                         required
-                        autofocus
-                        placeholder="Ej: 10001 o SG-01"
+                        placeholder="Ej: 10001"
                         :disabled="loading"
                         style="min-height: 48px; font-size: 1rem;"
                       />
+                    </div>
+                    <div v-if="errorCodigo" class="field-error-msg mt-1 d-flex align-items-center gap-1" role="alert">
+                      <i class="bi bi-exclamation-circle-fill flex-shrink-0" aria-hidden="true"></i>
+                      <span>{{ errorCodigo }}</span>
                     </div>
                   </div>
 
@@ -177,16 +177,20 @@
                     <label for="login-password" class="form-label fw-bold text-navy mb-1" style="font-size: 0.95rem;">
                       Contraseña (CI):
                     </label>
-                    <div class="input-group login-input-group">
-                      <span class="input-group-text bg-white border-end-0 pe-2 text-navy">
-                        <i class="bi bi-lock-fill fs-5" aria-hidden="true"></i>
+                    <div class="input-group login-input-group" :class="{ 'has-error': !!errorPassword }">
+                      <span class="input-group-text bg-white border-end-0 pe-2 text-navy" :class="{ 'border-danger': !!errorPassword }">
+                        <i class="bi bi-lock-fill fs-5" aria-hidden="true" :class="{ 'text-danger': !!errorPassword }"></i>
                       </span>
                       <input
                         id="login-password"
                         :type="showPassword ? 'text' : 'password'"
                         class="form-control border-start-0 border-end-0 ps-1"
+                        :class="{ 'border-danger': !!errorPassword }"
                         v-model="password"
                         autocomplete="current-password"
+                        inputmode="numeric"
+                        maxlength="7"
+                        @input="onInputPassword"
                         required
                         placeholder="Ingresa tu número de CI"
                         :disabled="loading"
@@ -195,6 +199,7 @@
                       <button
                         type="button"
                         class="btn bg-white border-start-0 text-secondary d-flex align-items-center justify-content-center"
+                        :class="{ 'border-danger text-danger': !!errorPassword }"
                         @click="showPassword = !showPassword"
                         tabindex="-1"
                         aria-label="Mostrar u ocultar contraseña"
@@ -202,6 +207,10 @@
                       >
                         <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" class="fs-5" aria-hidden="true"></i>
                       </button>
+                    </div>
+                    <div v-if="errorPassword" class="field-error-msg mt-1 d-flex align-items-center gap-1" role="alert">
+                      <i class="bi bi-exclamation-circle-fill flex-shrink-0" aria-hidden="true"></i>
+                      <span>{{ errorPassword }}</span>
                     </div>
                   </div>
 
@@ -584,9 +593,32 @@ const menuAbierto = ref(false);
 const codigo = ref('');
 const password = ref('');
 const showPassword = ref(false);
-const error = ref('');
+const errorCodigo = ref('');
+const errorPassword = ref('');
 const avisoSesion = ref('');
 const loading = ref(false);
+
+const onInputCodigo = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const raw = target.value || '';
+  if (/\D/.test(raw)) {
+    errorCodigo.value = 'El código solo debe contener números.';
+  } else {
+    errorCodigo.value = '';
+  }
+  codigo.value = raw.replace(/\D/g, '').slice(0, 5);
+};
+
+const onInputPassword = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const raw = target.value || '';
+  if (/\D/.test(raw)) {
+    errorPassword.value = 'El CI solo debe contener números.';
+  } else {
+    errorPassword.value = '';
+  }
+  password.value = raw.replace(/\D/g, '').slice(0, 7);
+};
 
 onMounted(() => {
   try {
@@ -599,12 +631,32 @@ onMounted(() => {
 });
 
 const handleLogin = async () => {
-  error.value = '';
+  errorCodigo.value = '';
+  errorPassword.value = '';
   avisoSesion.value = '';
 
-  const cleanCodigo = codigo.value.trim();
-  if (!cleanCodigo || !password.value) {
-    error.value = 'Por favor ingresa tu código y contraseña.';
+  const cleanCodigo = (codigo.value || '').replace(/\D/g, '').slice(0, 5);
+  const cleanPassword = (password.value || '').replace(/\D/g, '').slice(0, 7);
+
+  let hasError = false;
+
+  if (!cleanCodigo) {
+    errorCodigo.value = 'Por favor ingresa tu código.';
+    hasError = true;
+  } else if (cleanCodigo.length < 3) {
+    errorCodigo.value = 'El código debe tener entre 3 y 5 dígitos (ej: 10001).';
+    hasError = true;
+  }
+
+  if (!cleanPassword) {
+    errorPassword.value = 'Por favor ingresa tu CI (solo números).';
+    hasError = true;
+  } else if (cleanPassword.length < 4) {
+    errorPassword.value = 'El CI debe contener solo números (hasta 7 dígitos).';
+    hasError = true;
+  }
+
+  if (hasError) {
     return;
   }
 
@@ -612,7 +664,7 @@ const handleLogin = async () => {
   try {
     const data = await auth.login({
       codigo: cleanCodigo,
-      password: password.value,
+      password: cleanPassword,
     });
 
     // Redirigir al panel correspondiente según el rol
@@ -628,7 +680,19 @@ const handleLogin = async () => {
     }
   } catch (err: any) {
     console.error('Error de login:', err);
-    error.value = err.response?.data?.message || 'Credenciales incorrectas o cuenta inactiva.';
+    const errorData = err.response?.data;
+    const errorField = errorData?.error_field;
+    const errors = errorData?.errors;
+
+    if (errorField === 'codigo' || errors?.codigo) {
+      errorCodigo.value = errors?.codigo?.[0] || 'Código no encontrado o incorrecto.';
+    } else if (errorField === 'password' || errors?.password) {
+      errorPassword.value = errors?.password?.[0] || 'Contraseña o CI incorrecto (solo números).';
+    } else {
+      // Si fue error general de credenciales, marcar ambos campos
+      errorCodigo.value = 'Código no reconocido o incorrecto.';
+      errorPassword.value = 'Contraseña o CI incorrecto (solo números).';
+    }
   } finally {
     loading.value = false;
   }
@@ -850,10 +914,34 @@ const handleLogin = async () => {
   border-bottom-right-radius: 12px;
 }
 
+.login-input-group .form-control {
+  background-image: none !important;
+}
+
 .login-input-group:focus-within .input-group-text,
 .login-input-group:focus-within .form-control,
 .login-input-group:focus-within .btn {
   border-color: #0044EE;
+}
+
+.login-input-group.has-error .input-group-text,
+.login-input-group.has-error .form-control,
+.login-input-group.has-error .btn {
+  border-color: #dc2626 !important;
+}
+
+.login-input-group.has-error:focus-within .input-group-text,
+.login-input-group.has-error:focus-within .form-control,
+.login-input-group.has-error:focus-within .btn {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.2) !important;
+}
+
+.field-error-msg {
+  color: #dc2626;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .login-card-header {

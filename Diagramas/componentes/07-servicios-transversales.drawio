@@ -1,94 +1,95 @@
 <mxfile host="Electron" agent="Antigravity">
   <diagram id="dc-07" name="DC-07 Servicios Transversales">
-    <mxGraphModel dx="770" dy="509" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="520" background="#FFFFFF" math="0" shadow="0">
+    <mxGraphModel dx="920" dy="620" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="860" pageHeight="580" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
+        <mxCell id="frame_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="540" width="820" x="20" y="20" as="geometry" />
+        </mxCell>
         <mxCell id="pkg_vistas" parent="1" style="shape=folder;fontStyle=1;tabWidth=100;tabHeight=18;tabPosition=left;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
-          <mxGeometry height="140" width="720" x="40" y="20" as="geometry" />
+          <mxGeometry height="150" width="760" x="50" y="35" as="geometry" />
         </mxCell>
-        <mxCell id="pkg_vistas_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;vistas&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(de DC-07.ServiciosTransversales)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="28" width="700" x="50" y="40" as="geometry" />
+        <mxCell id="pkg_vistas_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;componentes y composables UI compartidos (Vue 3)&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(de DC-07.ServiciosTransversales — Backups y Auditoría UI retirados en V1)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="28" width="740" x="60" y="53" as="geometry" />
         </mxCell>
-        <mxCell id="comp_view" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;SHR-05&lt;/b&gt;&lt;br/&gt;PanelAdminServiciosView&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Monitoreo y copias de seguridad&lt;/font&gt;" vertex="1">
-          <mxGeometry height="64" width="340" x="230" y="72" as="geometry" />
+        <mxCell id="comp_v1" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;AppLayout, ConfirmDialog &amp;amp; AvisosHost&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Campana de notificaciones, modales confirmar()&lt;br/&gt;y toasts avisar() (sin window.alert/confirm)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="74" width="335" x="85" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="comp_v2" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;useArchivo, useFechas, useConfirm &amp;amp; useAviso&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Descarga Blob autenticada (abrirArchivo),&lt;br/&gt;utilidades de fechas y BuscadorDocente.vue&lt;/font&gt;" vertex="1">
+          <mxGeometry height="74" width="325" x="450" y="92" as="geometry" />
         </mxCell>
         <mxCell id="pkg_ctrl" parent="1" style="shape=folder;fontStyle=1;tabWidth=100;tabHeight=18;tabPosition=left;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
-          <mxGeometry height="135" width="345" x="40" y="190" as="geometry" />
+          <mxGeometry height="150" width="370" x="50" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="pkg_ctrl_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;controladores&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(de DC-07.ServiciosTransversales)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="28" width="325" x="50" y="210" as="geometry" />
+        <mxCell id="pkg_ctrl_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;controlador de notificaciones y política&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(API Laravel)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="28" width="350" x="60" y="233" as="geometry" />
         </mxCell>
-        <mxCell id="comp_ctrl" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;SHR-06&lt;/b&gt;&lt;br/&gt;ServiciosController&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Control de respaldos y auditoría&lt;/font&gt;" vertex="1">
-          <mxGeometry height="62" width="295" x="65" y="240" as="geometry" />
+        <mxCell id="comp_ctrl" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;NotificacionController &amp;amp; Policy&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;index, marcarLeida, marcarTodasLeidas;&lt;br/&gt;filtra por user_id o cargo_destino == active_cargo&lt;/font&gt;" vertex="1">
+          <mxGeometry height="76" width="320" x="75" y="270" as="geometry" />
         </mxCell>
         <mxCell id="pkg_srv" parent="1" style="shape=folder;fontStyle=1;tabWidth=100;tabHeight=18;tabPosition=left;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
-          <mxGeometry height="135" width="345" x="415" y="190" as="geometry" />
+          <mxGeometry height="150" width="365" x="445" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="pkg_srv_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;servicios&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(de DC-07.ServiciosTransversales)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="28" width="325" x="425" y="210" as="geometry" />
+        <mxCell id="pkg_srv_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;servicios compartidos backend&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(app/Services/)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="28" width="345" x="455" y="233" as="geometry" />
         </mxCell>
-        <mxCell id="comp_srv" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;SHR-04&lt;/b&gt;&lt;br/&gt;BackupYAuditoriaService&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Volcado SQL, SHA-256 y logs&lt;/font&gt;" vertex="1">
-          <mxGeometry height="62" width="295" x="440" y="240" as="geometry" />
+        <mxCell id="comp_srv" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;NotificacionService &amp;amp; ArchivoService&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Portal + Log::info (SRV-02); guardado y lectura segura&lt;br/&gt;(SRV-03). AuditoriaService sin persistencia (stub V1)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="76" width="320" x="468" y="270" as="geometry" />
         </mxCell>
         <mxCell id="pkg_mod" parent="1" style="shape=folder;fontStyle=1;tabWidth=100;tabHeight=18;tabPosition=left;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
-          <mxGeometry height="135" width="345" x="40" y="355" as="geometry" />
+          <mxGeometry height="145" width="370" x="50" y="395" as="geometry" />
         </mxCell>
-        <mxCell id="pkg_mod_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;modelos&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(de DC-07.ServiciosTransversales)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="28" width="325" x="50" y="375" as="geometry" />
+        <mxCell id="pkg_mod_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;modelo y comando CLI&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(de DC-07.ServiciosTransversales)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="28" width="350" x="60" y="413" as="geometry" />
         </mxCell>
-        <mxCell id="comp_mod" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;SHR-10&lt;/b&gt;&lt;br/&gt;ModeloAuditoriaBackup&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Catálogo de respaldos y eventos&lt;/font&gt;" vertex="1">
-          <mxGeometry height="62" width="295" x="65" y="405" as="geometry" />
+        <mxCell id="comp_mod" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;NotificacionPortal &amp;amp; ImportarDocentes&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;notificaciones_portal (user_id, cargo_destino,&lt;br/&gt;enlace, leido) + Artisan docentes:importar&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="320" x="75" y="448" as="geometry" />
         </mxCell>
         <mxCell id="pkg_ext" parent="1" style="shape=folder;fontStyle=1;tabWidth=100;tabHeight=18;tabPosition=left;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;dashed=1;dashPattern=6 4;" value="" vertex="1">
-          <mxGeometry height="135" width="345" x="415" y="355" as="geometry" />
+          <mxGeometry height="145" width="365" x="445" y="395" as="geometry" />
         </mxCell>
-        <mxCell id="pkg_ext_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;externos&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(de Servicios Compartidos y BD)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="28" width="325" x="425" y="375" as="geometry" />
+        <mxCell id="pkg_ext_txt" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;persistencia y disco&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px;font-weight:normal;color:#333333;&quot;&gt;(BD, Logs y Almacén Privado)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="28" width="345" x="455" y="413" as="geometry" />
         </mxCell>
-        <mxCell id="comp_db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;dashed=1;dashPattern=6 4;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Base de datos&lt;/font&gt;" vertex="1">
-          <mxGeometry height="62" width="110" x="440" y="405" as="geometry" />
+        <mxCell id="comp_db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;dashed=1;dashPattern=6 4;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;notificaciones_portal&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="150" x="465" y="448" as="geometry" />
         </mxCell>
-        <mxCell id="comp_ext" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;SHR-08&lt;/b&gt;&lt;br/&gt;AlmacenBackupZip&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;Almacén .sql.gz&lt;/font&gt;" vertex="1">
-          <mxGeometry height="62" width="165" x="570" y="405" as="geometry" />
+        <mxCell id="comp_ext" parent="1" style="shape=module;align=center;verticalAlign=middle;rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Almacén Privado &amp;amp; Log&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:9px;color:#333333;&quot;&gt;storage/app/public/* y laravel.log&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="165" x="630" y="448" as="geometry" />
         </mxCell>
-        <mxCell id="edge_v_c" edge="1" parent="1" style="html=1;rounded=0;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" value="">
+        <mxCell id="edge_v_c" edge="1" parent="1" style="html=1;rounded=0;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" value="/api/notificaciones/*">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="offset" />
-            <mxPoint x="212" y="160" as="sourcePoint" />
-            <mxPoint x="212" y="190" as="targetPoint" />
+            <mxPoint x="50" as="offset" />
+            <mxPoint x="235" y="185" as="sourcePoint" />
+            <mxPoint x="235" y="215" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="edge_c_s" edge="1" parent="1" style="html=1;rounded=0;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" value="usa">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
-            <mxPoint x="385" y="271" as="sourcePoint" />
-            <mxPoint x="415" y="271" as="targetPoint" />
+            <mxPoint x="420" y="290" as="sourcePoint" />
+            <mxPoint x="445" y="290" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="edge_c_m" edge="1" parent="1" style="html=1;rounded=0;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="offset" />
-            <mxPoint x="212" y="325" as="sourcePoint" />
-            <mxPoint x="212" y="355" as="targetPoint" />
+            <mxPoint x="235" y="365" as="sourcePoint" />
+            <mxPoint x="235" y="395" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="edge_s_e" edge="1" parent="1" style="html=1;rounded=0;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="offset" />
-            <mxPoint x="587" y="325" as="sourcePoint" />
-            <mxPoint x="587" y="355" as="targetPoint" />
+            <mxPoint x="627" y="365" as="sourcePoint" />
+            <mxPoint x="627" y="395" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="edge_m_db" edge="1" parent="1" style="html=1;rounded=0;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" value="SQL">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
-            <mxPoint x="360" y="436" as="sourcePoint" />
-            <mxPoint x="440" y="436" as="targetPoint" />
+            <mxPoint x="420" y="475" as="sourcePoint" />
+            <mxPoint x="445" y="475" as="targetPoint" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="Vg0tnvoaERxNILSSd4gL-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;" value="" vertex="1">
-          <mxGeometry height="510" width="750" x="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

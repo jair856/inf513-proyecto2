@@ -22,7 +22,7 @@ class StoreEgresoRequest extends FormRequest
             'concepto' => 'required|string|max:255',
             'monto' => 'required|numeric|min:0.01',
             'beneficiario' => 'required|string|max:150',
-            'comprobante' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'comprobante' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240', // NOSONAR: Límite intencional de 10 MB para comprobantes
         ];
     }
 

@@ -262,9 +262,9 @@ const formatDay = (dateStr?: string) => {
   const cleanDate = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr.substring(0, 10);
   const parts = cleanDate.split('-');
   if (parts.length === 3) {
-    const y = parseInt(parts[0], 10);
-    const m = parseInt(parts[1], 10) - 1;
-    const d = parseInt(parts[2], 10);
+    const y = Number.parseInt(parts[0], 10);
+    const m = Number.parseInt(parts[1], 10) - 1;
+    const d = Number.parseInt(parts[2], 10);
     const dateObj = new Date(y, m, d);
     return dateObj.toLocaleDateString('es-BO', { weekday: 'short', day: '2-digit' }).toUpperCase();
   }
@@ -276,9 +276,9 @@ const formatFullDate = (dateStr?: string) => {
   const cleanDate = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr.substring(0, 10);
   const parts = cleanDate.split('-');
   if (parts.length === 3) {
-    const y = parseInt(parts[0], 10);
-    const m = parseInt(parts[1], 10) - 1;
-    const d = parseInt(parts[2], 10);
+    const y = Number.parseInt(parts[0], 10);
+    const m = Number.parseInt(parts[1], 10) - 1;
+    const d = Number.parseInt(parts[2], 10);
     const dateObj = new Date(y, m, d);
     return dateObj.toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' });
   }

@@ -7,7 +7,7 @@
         type="text"
         class="form-control"
         :aria-label="inputId ? null : 'Buscar docente'"
-        :placeholder="placeholder || 'Buscar por nombre completo o número de registro...'"
+        :placeholder="placeholder || 'Buscar por nombre o registro...'"
         v-model="query"
         @input="onInput"
         @focus="onFocus"

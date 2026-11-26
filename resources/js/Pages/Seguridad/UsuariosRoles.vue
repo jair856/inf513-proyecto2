@@ -73,22 +73,33 @@
     <div class="card shadow-sm border-0 rounded-3 mb-4 bg-white" style="overflow: visible !important;">
       <div class="card-body p-3" style="overflow: visible !important;">
         <div class="row g-2 align-items-center justify-content-between">
-          <div class="col-12 col-md-6 col-lg-5">
-            <BuscadorDocente
-              ref="buscadorDocenteRef"
-              placeholder="Buscar docente por nombre o número de registro..."
-              @select="onDocenteSelected"
-              @clear="onClearDocente"
-            />
+          <div class="col-12 col-md-7 col-lg-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="flex-grow-1">
+                <BuscadorDocente
+                  ref="buscadorDocenteRef"
+                  placeholder="Buscar por nombre o registro..."
+                  @select="onDocenteSelected"
+                  @clear="onClearDocente"
+                />
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-1.5 px-3"
+                style="height: 38px; white-space: nowrap;"
+                @click="onClearDocente"
+                title="Limpiar búsqueda"
+              >
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Limpiar</span>
+              </button>
+            </div>
           </div>
-          <div class="col-12 col-md-6 col-lg-7 d-flex align-items-center justify-content-md-end flex-wrap gap-2">
+          <div class="col-12 col-md-5 col-lg-6 d-flex align-items-center justify-content-md-end flex-wrap gap-2">
             <template v-if="docenteFiltrado">
               <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-2 px-3 small">
                 <i class="bi bi-person-check-fill me-1"></i>{{ docenteFiltrado.nombres }} {{ docenteFiltrado.apellidos }} (Reg: {{ docenteFiltrado.codigo_docente }})
               </span>
-              <button class="btn btn-outline-secondary btn-sm" @click="onClearDocente" title="Restablecer filtro">
-                <i class="bi bi-arrow-clockwise me-1"></i>Ver todos
-              </button>
             </template>
             <button class="btn btn-navy shadow-sm d-inline-flex align-items-center gap-2" @click="openCreateModal">
               <i class="bi bi-person-plus-fill"></i>
@@ -131,7 +142,7 @@
                 <th class="py-2" style="width: 120px;">Cargo / Rol</th>
                 <th class="py-2" style="min-width: 120px;">Docente Vinculado</th>
                 <th class="text-center py-2" style="width: 75px;">Estado</th>
-                <th class="text-center py-2 px-2" style="width: 90px; white-space: nowrap;">Acciones</th>
+                <th class="text-center py-2 px-2" style="width: 125px; white-space: nowrap;">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -178,19 +189,19 @@
                     {{ u.is_active ? 'Activa' : 'Inactiva' }}
                   </span>
                 </td>
-                <td class="text-center px-2 celda-acciones text-nowrap" style="width: 90px; white-space: nowrap;">
-                  <div class="d-inline-flex flex-column align-items-center gap-1">
+                <td class="text-center px-2 celda-acciones text-nowrap">
+                  <div class="d-inline-flex flex-row flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-2 gap-sm-2">
                     <button
-                      class="btn btn-outline-primary btn-sm py-0 px-2 d-inline-flex align-items-center justify-content-center rounded-pill"
-                      style="font-size: 0.75rem; height: 23px; min-width: 82px;"
+                      class="btn btn-outline-primary btn-sm py-1 px-3 d-inline-flex align-items-center justify-content-center rounded-pill"
+                      style="font-size: 0.81rem; min-height: 29px; min-width: 104px; width: 104px;"
                       title="Reasignar Cargo / Rol"
                       @click="openReasignarModal(u)"
                     >
                       <i class="bi bi-arrow-repeat me-1"></i>Cambiar
                     </button>
                     <button
-                      class="btn btn-sm py-0 px-2 d-inline-flex align-items-center justify-content-center rounded-pill"
-                      style="font-size: 0.75rem; height: 23px; min-width: 82px;"
+                      class="btn btn-sm py-1 px-3 d-inline-flex align-items-center justify-content-center rounded-pill"
+                      style="font-size: 0.81rem; min-height: 29px; min-width: 104px; width: 104px;"
                       :class="u.is_active ? 'btn-outline-danger' : 'btn-outline-success'"
                       :title="u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'"
                       @click="toggleActivo(u)"
@@ -208,8 +219,8 @@
                     icono="bi-people"
                     :titulo="docenteFiltrado ? 'Sin cuenta para este docente' : 'Sin cuentas de usuario'"
                     :mensaje="docenteFiltrado ? `El docente ${docenteFiltrado.nombres} ${docenteFiltrado.apellidos} (${docenteFiltrado.codigo_docente}) no tiene una cuenta de usuario vinculada.` : 'No se encontraron usuarios registrados en el sistema.'"
-                    :texto-boton="docenteFiltrado ? 'Restablecer búsqueda' : 'Crear Cuenta de Cargo'"
-                    :icono-boton="docenteFiltrado ? 'bi-arrow-clockwise' : 'bi-person-plus-fill'"
+                    :texto-boton="docenteFiltrado ? 'Limpiar' : 'Crear Cuenta de Cargo'"
+                    :icono-boton="docenteFiltrado ? 'bi-arrow-counterclockwise' : 'bi-person-plus-fill'"
                     @accion="docenteFiltrado ? onClearDocente() : openCreateModal()"
                   />
                 </td>
@@ -236,8 +247,17 @@
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold text-secondary" for="usuarios-ci">Cédula de Identidad (CI - Contraseña de acceso):</label>
-            <input id="usuarios-ci" type="text" inputmode="numeric" class="form-control bg-light" v-model="formCreate.ci" placeholder="Ej: 1234567" />
-            <small class="text-muted ayuda-ci">El CI será su contraseña institucional de ingreso.</small>
+            <input
+              id="usuarios-ci"
+              type="text"
+              inputmode="numeric"
+              maxlength="7"
+              class="form-control bg-light"
+              v-model="formCreate.ci"
+              placeholder="Ej: 1234567"
+              @input="formCreate.ci = (formCreate.ci || '').replace(/\D/g, '').slice(0, 7)"
+            />
+            <small class="text-muted ayuda-ci">Hasta 7 dígitos numéricos. El CI será su contraseña institucional de ingreso.</small>
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold text-secondary" for="usuarios-email">Correo Electrónico:</label>
@@ -343,6 +363,9 @@ const onDocenteSelected = (docente: any) => {
 
 const onClearDocente = () => {
   docenteFiltrado.value = null;
+  if (buscadorDocenteRef.value) {
+    buscadorDocenteRef.value.clearSearch();
+  }
 };
 
 const formCreate = ref({

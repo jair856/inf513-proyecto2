@@ -41,7 +41,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (!token.value) return;
 
     inactivityTimer = setTimeout(() => {
-      logout('Tu sesión se ha cerrado por 15 minutos de inactividad.');
+      void logout('Tu sesión se ha cerrado por 15 minutos de inactividad.');
     }, sessionTimeoutMinutes * 60 * 1000);
   };
 
@@ -86,7 +86,7 @@ export const useAuthStore = defineStore('auth', () => {
       setupActivityListeners();
       return res.data;
     } catch {
-      logout();
+      void logout();
       return null;
     }
   };

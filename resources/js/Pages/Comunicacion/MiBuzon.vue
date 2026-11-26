@@ -70,32 +70,41 @@
 
         <form @submit.prevent="enviarMensaje">
           <div class="mb-3">
-            <label class="form-label fw-semibold">Tipo de mensaje</label>
-            <div class="btn-group w-100" role="group" aria-label="Tipo de mensaje">
-              <button
-                type="button"
-                class="btn py-2"
-                :class="formulario.tipo === 'sugerencia' ? 'btn-primary' : 'btn-outline-secondary'"
-                @click="formulario.tipo = 'sugerencia'"
-              >
-                Sugerencia
-              </button>
-              <button
-                type="button"
-                class="btn py-2"
-                :class="formulario.tipo === 'reclamo' ? 'btn-primary' : 'btn-outline-secondary'"
-                @click="formulario.tipo = 'reclamo'"
-              >
-                Reclamo
-              </button>
-              <button
-                type="button"
-                class="btn py-2"
-                :class="formulario.tipo === 'felicitacion' ? 'btn-primary' : 'btn-outline-secondary'"
-                @click="formulario.tipo = 'felicitacion'"
-              >
-                Felicitación
-              </button>
+            <span class="form-label fw-semibold d-block mb-1">Tipo de mensaje</span>
+            <div class="row g-1 g-sm-2" role="group" aria-label="Tipo de mensaje">
+              <div class="col-4">
+                <button
+                  type="button"
+                  class="btn w-100 py-1.5 px-1 text-center"
+                  style="font-size: 0.8rem; min-height: 34px;"
+                  :class="formulario.tipo === 'sugerencia' ? 'btn-primary' : 'btn-outline-secondary'"
+                  @click="formulario.tipo = 'sugerencia'"
+                >
+                  Sugerencia
+                </button>
+              </div>
+              <div class="col-4">
+                <button
+                  type="button"
+                  class="btn w-100 py-1.5 px-1 text-center"
+                  style="font-size: 0.8rem; min-height: 34px;"
+                  :class="formulario.tipo === 'reclamo' ? 'btn-primary' : 'btn-outline-secondary'"
+                  @click="formulario.tipo = 'reclamo'"
+                >
+                  Reclamo
+                </button>
+              </div>
+              <div class="col-4">
+                <button
+                  type="button"
+                  class="btn w-100 py-1.5 px-1 text-center"
+                  style="font-size: 0.8rem; min-height: 34px;"
+                  :class="formulario.tipo === 'felicitacion' ? 'btn-primary' : 'btn-outline-secondary'"
+                  @click="formulario.tipo = 'felicitacion'"
+                >
+                  Felicitación
+                </button>
+              </div>
             </div>
           </div>
 

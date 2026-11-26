@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h4 class="fw-bold text-navy mb-1"><i class="bi bi-folder2-open me-2"></i>Repositorio Documental Institucional</h4>
-        <p class="text-muted small mb-0">Actas, resoluciones y balances oficiales organizados con etiquetas.</p>
+        <p class="text-muted small mb-0">Actas, resoluciones y reportes financieros oficiales organizados con etiquetas.</p>
       </div>
 
       <button
@@ -33,12 +33,17 @@
             </div>
           </div>
           <div class="col-md-3">
-            <select class="form-select form-select-sm" aria-label="Filtrar por tipo de documento" v-model="filtroTipo" @change="fetchDocumentos">
-              <option value="">Todos los Tipos</option>
-              <option value="acta">Actas</option>
-              <option value="resolucion">Resoluciones</option>
-              <option value="balance">Balances Financieros</option>
-            </select>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-light text-muted border-end-0">
+                <i class="bi bi-funnel"></i>
+              </span>
+              <select class="form-select form-select-sm border-start-0" aria-label="Filtrar por tipo de documento" v-model="filtroTipo" @change="fetchDocumentos">
+                <option value="">Todos los Tipos</option>
+                <option value="acta">Actas</option>
+                <option value="resolucion">Resoluciones</option>
+                <option value="balance">Reportes Financieros</option>
+              </select>
+            </div>
           </div>
           <div class="col-md-2">
             <input
@@ -51,8 +56,8 @@
             />
           </div>
           <div class="col-md-2 text-end">
-            <button class="btn btn-outline-secondary btn-sm w-100" @click="resetFiltros">
-              <i class="bi bi-arrow-clockwise me-1"></i>Limpiar
+            <button class="btn btn-outline-secondary btn-sm w-100" @click="resetFiltros" title="Limpiar">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar
             </button>
           </div>
         </div>
@@ -82,7 +87,7 @@
                 <th>Fecha / Gestión</th>
                 <th>Etiquetas</th>
                 <th>Condición</th>
-                <th class="text-end pe-3">Acciones</th>
+                <th class="text-center px-2" style="width: 120px; white-space: nowrap;">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -128,26 +133,31 @@
                     <i class="bi bi-globe me-1"></i>Público
                   </span>
                 </td>
-                <td class="text-end pe-3 celda-acciones">
-                  <button
-                    type="button"
-                    class="btn btn-outline-primary btn-sm me-1 px-2"
-                    @click="abrirDocumento(doc.id)"
-                  >
-                    <i class="bi bi-file-earmark-pdf me-1"></i>Ver PDF
-                  </button>
+                <td class="text-center px-2 celda-acciones text-nowrap">
+                  <div class="d-inline-flex flex-row flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-2 gap-sm-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm px-3 py-1 d-inline-flex align-items-center justify-content-center rounded-2"
+                      style="font-size: 0.81rem; min-height: 29px; min-width: 102px; width: 102px;"
+                      @click="abrirDocumento(doc.id)"
+                      title="Ver documento en PDF"
+                    >
+                      <i class="bi bi-file-earmark-pdf me-1"></i>Ver PDF
+                    </button>
 
-                  <!-- Botón Restringir Reservado (Solo Presidente) -->
-                  <button
-                    v-if="auth.isPresidente"
-                    class="btn btn-sm px-2"
-                    :class="doc.es_reservado ? 'btn-outline-success' : 'btn-outline-danger'"
-                    :title="doc.es_reservado ? 'Quitar condición de reservado' : 'Marcar como reservado'"
-                    @click="openReservadoModal(doc)"
-                  >
-                    <i class="bi" :class="doc.es_reservado ? 'bi-unlock' : 'bi-lock'"></i>
-                    {{ doc.es_reservado ? 'Liberar' : 'Reservar' }}
-                  </button>
+                    <!-- Botón Restringir Reservado (Solo Presidente) -->
+                    <button
+                      v-if="auth.isPresidente"
+                      class="btn btn-sm px-3 py-1 d-inline-flex align-items-center justify-content-center rounded-2"
+                      style="font-size: 0.81rem; min-height: 29px; min-width: 102px; width: 102px;"
+                      :class="doc.es_reservado ? 'btn-outline-success' : 'btn-outline-danger'"
+                      :title="doc.es_reservado ? 'Quitar condición de reservado' : 'Marcar como reservado'"
+                      @click="openReservadoModal(doc)"
+                    >
+                      <i class="bi me-1" :class="doc.es_reservado ? 'bi-unlock' : 'bi-lock'"></i>
+                      {{ doc.es_reservado ? 'Liberar' : 'Reservar' }}
+                    </button>
+                  </div>
                 </td>
               </tr>
 
@@ -157,7 +167,7 @@
                   <EstadoVacio
                     icono="bi-folder2-open"
                     titulo="Sin documentos encontrados"
-                    mensaje="No se encontraron actas, resoluciones ni balances con los filtros ingresados."
+                    mensaje="No se encontraron actas, resoluciones ni reportes financieros con los filtros ingresados."
                     :texto-boton="!auth.isDocenteAfiliado ? 'Publicar Documento' : ''"
                     icono-boton="bi-cloud-arrow-up"
                     @accion="openUploadModal"
@@ -184,24 +194,59 @@
             <input id="repositorio-titulo" type="text" class="form-control form-control-sm" v-model="formDoc.titulo" required placeholder="Ej: Acta de Asamblea General 02/2026" />
           </div>
 
-          <div class="row g-2 mb-3">
-            <div class="col-md-6">
-              <label for="repositorio-tipo" class="form-label small fw-semibold">Tipo de Documento *</label>
-              <select id="repositorio-tipo" class="form-select form-select-sm" v-model="formDoc.tipo" required>
-                <option v-if="auth.isSecretarioGeneral || auth.isPresidente" value="acta">Acta</option>
-                <option v-if="auth.isSecretarioGeneral || auth.isPresidente" value="resolucion">Resolución</option>
-                <option v-if="auth.isSecretarioHacienda || auth.isPresidente" value="balance">Balance Financiero</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label for="repositorio-gestion" class="form-label small fw-semibold">Gestión *</label>
-              <input id="repositorio-gestion" type="number" class="form-control form-control-sm text-center" placeholder="Gestión" v-model="formDoc.gestion" required />
+          <div class="mb-3">
+            <span class="form-label small fw-semibold d-block mb-1">Tipo de Documento *</span>
+            <div class="row g-1 g-sm-2" role="group" aria-label="Tipo de Documento">
+              <div v-if="auth.isSecretarioGeneral || auth.isPresidente" :class="auth.isPresidente ? 'col-4' : 'col-6'">
+                <button
+                  type="button"
+                  class="btn w-100 h-100 py-1.5 px-1 d-flex flex-column align-items-center justify-content-center text-center"
+                  style="font-size: 0.74rem; min-height: 48px;"
+                  :class="formDoc.tipo === 'acta' ? 'btn-primary' : 'btn-outline-secondary'"
+                  @click="formDoc.tipo = 'acta'"
+                >
+                  <i class="bi bi-file-earmark-text mb-0.5" aria-hidden="true"></i>
+                  <span>Acta</span>
+                </button>
+              </div>
+              <div v-if="auth.isSecretarioGeneral || auth.isPresidente" :class="auth.isPresidente ? 'col-4' : 'col-6'">
+                <button
+                  type="button"
+                  class="btn w-100 h-100 py-1.5 px-1 d-flex flex-column align-items-center justify-content-center text-center"
+                  style="font-size: 0.74rem; min-height: 48px;"
+                  :class="formDoc.tipo === 'resolucion' ? 'btn-primary' : 'btn-outline-secondary'"
+                  @click="formDoc.tipo = 'resolucion'"
+                >
+                  <i class="bi bi-file-earmark-check mb-0.5" aria-hidden="true"></i>
+                  <span>Resolución</span>
+                </button>
+              </div>
+              <div v-if="auth.isSecretarioHacienda || auth.isPresidente" :class="auth.isPresidente ? 'col-4' : 'col-12'">
+                <button
+                  type="button"
+                  class="btn w-100 h-100 py-1.5 px-1 d-flex flex-column align-items-center justify-content-center text-center"
+                  style="font-size: 0.74rem; min-height: 48px;"
+                  :class="formDoc.tipo === 'balance' ? 'btn-primary' : 'btn-outline-secondary'"
+                  @click="formDoc.tipo = 'balance'"
+                >
+                  <i class="bi bi-file-earmark-bar-graph mb-0.5" aria-hidden="true"></i>
+                  <span style="line-height: 1.15;">
+                    <span>Reporte</span><br class="d-inline d-sm-none" /><span class="d-none d-sm-inline">&nbsp;</span><span>Financiero</span>
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="mb-3">
-            <label for="repositorio-fecha" class="form-label small fw-semibold">Fecha del Documento *</label>
-            <input id="repositorio-fecha" type="date" class="form-control form-control-sm" v-model="formDoc.fecha" required :min="FECHA_MINIMA" :max="hoyLocal()" @click="abrirSelectorFecha" />
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label for="repositorio-gestion" class="form-label small fw-semibold">Gestión *</label>
+              <input id="repositorio-gestion" type="number" class="form-control form-control-sm text-center" placeholder="Gestión (ej: 2026)" v-model="formDoc.gestion" required />
+            </div>
+            <div class="col-md-6">
+              <label for="repositorio-fecha" class="form-label small fw-semibold">Fecha del Documento *</label>
+              <input id="repositorio-fecha" type="date" class="form-control form-control-sm" v-model="formDoc.fecha" required :min="FECHA_MINIMA" :max="hoyLocal()" @click="abrirSelectorFecha" />
+            </div>
           </div>
 
           <div class="mb-3">
@@ -248,7 +293,7 @@
           </div>
 
           <div v-if="esReservadoInput" class="p-3 bg-light rounded-3 mb-2" role="group" aria-labelledby="repositorio-cargos-habilitados-label">
-            <label id="repositorio-cargos-habilitados-label" class="form-label small fw-semibold">Cargos expresamente habilitados para consultar:</label>
+            <span id="repositorio-cargos-habilitados-label" class="form-label small fw-semibold d-block mb-1">Cargos expresamente habilitados para consultar:</span>
             <div class="form-check">
               <input class="form-check-input" type="checkbox" value="secretario_general" v-model="cargosHabilitadosInput" id="cGeneral" />
               <label class="form-check-label small" for="cGeneral">Secretario/a General</label>
@@ -326,7 +371,7 @@ const tipoLabel = (tipo: string) => {
   switch (tipo) {
     case 'acta': return 'Acta';
     case 'resolucion': return 'Resolución';
-    case 'balance': return 'Balance';
+    case 'balance': return 'Reporte Financiero';
     default: return tipo;
   }
 };

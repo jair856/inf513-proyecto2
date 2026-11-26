@@ -34,38 +34,58 @@
 
       <!-- DATOS -->
       <template v-else-if="pendientes.length > 0">
-        <div v-for="a in pendientes" :key="a.id" class="col-md-6">
-          <div class="card shadow-sm border-0 rounded-3 h-100">
-            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
-              <span class="badge" :class="getTipoBadgeClass(a.tipo)">
+        <div v-for="a in pendientes" :key="a.id" class="col-12 col-xl-6">
+          <div class="card shadow-sm border border-light-subtle rounded-4 h-100 d-flex flex-column aviso-pendiente-card">
+            <div class="card-header bg-white py-3 px-4 border-bottom border-light-subtle d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <span class="badge rounded-pill fw-semibold px-3 py-2" :class="getTipoBadgeClass(a.tipo)">
+                <i class="bi me-1" :class="getTipoIcon(a.tipo)" aria-hidden="true"></i>
                 {{ getTipoLabel(a.tipo) }}
               </span>
-              <small class="text-muted">Redactado por: {{ a.redactor?.name || 'Secretaría General' }}</small>
+              <div class="d-flex align-items-center gap-1 text-muted small">
+                <i class="bi bi-pen me-1" aria-hidden="true"></i>
+                <span>Redactado por: <strong class="text-secondary">{{ a.redactor?.name || 'Secretaría General' }}</strong></span>
+              </div>
             </div>
 
-            <div class="card-body p-4">
-              <h5 class="fw-bold text-navy mb-2">{{ a.titulo }}</h5>
-              <p class="text-secondary small mb-3">{{ a.contenido }}</p>
+            <div class="card-body p-4 d-flex flex-column">
+              <h5 class="fw-bold text-navy mb-2" style="font-size: 1.15rem; line-height: 1.35; letter-spacing: -0.2px;">{{ a.titulo }}</h5>
+              <p class="text-secondary mb-3 flex-grow-1" style="font-size: 0.93rem; line-height: 1.6;">{{ a.contenido }}</p>
 
               <!-- Datos de fecha, hora o lugar si los tiene -->
-              <div v-if="a.fecha_evento || a.hora_evento || a.lugar_evento" class="p-3 bg-light rounded-3 mb-3 border">
+              <div v-if="a.fecha_evento || a.hora_evento || a.lugar_evento" class="p-3 bg-light rounded-3 mb-3 border border-light-subtle">
                 <div class="row g-2 small mb-0">
-                  <div v-if="a.fecha_evento" class="col-sm-6"><strong><i class="bi bi-calendar3 me-1"></i>Fecha:</strong> {{ formatDate(a.fecha_evento) }}</div>
-                  <div v-if="a.hora_evento" class="col-sm-6"><strong><i class="bi bi-clock me-1"></i>Hora:</strong> {{ a.hora_evento }}</div>
-                  <div v-if="a.lugar_evento" class="col-12 mt-1"><strong><i class="bi bi-geo-alt me-1"></i>Lugar:</strong> {{ a.lugar_evento }}</div>
+                  <div v-if="a.fecha_evento" class="col-sm-6 text-secondary">
+                    <strong class="text-navy"><i class="bi bi-calendar3 me-1 text-primary" aria-hidden="true"></i>Fecha:</strong> {{ formatDate(a.fecha_evento) }}
+                  </div>
+                  <div v-if="a.hora_evento" class="col-sm-6 text-secondary">
+                    <strong class="text-navy"><i class="bi bi-clock me-1 text-primary" aria-hidden="true"></i>Hora:</strong> {{ a.hora_evento }}
+                  </div>
+                  <div v-if="a.lugar_evento" class="col-12 mt-1 text-secondary">
+                    <strong class="text-navy"><i class="bi bi-geo-alt me-1 text-danger" aria-hidden="true"></i>Lugar:</strong> {{ a.lugar_evento }}
+                  </div>
                 </div>
-                <div v-if="a.orden_del_dia" class="small pt-2 mt-2 border-top">
-                  <strong>Orden del Día:</strong>
+                <div v-if="a.orden_del_dia" class="small pt-2 mt-2 border-top border-light-subtle">
+                  <strong class="text-navy"><i class="bi bi-list-check me-1 text-primary" aria-hidden="true"></i>Orden del Día:</strong>
                   <pre class="mb-0 mt-1 font-sans text-secondary" style="white-space: pre-line;">{{ a.orden_del_dia }}</pre>
                 </div>
               </div>
 
-              <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-                <button class="btn btn-outline-danger btn-sm" @click="openDevolverModal(a)">
-                  <i class="bi bi-arrow-return-left me-1"></i>Devolver con Observaciones
+              <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 pt-3 border-top border-light-subtle mt-auto">
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm px-3 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2 fw-medium shadow-sm btn-accion-devolver"
+                  @click="openDevolverModal(a)"
+                >
+                  <i class="bi bi-arrow-counterclockwise fs-6" aria-hidden="true"></i>
+                  <span>Devolver con Observaciones</span>
                 </button>
-                <button class="btn btn-success btn-sm" @click="handleAprobar(a)">
-                  <i class="bi bi-check2-circle me-1"></i>Aprobar y Publicar
+                <button
+                  type="button"
+                  class="btn btn-success btn-sm px-3 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm btn-accion-aprobar"
+                  @click="handleAprobar(a)"
+                >
+                  <i class="bi bi-check2-circle fs-6" aria-hidden="true"></i>
+                  <span>Aprobar y Publicar</span>
                 </button>
               </div>
             </div>
@@ -196,9 +216,17 @@ const getTipoLabel = (tipo: string) => {
 
 const getTipoBadgeClass = (tipo: string) => {
   switch (tipo) {
-    case 'convocatoria': return 'bg-primary text-white';
-    case 'actividad': return 'bg-success text-white';
-    default: return 'bg-warning text-dark';
+    case 'convocatoria': return 'bg-primary-subtle text-primary border border-primary-subtle';
+    case 'actividad': return 'bg-success-subtle text-success border border-success-subtle';
+    default: return 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+  }
+};
+
+const getTipoIcon = (tipo: string) => {
+  switch (tipo) {
+    case 'convocatoria': return 'bi-megaphone-fill';
+    case 'actividad': return 'bi-calendar-event-fill';
+    default: return 'bi-info-circle-fill';
   }
 };
 
@@ -214,6 +242,56 @@ const formatDate = (dateStr: string) => {
 
 onMounted(fetchPendientes);
 </script>
+
+<style scoped>
+.aviso-pendiente-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: #ffffff;
+}
+
+.aviso-pendiente-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+.btn-accion-devolver,
+.btn-accion-aprobar {
+  min-height: 38px;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+}
+
+.btn-accion-aprobar {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  border-color: #15803d;
+}
+
+.btn-accion-aprobar:hover {
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+  border-color: #166534;
+  transform: translateY(-1px);
+}
+
+.btn-accion-devolver {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+.btn-accion-devolver:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 576px) {
+  .btn-accion-devolver,
+  .btn-accion-aprobar {
+    width: 100%;
+  }
+}
+</style>
 
 
 

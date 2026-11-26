@@ -154,15 +154,39 @@ class AuthController extends Controller
         // Validar contraseña únicamente contra el hash almacenado.
         $passwordValid = $user !== null && Hash::check($inputPassword, $user->password);
 
-        // Si las credenciales son incorrectas, mostrar error sin indicar cuál falló (HU-01)
+        // Si las credenciales son incorrectas, mostrar error indicando el campo afectado
         if (!$user || !$passwordValid || !$user->is_active) {
             AuditoriaService::registrar(
                 'Inicio de sesión fallido',
                 "Intento de ingreso (cargo: {$request->cargo}, registro: {$request->numero_registro}, email: {$request->email})"
             );
 
+            if ($user && !$user->is_active) {
+                return response()->json([
+                    'message' => 'Credenciales incorrectas o cuenta inactiva.',
+                    'error_field' => 'codigo',
+                    'errors' => [
+                        'codigo' => ['Esta cuenta se encuentra inactiva. Contacte a la directiva.'],
+                    ],
+                ], 401);
+            }
+
+            if (!$user) {
+                return response()->json([
+                    'message' => 'Credenciales incorrectas o cuenta inactiva.',
+                    'error_field' => 'codigo',
+                    'errors' => [
+                        'codigo' => ['Código no encontrado o incorrecto.'],
+                    ],
+                ], 401);
+            }
+
             return response()->json([
                 'message' => 'Credenciales incorrectas o cuenta inactiva.',
+                'error_field' => 'password',
+                'errors' => [
+                    'password' => ['Contraseña o CI incorrecto (solo números).'],
+                ],
             ], 401);
         }
 

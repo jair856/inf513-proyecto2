@@ -19,24 +19,30 @@
     <!-- Resumen del Afiliado -->
     <div class="row g-3 mb-4">
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <small class="text-muted fw-semibold">Docente Titular:</small>
-          <div class="fs-5 fw-bold text-navy">{{ reporteData.docente?.nombres }} {{ reporteData.docente?.apellidos }}</div>
-          <small class="text-muted">Código: {{ reporteData.docente?.codigo_docente }}</small>
+        <div class="card h-100 border-0 shadow-sm rounded-3 p-3 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <small class="text-muted fw-semibold d-block mb-1">Docente Titular:</small>
+            <div class="fs-5 fw-bold text-navy" style="word-break: break-word;">{{ reporteData.docente?.nombres }} {{ reporteData.docente?.apellidos }}</div>
+          </div>
+          <small class="text-muted d-block mt-2">Código: {{ reporteData.docente?.codigo_docente || '-' }}</small>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
-          <small class="text-muted fw-semibold">Carrera / Área:</small>
-          <div class="fs-5 fw-bold text-dark">{{ reporteData.docente?.carrera }}</div>
-          <small class="text-muted">Facultad Integral del Chaco</small>
+        <div class="card h-100 border-0 shadow-sm rounded-3 p-3 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <small class="text-muted fw-semibold d-block mb-1">Carrera / Área:</small>
+            <div class="fs-5 fw-bold text-dark" style="word-break: break-word;">{{ reporteData.docente?.carrera || 'No asignada' }}</div>
+          </div>
+          <small class="text-muted d-block mt-2">Facultad Integral del Chaco</small>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-3 p-3 bg-navy text-white">
-          <small class="text-white fw-semibold">Total Aportado en la Gestión:</small>
-          <div class="fs-4 fw-bold text-white">Bs {{ Number(reporteData.total_aportado || 0).toFixed(2) }}</div>
-          <small class="text-white">Cuota fija: 100 Bs/mes</small>
+        <div class="card h-100 border-0 shadow-sm rounded-3 p-3 bg-navy text-white d-flex flex-column justify-content-between">
+          <div>
+            <small class="text-white fw-semibold d-block mb-1" style="opacity: 0.9;">Total Aportado en la Gestión:</small>
+            <div class="fs-5 fw-bold text-white">Bs {{ Number(reporteData.total_aportado || 0).toFixed(2) }}</div>
+          </div>
+          <small class="text-white d-block mt-2" style="opacity: 0.85;">Cuota fija: 100 Bs/mes</small>
         </div>
       </div>
     </div>

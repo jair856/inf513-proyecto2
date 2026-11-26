@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-logo {
-  max-width: 215px;
+  max-width: 200px;
   width: 100%;
   height: auto;
   display: block;
@@ -510,27 +510,41 @@ onBeforeUnmount(() => {
 
 .btn-close-sidebar {
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
-  background: none;
-  border: none;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   color: var(--color-muted);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--control-h);
-  height: var(--control-h);
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   flex-shrink: 0;
-  transition: background-color 0.15s ease;
+  transition: all 0.15s ease;
+  z-index: 2;
 }
 
 .btn-close-sidebar:hover {
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+@media (max-width: 991.98px) {
+  .sidebar-header {
+    padding-left: 12px;
+    padding-right: 50px; /* Reserva espacio exclusivo para el botón cerrar sin tocar el logo */
+  }
+
+  .sidebar-logo {
+    max-width: 165px;
+    max-height: 46px;
+  }
 }
 
 /* Botón de cambio de rol en la barra superior */

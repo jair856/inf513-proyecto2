@@ -26,7 +26,7 @@ class EjecutarEgresoRequest extends FormRequest
 
         return [
             'monto_real' => 'required|numeric|min:0.01|max:9999999999',
-            'comprobante_ejecucion' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'comprobante_ejecucion' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240', // NOSONAR: Límite intencional de 10 MB para comprobante de ejecución
             'justificativo' => $difiere ? 'required|string|max:1000' : 'nullable|string|max:1000',
         ];
     }
