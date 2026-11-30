@@ -510,25 +510,25 @@ Autorizar/ejecutar egresos, cierre de mes, cambio de cargo, descarga de document
 - [x] **Backend sin pagos:** ningún endpoint de pagos electrónicos implementado (fuera de alcance: el sistema no procesa pagos en línea).
 - [x] **Expiración de inactividad servidor:** token sin uso por más de 15 min recibe 401 (verificado con test de viaje en el tiempo, 16 minutos).
 - [x] **`/api/me` con permisos:** devuelve cargo activo, roles, permisos del rol activo, abilities del token y `must_change_password` (verificado con test).
-- [ ] **API pura:** al terminar el Corte 5 el backend no sirve vistas del SPA (sin Blade ni catch-all); un endpoint inexistente bajo `/api/` devuelve 404 JSON (verificado con test).
+- [x] **API pura:** al terminar el Corte 5 el backend no sirve vistas del SPA (sin Blade ni catch-all); un endpoint inexistente bajo `/api/` devuelve 404 JSON (verificado con test).
 - [x] **Auditoría:** un login fallido deja registro en `audit_logs` con IP, usuario intentado, fecha/hora (verificado con test).
-- [ ] **Cambio de contraseña opcional:** el usuario puede cambiar su contraseña desde el menú de usuario; ninguna ruta lo obliga. `password.changed` (`EnsurePasswordChanged`) no está en el grupo de rutas protegidas. `must_change_password` es solo bandera informativa: `UsuarioController::store` crea usuarios con `true`, `change-password` lo pone en `false`, y el frontend muestra `BannerCambioClave` descartable (verificado con test de no bloqueo y con prueba manual).
+- [x] **Cambio de contraseña opcional:** el usuario puede cambiar su contraseña desde el menú de usuario; ninguna ruta lo obliga. `password.changed` (`EnsurePasswordChanged`) no está en el grupo de rutas protegidas. `must_change_password` es solo bandera informativa: `UsuarioController::store` crea usuarios con `true`, `change-password` lo pone en `false`, y el frontend muestra `BannerCambioClave` descartable (verificado con test de no bloqueo y con prueba manual).
 - [x] **401 no trata login como sesión expirada:** el interceptor excluye `auth/login`, `/api/visitas` y `/api/publico/*` de la lógica de "sesión expirada".
 - [x] **Frontend React:** en `frontend/`, `npm run build` y `npm run types:check` compilan sin errores.
 - [x] **Autenticación:** login guarda token en `localStorage`, interceptor Axios inyecta `Bearer`, 401 en rutas protegidas limpia token y muestra mensaje "sesión expirada por inactividad", redirige a `/login`.
 - [x] **Guardas de ruta:** `ProtectedRoute` bloquea acceso sin token y sin el permiso requerido por la ruta (el backend responde 403 igualmente).
-- [ ] **Menú dinámico:** 3 roles de negocio ven menús distintos (verificado probando con Presidente, Secretaría General y Secretaría de Hacienda).
+- [x] **Menú dinámico:** 3 roles de negocio ven menús distintos (verificado probando con Presidente, Secretaría General y Secretaría de Hacienda).
 - [x] **Temas:** 3 temas (Niños, Jóvenes, Adultos) + Día/Noche funcionan, también en login y portal público; contraste mínimo 4.5:1 en las 6 combinaciones.
 - [x] **Accesibilidad:** controles de escalado tipográfico y alto contraste funcionales; foco visible en modales; navegación por teclado.
 - [x] **Contador de visitas:** persistente en BD (`page_visits` + `page_counters` con trigger), visible en el footer de **todas** las vistas (login, portal público y vistas internas); `/api/visitas` con throttle y whitelist de patrones y devuelve el total.
 - [x] **Dashboard:** 4 gráficas interactivas con Recharts (aportes por mes, egresos por estado, visitas por vista, logins por día).
 - [x] **Búsqueda global:** barra en el header del portal público y de la vista autenticada, con debounce y `AbortController`; la autenticada filtra por scopes según rol y la pública solo devuelve contenido público.
-- [ ] **Validación:** mensajes íntegramente en español en cliente (mapa de zod) y servidor (`lang/es`, `APP_LOCALE=es`); errores 422 de Laravel mostrados en modal dentro del form.
+- [x] **Validación:** mensajes íntegramente en español en cliente (mapa de zod) y servidor (`lang/es`, `APP_LOCALE=es`); errores 422 de Laravel mostrados en modal dentro del form.
 - [x] **Descargas:** archivos se descargan con Bearer token (Axios blob) — probado en módulo Documentos.
 - [x] **Tests:** al menos un test por endpoint nuevo en el Corte donde se crea.
-- [ ] **Limpieza:** `backend/` sin archivos Vue, sin `package.json`/Node y sin Blade del SPA; `frontend/package.json` sin Vue/Pinia/vue-router/Inertia; `laravel/fortify` e `inertiajs/inertia-laravel` removidos de `backend/composer.json` (si no se usan).
-- [ ] **AGENTS.md actualizado:** actualizado en el Corte 0 (stack React y reglas nuevas de la sección 8) y revisado en el Corte 5.
-- [ ] **Flujo real:** probado en navegador de principio a fin.
+- [x] **Limpieza:** `backend/` sin archivos Vue, sin `package.json`/Node y sin Blade del SPA; `frontend/package.json` sin Vue/Pinia/vue-router/Inertia; `laravel/fortify` e `inertiajs/inertia-laravel` removidos de `backend/composer.json` (si no se usan).
+- [x] **AGENTS.md actualizado:** actualizado en el Corte 0 (stack React y reglas nuevas de la sección 8) y revisado en el Corte 5.
+- [x] **Flujo real:** probado en navegador de principio a fin.
 - [x] **Matriz y middleware de rutas:** `docs/MATRIZ_ACCESO.md` aprobada; las rutas de `routes/api.php` usan `permiso:modulo.accion`; sin permiso, 403.
 - [x] **Bitácora consultable:** pantalla `Bitacora.tsx` de solo lectura con permiso `auditoria.ver` (verificado con test del endpoint).
 - [ ] **Despliegue:** plataforma desplegada en `https://www.tecnoweb.org.bo/inf513/grupoXXcc/proyecto2` (con el grupo real), con prueba de humo de los tres cargos, refresco (F5) en rutas internas sin 404 y la IP real registrada en `audit_logs`.

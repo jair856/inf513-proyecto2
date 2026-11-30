@@ -4,9 +4,9 @@ Reglas obligatorias para cualquier modificación futura en este proyecto.
 
 ## Stack y estructura
 
-- **Estructura independiente**: `backend/` (API Laravel) y `frontend/` (SPA React + Vite), cada una con su propio `.env` y comandos (`php`/`composer` dentro de `backend/`, `npm` dentro de `frontend/`). Nada de frontend nuevo dentro de `backend/` ni a la inversa. *(Nota: mientras dure la migración y hasta el Corte 5, el código Laravel y el frontend Vue legado permanecen sin borrarse antes de tiempo.)*
-- **Backend**: **Laravel** + **Sanctum (Bearer)** + **Spatie Laravel Permission** + **PostgreSQL**. No usa Inertia.
-- **Frontend**: **React + TypeScript** (`.tsx`/`.ts`), **Vite** (`@vitejs/plugin-react`), **Axios**, **React Router** (`createBrowserRouter` + `ProtectedRoute`), **React Context** (`AuthContext`), **react-hook-form** + **zod**, **Recharts**, **Bootstrap 5.3 CSS** (solo CSS, variables CSS y `data-bs-theme`; prohibidos `bootstrap.js` y `react-bootstrap`) y **lucide-react**. Tailwind está instalado en el legado Vue pero inactivo: no activarlo ni usarlo.
+- **Estructura independiente**: `backend/` (API Laravel pura) y `frontend/` (SPA React + Vite), cada una con su propio `.env` y comandos (`php`/`composer` dentro de `backend/`, `npm` dentro de `frontend/`). El frontend legado Vue y sus dependencias fueron eliminados completamente en el Corte 5.
+- **Backend**: **Laravel** + **Sanctum (Bearer)** + **Spatie Laravel Permission** + **PostgreSQL**. No usa Inertia ni Fortify.
+- **Frontend**: **React + TypeScript** (`.tsx`/`.ts`), **Vite** (`@vitejs/plugin-react`), **Axios**, **React Router** (`createBrowserRouter` + `ProtectedRoute`), **React Context** (`AuthContext`), **react-hook-form** + **zod**, **Recharts**, **Bootstrap 5.3 CSS** (solo CSS, variables CSS y `data-bs-theme`; prohibidos `bootstrap.js` y `react-bootstrap`) y **lucide-react**.
 
 ---
 
