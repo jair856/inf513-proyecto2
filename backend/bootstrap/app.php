@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\RegistrarAccionVisita;
 use App\Http\Middleware\VerificarPermisoActivo;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -22,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+
+        $middleware->api(append: [
+            RegistrarAccionVisita::class,
+        ]);
 
         $middleware->alias([
             'password.changed' => EnsurePasswordChanged::class,

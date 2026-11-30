@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\NotificacionController;
 use App\Http\Controllers\Api\PlanillaAportesController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\UsuarioController;
+use App\Http\Controllers\Api\VisitaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 
 // Rutas Públicas
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login'); // HU-01
+Route::post('visitas', [VisitaController::class, 'registrar'])->middleware('throttle:60,1');
 
 // Rutas Autenticadas
 Route::middleware('auth:sanctum')->group(function () {

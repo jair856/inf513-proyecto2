@@ -1736,3 +1736,103 @@ small {
 .sidebar-body-lock {
     overflow: hidden;
 }
+
+
+/* =============================================
+   SISTEMA DE TEMAS Y ACCESIBILIDAD (CORTE 3)
+   Perfiles: Niños, Jóvenes, Adultos
+   Modos: Día / Noche (data-bs-theme="dark")
+   Accesibilidad: Escalado tipográfico y Alto Contraste
+   ============================================= */
+
+/* Perfil: Niños (lúdico, amigable, bordes redondeados y colores vibrantes) */
+html[data-theme-profile="ninos"] {
+    --color-primary: #0284c7;
+    --color-primary-hover: #0369a1;
+    --color-focus: #0284c7;
+    --radius: 16px;
+    --radius-sm: 12px;
+}
+html[data-theme-profile="ninos"] .btn {
+    border-radius: 12px;
+}
+html[data-theme-profile="ninos"] .card {
+    border-radius: 16px;
+}
+
+/* Perfil: Jóvenes (moderno, dinámico, acentos índigo y líneas estilizadas) */
+html[data-theme-profile="jovenes"] {
+    --color-primary: #4f46e5;
+    --color-primary-hover: #4338ca;
+    --color-focus: #4f46e5;
+    --radius: 12px;
+    --radius-sm: 8px;
+}
+html[data-theme-profile="jovenes"] .btn {
+    border-radius: 10px;
+}
+
+/* Perfil: Adultos (sobrio, clásico institucional) */
+html[data-theme-profile="adultos"] {
+    --color-primary: #1e40af;
+    --color-primary-hover: #172554;
+    --color-focus: #1e40af;
+    --radius: 10px;
+    --radius-sm: 6px;
+}
+
+/* Modo Noche (data-bs-theme="dark") */
+html[data-bs-theme="dark"] {
+    --color-bg: #0f172a;
+    --color-surface: #1e293b;
+    --color-text: #f8fafc;
+    --color-muted: #94a3b8;
+    --color-border: #334155;
+    --color-primary: #3b82f6;
+    --color-primary-hover: #60a5fa;
+    --color-focus: #60a5fa;
+    --surface: #1e293b;
+    --bg: #0f172a;
+}
+html[data-bs-theme="dark"] .card {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+html[data-bs-theme="dark"] .topbar {
+    background-color: var(--color-surface);
+    border-bottom-color: var(--color-border);
+}
+html[data-bs-theme="dark"] .table-light {
+    --bs-table-bg: #334155;
+    --bs-table-color: #f8fafc;
+}
+
+/* Escalado Tipográfico Accesible */
+html[data-font-size="sm"] {
+    font-size: 14px;
+}
+html[data-font-size="md"] {
+    font-size: 16px;
+}
+html[data-font-size="lg"] {
+    font-size: 18px;
+}
+
+/* Modo Alto Contraste */
+html[data-high-contrast="true"] {
+    --color-border: #000000;
+    --color-text: #000000;
+}
+html[data-high-contrast="true"][data-bs-theme="dark"] {
+    --color-border: #ffffff;
+    --color-text: #ffffff;
+    --color-surface: #000000;
+    --color-bg: #000000;
+}
+html[data-high-contrast="true"] .btn,
+html[data-high-contrast="true"] .card,
+html[data-high-contrast="true"] .form-control,
+html[data-high-contrast="true"] .form-select {
+    border-width: 2px !important;
+}

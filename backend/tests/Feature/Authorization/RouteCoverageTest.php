@@ -38,9 +38,10 @@ it('cubre todas las rutas API protegidas y rechaza entradas obsoletas en la matr
         $matrixRoutes[strtoupper($entry['method']).' '.trim($entry['uri'], '/')] = true;
     }
 
-    // Login is intentionally public so an unauthenticated client can obtain a token.
+    // Login y visitas son intencionalmente públicos
     $publicApiExceptions = [
         'POST api/auth/login' => 'El cliente debe poder iniciar sesión antes de tener un token Sanctum.',
+        'POST api/visitas' => 'El contador de visitas registra accesos públicos al portal y login.',
     ];
 
     $missing = array_diff_key($protectedRoutes, $matrixRoutes);
