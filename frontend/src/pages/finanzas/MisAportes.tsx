@@ -18,23 +18,32 @@ interface TransparenciaEgresoItem {
   id: number;
   concepto: string;
   monto_real: number;
-  fecha_ejecucion: string;
+  fecha?: string;
+  fecha_ejecucion?: string | null;
   comprobante_ejecucion_path?: string | null;
-  tiene_comprobante: boolean;
+  tiene_comprobante?: boolean;
 }
 
 interface TransparenciaResponse {
   mes: number;
   gestion: number;
-  saldo_acumulado_anterior: number;
-  ingresos: {
-    aporte_daf: number;
-    aporte_federacion: number;
-    total: number;
+  nombre_mes?: string;
+  saldo_inicial?: number;
+  saldo_acumulado_anterior?: number;
+  ingreso_mes?: number;
+  ingreso_daf?: number;
+  ingreso_federacion?: number;
+  ingresos?: {
+    aporte_daf?: number;
+    aporte_federacion?: number;
+    total?: number;
   };
-  egresos: TransparenciaEgresoItem[];
-  total_egresos: number;
-  saldo_resultante: number;
+  egresos?: TransparenciaEgresoItem[];
+  egreso_mes?: number;
+  total_egresos?: number;
+  saldo_disponible?: number;
+  saldo_resultante?: number;
+  esta_cerrado?: boolean;
 }
 
 const NOMBRES_MESES = [
@@ -85,6 +94,14 @@ export const MisAportes: React.FC = () => {
       minimumFractionDigits: 2,
     }).format(val || 0);
   };
+
+  const saldoInicial = datos?.saldo_acumulado_anterior ?? datos?.saldo_inicial ?? 0;
+  const ingresoTotal = datos?.ingresos?.total ?? datos?.ingreso_mes ?? 0;
+  const ingresoDaf = datos?.ingresos?.aporte_daf ?? datos?.ingreso_daf ?? 0;
+  const ingresoFed = datos?.ingresos?.aporte_federacion ?? datos?.ingreso_federacion ?? 0;
+  const totalEgresos = datos?.total_egresos ?? datos?.egreso_mes ?? 0;
+  const saldoResultante = datos?.saldo_resultante ?? datos?.saldo_disponible ?? 0;
+  const egresosList = Array.isArray(datos?.egresos) ? datos.egresos : [];
 
   return (
     <div className="container-fluid py-2">
@@ -157,7 +174,7 @@ export const MisAportes: React.FC = () => {
                 Saldo Inicial Mes Anterior
               </span>
               <h4 className="fw-bold mt-1 mb-0 text-secondary">
-                {formatearBs(datos.saldo_acumulado_anterior)}
+                {formatearBs(saldoInicial)}
               </h4>
               <span className="text-muted" style={{ fontSize: '0.75rem' }}>
                 Fondo remanente del período previo
@@ -173,10 +190,10 @@ export const MisAportes: React.FC = () => {
                 Ingresos Recaudados
               </span>
               <h4 className="fw-bold mt-1 mb-0 text-success">
-                {formatearBs(datos.ingresos.total)}
+                {formatearBs(ingresoTotal)}
               </h4>
               <span className="text-muted" style={{ fontSize: '0.75rem' }}>
-                DAF ({formatearBs(datos.ingresos.aporte_daf)}) + Fed. ({formatearBs(datos.ingresos.aporte_federacion)})
+                DAF ({formatearBs(ingresoDaf)}) + Fed. ({formatearBs(ingresoFed)})
               </span>
             </div>
           </div>
@@ -189,10 +206,10 @@ export const MisAportes: React.FC = () => {
                 Egresos Ejecutados
               </span>
               <h4 className="fw-bold mt-1 mb-0 text-danger">
-                {formatearBs(datos.total_egresos)}
+                {formatearBs(totalEgresos)}
               </h4>
               <span className="text-muted" style={{ fontSize: '0.75rem' }}>
-                {datos.egresos.length} gastos con comprobante respaldado
+                {egresosList.length} gastos con comprobante respaldado
               </span>
             </div>
           </div>
@@ -205,7 +222,7 @@ export const MisAportes: React.FC = () => {
                 Saldo Disponible Resultante
               </span>
               <h4 className="fw-bold mt-1 mb-0 text-primary">
-                {formatearBs(datos.saldo_resultante)}
+                {formatearBs(saldoResultante)}
               </h4>
               <span className="text-primary-emphasis" style={{ fontSize: '0.75rem' }}>
                 Total disponible al cierre del mes
@@ -225,7 +242,7 @@ export const MisAportes: React.FC = () => {
             </h5>
           </div>
           <span className="badge bg-body-secondary text-secondary">
-            {datos?.egresos.length || 0} comprobantes auditables
+            {egresosList.length} comprobantes auditables
           </span>
         </div>
 
@@ -234,7 +251,7 @@ export const MisAportes: React.FC = () => {
             <div className="spinner-border spinner-border-sm text-primary mb-2" role="status" />
             <div className="small">Cargando reporte de transparencia...</div>
           </div>
-        ) : !datos?.egresos || datos.egresos.length === 0 ? (
+        ) : !egresosList || egresosList.length === 0 ? (
           <EstadoVacio
             icono={<Receipt size={32} />}
             titulo="Sin egresos en este período"
@@ -252,22 +269,24 @@ export const MisAportes: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="small">
-                {datos.egresos.map((eg) => (
+                {egresosList.map((eg) => (
                   <tr key={eg.id}>
                     <td className="text-secondary fw-semibold">
                       <div className="d-flex align-items-center gap-1">
                         <Calendar size={13} className="text-muted" />
                         <span>
-                          {new Date(eg.fecha_ejecucion).toLocaleDateString('es-BO', {
-                            dateStyle: 'medium',
-                          })}
+                          {eg.fecha_ejecucion || eg.fecha
+                            ? new Date(eg.fecha_ejecucion || eg.fecha!).toLocaleDateString('es-BO', {
+                                dateStyle: 'medium',
+                              })
+                            : '—'}
                         </span>
                       </div>
                     </td>
                     <td className="fw-semibold text-body">{eg.concepto}</td>
-                    <td className="fw-bold text-danger">{formatearBs(eg.monto_real)}</td>
+                    <td className="fw-bold text-danger">{formatearBs(Number(eg.monto_real))}</td>
                     <td className="text-end pe-4">
-                      {eg.tiene_comprobante ? (
+                      {eg.tiene_comprobante || Boolean(eg.comprobante_ejecucion_path) ? (
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
