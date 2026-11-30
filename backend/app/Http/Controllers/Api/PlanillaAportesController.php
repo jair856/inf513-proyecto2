@@ -315,7 +315,7 @@ class PlanillaAportesController extends Controller
     public function transparenciaMensual(Request $request): JsonResponse
     {
         $user = $request->user();
-        if (! ($user->isDocenteAfiliado() || $user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda())) {
+        if (! $user->tienePermisoActivo('finanzas.ver-transparencia')) {
             return response()->json(['message' => 'Acceso denegado.'], 403);
         }
 

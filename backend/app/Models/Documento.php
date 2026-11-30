@@ -48,7 +48,7 @@ class Documento extends Model
      */
     public function scopeVisiblesPara(Builder $query, ?User $user): Builder
     {
-        if ($user?->isPresidente()) {
+        if ($user?->tienePermisoActivo('documentos.ver-reservados')) {
             return $query;
         }
 
@@ -58,15 +58,8 @@ class Documento extends Model
         }
 
         return $query->where(function (Builder $query) use ($user): void {
-            $query->where('es_reservado', false);
-
-            if ($user->isSecretarioGeneral()) {
-                $query->orWhereJsonContains('cargos_habilitados', 'secretario_general');
-            }
-
-            if ($user->isSecretarioHacienda()) {
-                $query->orWhereJsonContains('cargos_habilitados', 'secretario_hacienda');
-            }
+            $query->where('es_reservado', false)
+                ->orWhereJsonContains('cargos_habilitados', $user->active_cargo);
         });
     }
 

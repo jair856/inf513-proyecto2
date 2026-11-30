@@ -8,9 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\TransientToken;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
@@ -20,7 +23,17 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
+    use HasRoles;
     use Notifiable;
+
+    protected string $guard_name = 'web';
+
+    private const CARGOS_VALIDOS = [
+        'presidente',
+        'secretario_general',
+        'secretario_hacienda',
+        'docente_afiliado',
+    ];
 
     private const CARGOS_DIRECTIVOS = [
         'presidente',
@@ -51,6 +64,15 @@ class User extends Authenticatable
         'is_active' => 'boolean',
         'docente_id' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $user): void {
+            if ($user->wasRecentlyCreated || $user->wasChanged(['cargo', 'docente_id'])) {
+                $user->sincronizarRolesPorCargo();
+            }
+        });
+    }
 
     /**
      * Token actual asociado al usuario (Bearer, cookie SPA/TransientToken o sin token).
@@ -101,6 +123,89 @@ class User extends Authenticatable
         }
 
         return $this->cargo ?? 'docente_afiliado';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function rolesEsperadosPorCargo(): array
+    {
+        $cargoBase = in_array($this->cargo, self::CARGOS_VALIDOS, true)
+            ? $this->cargo
+            : 'docente_afiliado';
+
+        $roles = [$cargoBase];
+
+        if ($this->docente_id !== null && $cargoBase !== 'docente_afiliado') {
+            $roles[] = 'docente_afiliado';
+        }
+
+        return $roles;
+    }
+
+    public function sincronizarRolesPorCargo(): self
+    {
+        $rolesTable = config('permission.table_names.roles', 'roles');
+
+        if (! Schema::hasTable($rolesTable)) {
+            return $this;
+        }
+
+        $rolesEsperados = $this->rolesEsperadosPorCargo();
+        $rolesDisponibles = Role::query()
+            ->where('guard_name', $this->guard_name)
+            ->whereIn('name', $rolesEsperados)
+            ->pluck('name')
+            ->all();
+
+        if ($rolesDisponibles === []) {
+            return $this;
+        }
+
+        $this->syncRoles($rolesDisponibles);
+        $this->unsetRelation('roles');
+
+        return $this;
+    }
+
+    /**
+     * Permisos efectivos según el rol activo del token Sanctum (nunca la unión de todos los roles).
+     *
+     * @return list<string>
+     */
+    public function permisosActivos(): array
+    {
+        $cargoActivo = $this->active_cargo;
+
+        if (! $this->hasRole($cargoActivo)) {
+            return [];
+        }
+
+        $rol = $this->roles->firstWhere('name', $cargoActivo);
+
+        if (! $rol instanceof Role) {
+            $rol = Role::query()
+                ->with('permissions')
+                ->where('name', $cargoActivo)
+                ->where('guard_name', $this->guard_name)
+                ->first();
+        }
+
+        if (! $rol instanceof Role) {
+            return [];
+        }
+
+        $nombres = [];
+        foreach ($rol->permissions as $permiso) {
+            $nombres[] = (string) $permiso->name;
+        }
+
+        return $nombres;
+    }
+
+    public function tienePermisoActivo(string $permiso): bool
+    {
+        return in_array($permiso, $this->permisosActivos(), true);
     }
 
     public static function cargoLabel(?string $cargo): string

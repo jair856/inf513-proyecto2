@@ -10,21 +10,21 @@ class AvisoPolicy
 {
     public function pendientes(User $user): Response
     {
-        return $user->isPresidente()
+        return $user->tienePermisoActivo('avisos.aprobar')
             ? Response::allow()
             : Response::deny('Acceso denegado.');
     }
 
     public function create(User $user): Response
     {
-        return $user->isSecretarioGeneral()
+        return $user->tienePermisoActivo('avisos.crear')
             ? Response::allow()
             : Response::deny('Acceso denegado: solo Secretario/a General puede redactar avisos.');
     }
 
     public function update(User $user, Aviso $aviso): Response
     {
-        if (! $user->isSecretarioGeneral()) {
+        if (! $user->tienePermisoActivo('avisos.editar')) {
             return Response::deny('Acceso denegado: solo Secretario/a General puede editar avisos.');
         }
 
@@ -35,14 +35,14 @@ class AvisoPolicy
 
     public function aprobar(User $user, Aviso $aviso): Response
     {
-        return $user->isPresidente()
+        return $user->tienePermisoActivo('avisos.aprobar')
             ? Response::allow()
             : Response::deny('Acceso denegado: solo Presidente puede aprobar avisos.');
     }
 
     public function devolver(User $user, Aviso $aviso): Response
     {
-        return $user->isPresidente()
+        return $user->tienePermisoActivo('avisos.devolver')
             ? Response::allow()
             : Response::deny('Acceso denegado: solo Presidente puede devolver avisos.');
     }

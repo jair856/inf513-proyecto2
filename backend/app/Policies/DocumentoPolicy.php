@@ -10,7 +10,7 @@ class DocumentoPolicy
 {
     public function create(User $user, mixed $tipo): Response
     {
-        if ($user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda()) {
+        if ($user->tienePermisoActivo('documentos.crear')) {
             return Response::allow();
         }
 
@@ -19,13 +19,17 @@ class DocumentoPolicy
 
     public function toggleReservado(User $user, Documento $documento): Response
     {
-        return ($user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda())
+        return $user->tienePermisoActivo('documentos.cambiar-reservado')
             ? Response::allow()
             : Response::deny('Acceso denegado: solo el personal directivo puede cambiar la condición de reservado.');
     }
 
     public function descargarArchivo(User $user, Documento $documento): Response
     {
+        if (! $user->tienePermisoActivo('documentos.ver')) {
+            return Response::deny('Acceso denegado: no tiene permiso para descargar este documento.');
+        }
+
         $visible = Documento::query()
             ->whereKey($documento->getKey())
             ->visiblesPara($user)

@@ -272,14 +272,11 @@ class AuthController extends Controller
         $user = $request->user()->load('docente');
         $targetCargo = $request->cargo;
 
-        $canSwitch = false;
-        if ($targetCargo === 'docente_afiliado' && ($user->docente_id || $user->cargo === 'docente_afiliado')) {
-            $canSwitch = true;
-        } elseif ($targetCargo === $user->cargo) {
-            $canSwitch = true;
+        if ($user->roles()->count() === 0) {
+            $user->sincronizarRolesPorCargo();
         }
 
-        if (! $canSwitch) {
+        if (! $user->hasRole($targetCargo)) {
             return response()->json(['message' => 'No tiene permisos para cambiar a este rol.'], 403);
         }
 

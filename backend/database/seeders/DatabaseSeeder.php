@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(RolePermissionSeeder::class);
+
         $emailsDirectiva = [
             'presidente@aupfich.org',
             'general@aupfich.org',
@@ -91,5 +93,9 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
             'docente_id' => $docenteJustiniano->id,
         ]);
+
+        User::whereIn('email', $emailsDirectiva)->each(function (User $user): void {
+            $user->sincronizarRolesPorCargo();
+        });
     }
 }

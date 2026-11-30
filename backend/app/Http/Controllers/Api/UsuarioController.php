@@ -80,6 +80,8 @@ class UsuarioController extends Controller
             'docente_id' => $request->docente_id,
         ]);
 
+        $user->sincronizarRolesPorCargo();
+
         AuditoriaService::registrar(
             'Creación de cuenta de cargo',
             "Se creó la cuenta para el cargo {$request->cargo} ({$request->email})."
@@ -164,11 +166,13 @@ class UsuarioController extends Controller
 
                     $titular->cargo = 'docente_afiliado';
                     $titular->save();
+                    $titular->sincronizarRolesPorCargo();
                     $titular->tokens()->delete();
                 }
 
                 $user->cargo = $nuevoCargo;
                 $user->save();
+                $user->sincronizarRolesPorCargo();
                 $user->tokens()->delete();
             });
         } catch (UniqueConstraintViolationException) {

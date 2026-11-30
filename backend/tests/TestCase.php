@@ -2,10 +2,23 @@
 
 namespace Tests;
 
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\PermissionRegistrar;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (Schema::hasTable(config('permission.table_names.roles', 'roles'))) {
+            $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
+            (new RolePermissionSeeder)->run();
+        }
+    }
+
     public function createApplication()
     {
         $app = parent::createApplication();
