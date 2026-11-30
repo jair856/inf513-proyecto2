@@ -28,7 +28,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('mes');
             $table->unsignedSmallInteger('gestion');
             $table->decimal('monto', 10, 2)->default(100.00); // 100 Bs/mes cuota fija
-            $table->enum('estado', ['conciliado', 'pendiente'])->default('conciliado');
+            $table->enum('estado', ['conciliado', 'pendiente'])->default('pendiente');
             $table->foreignId('digitado_por')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('fecha_digitacion');
             $table->unique(['docente_id', 'mes', 'gestion']);
@@ -51,9 +51,8 @@ return new class extends Migration
             $table->id();
             $table->date('fecha');
             $table->string('concepto', 255);
+            $table->text('justificacion')->nullable();
             $table->decimal('monto', 12, 2);
-            $table->string('beneficiario', 150);
-            $table->string('comprobante_path', 255);
             $table->enum('estado', ['pendiente', 'autorizado', 'rechazado'])->default('pendiente');
             $table->text('motivo_rechazo')->nullable();
             $table->foreignId('registrado_por')->nullable()->constrained('users')->nullOnDelete();
@@ -71,4 +70,3 @@ return new class extends Migration
         Schema::dropIfExists('meses_cerrados');
     }
 };
-

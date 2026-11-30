@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Hash;
 
 function csvTemp(string $nombre, string $contenido): string
 {
-    $ruta = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $nombre;
+    $ruta = sys_get_temp_dir().DIRECTORY_SEPARATOR.$nombre;
     file_put_contents($ruta, $contenido);
 
     return $ruta;
@@ -16,8 +16,8 @@ function csvTemp(string $nombre, string $contenido): string
 function csvValido(): string
 {
     return "codigo,nombres,apellidos,ci,carrera,celular,email,direccion\n"
-        . "10024,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n"
-        . "8590,Maria,Gomez,4589215,Ingenieria,70123456,maria.gomez@aupfich.org,Av. Urquijo\n";
+        ."1024,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n"
+        ."8590,Maria,Gomez,4589215,Ingenieria,70123456,maria.gomez@aupfich.org,Av. Urquijo\n";
 }
 
 function crearDocentePrevio(array $atributos = []): Docente
@@ -26,7 +26,7 @@ function crearDocentePrevio(array $atributos = []): Docente
         'nombres' => 'Carlos',
         'apellidos' => 'Lopez',
         'ci' => '7000001',
-        'codigo_docente' => '70001',
+        'codigo_docente' => '7001',
         'carrera' => 'Arquitectura',
         'celular' => '70000000',
         'direccion' => 'Av. Central',
@@ -66,7 +66,7 @@ it('csv valido con aplicar crea docentes y cuentas', function (): void {
 
     expect($docente1)->not->toBeNull();
     expect($docente1->estado)->toBe('activo');
-    expect($docente1->codigo_docente)->toBe('10024');
+    expect($docente1->codigo_docente)->toBe('1024');
     expect($docente1->carrera)->toBe('Arquitectura');
     expect($docente1->celular)->toBe('70891234');
 
@@ -88,7 +88,7 @@ it('csv valido con aplicar crea docentes y cuentas', function (): void {
 
 it('fila con codigo de 2 digitos no crea nada y menciona la linea', function (): void {
     $contenido = "codigo,nombres,apellidos,ci,carrera,celular,email,direccion\n"
-        . "12,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n";
+        ."12,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n";
     $ruta = csvTemp('importar_codigo_corto.csv', $contenido);
 
     $this->artisan('docentes:importar', ['archivo' => $ruta, '--aplicar' => true])
@@ -102,8 +102,8 @@ it('fila con codigo de 2 digitos no crea nada y menciona la linea', function ():
 
 it('ci repetido dentro del archivo se detecta y no crea nada', function (): void {
     $contenido = "codigo,nombres,apellidos,ci,carrera,celular,email,direccion\n"
-        . "10024,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n"
-        . "8590,Maria,Gomez,4589214,Ingenieria,70123456,maria.gomez@aupfich.org,Av. Urquijo\n";
+        ."1024,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n"
+        ."8590,Maria,Gomez,4589214,Ingenieria,70123456,maria.gomez@aupfich.org,Av. Urquijo\n";
     $ruta = csvTemp('importar_ci_repetido.csv', $contenido);
 
     $this->artisan('docentes:importar', ['archivo' => $ruta, '--aplicar' => true])
@@ -117,8 +117,8 @@ it('ci repetido dentro del archivo se detecta y no crea nada', function (): void
 
 it('separador punto y coma y bom funcionan', function (): void {
     $bom = "\xEF\xBB\xBF";
-    $contenido = $bom . "codigo;nombres;apellidos;ci;carrera;celular;email;direccion\n"
-        . "10024;Juan;Perez;4589214;Arquitectura;70891234;juan.perez@aupfich.org;Av. Bush\n";
+    $contenido = $bom."codigo;nombres;apellidos;ci;carrera;celular;email;direccion\n"
+        ."1024;Juan;Perez;4589214;Arquitectura;70891234;juan.perez@aupfich.org;Av. Bush\n";
     $ruta = csvTemp('importar_bom_puntoycoma.csv', $contenido);
 
     $this->artisan('docentes:importar', ['archivo' => $ruta, '--aplicar' => true])
@@ -131,7 +131,7 @@ it('separador punto y coma y bom funcionan', function (): void {
 
 it('falta columna aborta con mensaje claro', function (): void {
     $contenido = "codigo,nombres,apellidos,ci,carrera,celular,direccion\n"
-        . "10024,Juan,Perez,4589214,Arquitectura,70891234,Av. Bush\n";
+        ."1024,Juan,Perez,4589214,Arquitectura,70891234,Av. Bush\n";
     $ruta = csvTemp('importar_falta_columna.csv', $contenido);
 
     $this->artisan('docentes:importar', ['archivo' => $ruta])
@@ -143,7 +143,7 @@ it('falta columna aborta con mensaje claro', function (): void {
 
 it('salida no contiene ci completo', function (): void {
     $contenido = "codigo,nombres,apellidos,ci,carrera,celular,email,direccion\n"
-        . "12,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n";
+        ."12,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n";
     $ruta = csvTemp('importar_no_ci_completo.csv', $contenido);
 
     $this->artisan('docentes:importar', ['archivo' => $ruta, '--aplicar' => true])
@@ -164,7 +164,7 @@ it('ci que ya existe en la base impide importar', function (): void {
 });
 
 it('codigo docente que ya existe en la base impide importar', function (): void {
-    crearDocentePrevio(['codigo_docente' => '10024']);
+    crearDocentePrevio(['codigo_docente' => '1024']);
     $ruta = csvTemp('importar_codigo_existente.csv', csvValido());
 
     $this->artisan('docentes:importar', ['archivo' => $ruta, '--aplicar' => true])
@@ -213,8 +213,8 @@ it('correo mal escrito impide importar', function (): void {
 
 it('codigo repetido dentro del archivo impide importar', function (): void {
     $contenido = "codigo,nombres,apellidos,ci,carrera,celular,email,direccion\n"
-        . "10024,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n"
-        . "10024,Maria,Gomez,4589215,Ingenieria,70123456,maria.gomez@aupfich.org,Av. Urquijo\n";
+        ."1024,Juan,Perez,4589214,Arquitectura,70891234,juan.perez@aupfich.org,Av. Bush\n"
+        ."1024,Maria,Gomez,4589215,Ingenieria,70123456,maria.gomez@aupfich.org,Av. Urquijo\n";
     $ruta = csvTemp('importar_codigo_repetido.csv', $contenido);
 
     $this->artisan('docentes:importar', ['archivo' => $ruta, '--aplicar' => true])
@@ -226,8 +226,8 @@ it('codigo repetido dentro del archivo impide importar', function (): void {
 
 it('archivo en ansi se convierte y crea docentes con tildes y ñ', function (): void {
     $texto = "codigo;nombres;apellidos;ci;carrera;celular;email;direccion\n"
-        . "3201;José Luis;Peñaranda Suárez;7200201;Arquitectura;71000001;jose.luis@aupfich.org;Av. Central 123\n"
-        . "3202;Ángel;Montaño Rojas;7200202;Ingenieria;71000002;angel.montano@aupfich.org;Av. Bush 456\n";
+        ."3201;José Luis;Peñaranda Suárez;7200201;Arquitectura;71000001;jose.luis@aupfich.org;Av. Central 123\n"
+        ."3202;Ángel;Montaño Rojas;7200202;Ingenieria;71000002;angel.montano@aupfich.org;Av. Bush 456\n";
 
     $contenidoAnsi = mb_convert_encoding($texto, 'Windows-1252', 'UTF-8');
     $ruta = csvTemp('importar_ansi.csv', $contenidoAnsi);

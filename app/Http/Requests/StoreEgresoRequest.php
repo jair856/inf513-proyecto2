@@ -15,14 +15,17 @@ class StoreEgresoRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
-            'fecha' => 'required|date|after_or_equal:2020-01-01|before_or_equal:today',
+            'fecha' => 'nullable|date|after_or_equal:2020-01-01|before_or_equal:today',
             'concepto' => 'required|string|max:255',
+            'justificacion' => 'required|string|max:1000',
             'monto' => 'required|numeric|min:0.01',
-            'beneficiario' => 'required|string|max:150',
-            'comprobante' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240', // NOSONAR: Límite intencional de 10 MB para comprobantes
+            'comprobante' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240', // NOSONAR: Límite intencional de 10 MB para comprobantes
         ];
     }
 

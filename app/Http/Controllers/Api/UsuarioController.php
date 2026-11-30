@@ -7,6 +7,7 @@ use App\Http\Requests\RegistroUsuarioRequest;
 use App\Models\Docente;
 use App\Models\User;
 use App\Services\AuditoriaService;
+use App\Services\WebPushService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,21 +48,21 @@ class UsuarioController extends Controller
         $titular = User::titularActivoDeCargo($request->cargo);
         if ($titular) {
             return response()->json([
-                'message' => 'No se puede crear la cuenta: el cargo ' . User::cargoLabel($request->cargo) . " ya está ocupado por {$titular->name} ({$titular->email}).",
+                'message' => 'No se puede crear la cuenta: el cargo '.User::cargoLabel($request->cargo)." ya está ocupado por {$titular->name} ({$titular->email}).",
             ], 422);
         }
 
-        if (!$request->filled('docente_id')
+        if (! $request->filled('docente_id')
             && in_array($request->cargo, ['presidente', 'secretario_general', 'secretario_hacienda'], true)
-            && !$request->filled('codigo_acceso')) {
+            && ! $request->filled('codigo_acceso')) {
             throw ValidationException::withMessages([
                 'codigo_acceso' => 'El código de acceso es obligatorio para las cuentas directivas sin docente asociado.',
             ]);
         }
 
         $ci = $request->ci;
-        if (!$ci && $request->docente_id) {
-            $docente = Docente::find($request->docente_id);
+        if (! $ci && $request->docente_id) {
+            $docente = Docente::find((int) $request->input('docente_id'));
             $ci = $docente?->ci;
         }
 
@@ -110,7 +111,7 @@ class UsuarioController extends Controller
             ], 422);
         }
 
-        if ($nuevoCargo === 'docente_afiliado' && !$user->docente_id) {
+        if ($nuevoCargo === 'docente_afiliado' && ! $user->docente_id) {
             return response()->json([
                 'message' => 'No se puede asignar el cargo Docente Afiliado: la cuenta no tiene un registro de docente asociado.',
             ], 422);
@@ -128,7 +129,7 @@ class UsuarioController extends Controller
             }
         }
 
-        if ($nuevoCargo === 'presidente' && !$user->is_active) {
+        if ($nuevoCargo === 'presidente' && ! $user->is_active) {
             return response()->json([
                 'message' => 'No se puede asignar el cargo de Presidente a una cuenta inactiva.',
             ], 422);
@@ -143,7 +144,7 @@ class UsuarioController extends Controller
                 ->get();
 
             $titularActivoSinDocente = $titularesAnteriores->first(
-                fn (User $titular) => $titular->is_active && !$titular->docente_id
+                fn (User $titular) => $titular->is_active && ! $titular->docente_id
             );
 
             if ($titularActivoSinDocente) {
@@ -157,7 +158,7 @@ class UsuarioController extends Controller
             DB::transaction(function () use ($titularesAnteriores, $user, $nuevoCargo) {
                 foreach ($titularesAnteriores as $titular) {
                     // Los titulares inactivos sin docente no bloquean ni se reasignan.
-                    if (!$titular->docente_id) {
+                    if (! $titular->docente_id) {
                         continue;
                     }
 
@@ -210,13 +211,13 @@ class UsuarioController extends Controller
             }
         }
 
-        if (!$user->is_active && ($titular = User::titularActivoDeCargo($user->cargo, $user->id))) {
+        if (! $user->is_active && ($titular = User::titularActivoDeCargo($user->cargo, $user->id))) {
             return response()->json([
-                'message' => 'No se puede reactivar la cuenta: el cargo ' . User::cargoLabel($user->cargo) . " ya está ocupado por {$titular->name} ({$titular->email}).",
+                'message' => 'No se puede reactivar la cuenta: el cargo '.User::cargoLabel($user->cargo)." ya está ocupado por {$titular->name} ({$titular->email}).",
             ], 422);
         }
 
-        if (!$user->is_active && $user->codigo_acceso
+        if (! $user->is_active && $user->codigo_acceso
             && User::where('id', '!=', $user->id)
                 ->where('is_active', true)
                 ->whereRaw('UPPER(TRIM(codigo_acceso)) = ?', [mb_strtoupper(trim($user->codigo_acceso))])
@@ -226,16 +227,17 @@ class UsuarioController extends Controller
             ], 422);
         }
 
-        $user->is_active = !$user->is_active;
+        $user->is_active = ! $user->is_active;
         $user->save();
 
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             $user->tokens()->delete();
+            WebPushService::revokeForUser($user);
         }
 
         AuditoriaService::registrar(
             'Cambio de estado de cuenta',
-            "Cuenta {$user->email} ahora está " . ($user->is_active ? 'Activa' : 'Inactiva')
+            "Cuenta {$user->email} ahora está ".($user->is_active ? 'Activa' : 'Inactiva')
         );
 
         return response()->json([
@@ -243,6 +245,4 @@ class UsuarioController extends Controller
             'is_active' => $user->is_active,
         ]);
     }
-
 }
-

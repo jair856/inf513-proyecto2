@@ -24,7 +24,7 @@ class AvisoPolicy
 
     public function update(User $user, Aviso $aviso): Response
     {
-        if (!$user->isSecretarioGeneral()) {
+        if (! $user->isSecretarioGeneral()) {
             return Response::deny('Acceso denegado: solo Secretario/a General puede editar avisos.');
         }
 

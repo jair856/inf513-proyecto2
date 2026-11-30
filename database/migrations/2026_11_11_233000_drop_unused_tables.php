@@ -36,4 +36,3 @@ return new class extends Migration
         // No se requiere recrearlas ya que no forman parte de la arquitectura del sistema
     }
 };
-

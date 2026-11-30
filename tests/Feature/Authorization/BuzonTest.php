@@ -110,3 +110,18 @@ it('el listado de directivos no expone ci ni password del autor', function (): v
 
     expect(array_keys($response->json('mensajes.0.autor')))->toEqualCanonicalizing(['id', 'name']);
 });
+
+it('el presidente puede atender un mensaje en el buzón', function (): void {
+    $docente = AuthorizationTestHelper::docente();
+    $autor = AuthorizationTestHelper::user('docente_afiliado', $docente);
+    $mensaje = crearMensajeBuzon($autor->id);
+
+    AuthorizationTestHelper::authenticate('presidente');
+
+    $this->postJson("/api/buzon/{$mensaje->id}/atender", [
+        'estado' => 'en_proceso',
+        'respuesta' => 'El presidente revisa su caso.',
+    ])->assertOk();
+
+    expect($mensaje->fresh()->estado)->toBe('en_proceso');
+});

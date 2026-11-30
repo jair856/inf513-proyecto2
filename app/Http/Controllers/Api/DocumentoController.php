@@ -7,12 +7,18 @@ use App\Http\Requests\StoreDocumentoRequest;
 use App\Models\Documento;
 use App\Services\ArchivoService;
 use App\Services\AuditoriaService;
+use App\Services\NotificacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DocumentoController extends Controller
 {
+    public const EXTENSIONES_PERMITIDAS = [
+        'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'txt', 'csv', 'rtf',
+    ];
+
     /**
      * Búsqueda y listado de documentos (HU-35, CU-17).
      * Aplica la regla: un documento es visible para el docente solo si está publicado y no es reservado.
@@ -25,14 +31,14 @@ class DocumentoController extends Controller
         // Filtros de búsqueda (HU-35: palabra, tipo, fecha, etiqueta)
         if ($request->has('q') && strlen($request->q) > 0) {
             $term = $request->q;
-            $like = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+            $like = DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
             $query->where(function ($q) use ($term, $like) {
                 $q->where('titulo', $like, "%{$term}%")
-                  ->orWhere('etiquetas', $like, "%{$term}%");
+                    ->orWhere('etiquetas', $like, "%{$term}%");
             });
         }
 
-        if ($request->has('tipo') && in_array($request->tipo, ['acta', 'resolucion', 'balance'])) {
+        if ($request->has('tipo') && in_array($request->tipo, ['acta', 'resolucion', 'balance', 'otro'])) {
             $query->where('tipo', $request->tipo);
         }
 
@@ -56,8 +62,8 @@ class DocumentoController extends Controller
         return ArchivoService::respuestaArchivo(
             $documento->archivo_path,
             ['documentos_institucionales'],
-            ['pdf'],
-            'documento-' . $documento->id,
+            self::EXTENSIONES_PERMITIDAS,
+            'documento-'.$documento->id,
             'El documento no tiene un archivo asociado.',
             'El archivo del documento no se encuentra disponible en el servidor.'
         );
@@ -72,7 +78,13 @@ class DocumentoController extends Controller
         $this->authorize('create', [Documento::class, $request->tipo]);
         $user = $request->user();
 
-        $archivoPath = ArchivoService::guardar($request->file('archivo'), 'documentos_institucionales', ['pdf']);
+        $archivoPath = ArchivoService::guardar(
+            $request->file('archivo'),
+            'documentos_institucionales',
+            self::EXTENSIONES_PERMITIDAS
+        );
+
+        $esReservado = $request->boolean('es_reservado');
 
         $documento = Documento::create([
             'titulo' => $request->titulo,
@@ -82,8 +94,8 @@ class DocumentoController extends Controller
             'etiquetas' => $request->etiquetas,
             'archivo_path' => $archivoPath,
             'publicado' => true,
-            'es_reservado' => false,
-            'cargos_habilitados' => null,
+            'es_reservado' => $esReservado,
+            'cargos_habilitados' => $esReservado ? ['secretario_general', 'secretario_hacienda'] : null,
             'subido_por' => $user->id,
         ]);
 
@@ -91,6 +103,8 @@ class DocumentoController extends Controller
             'Publicación de documento',
             "Documento tipo {$documento->tipo}: '{$documento->titulo}' publicado por {$user->cargo}."
         );
+
+        NotificacionService::avisarDocumentoPublicado($documento, $user->id);
 
         return response()->json([
             'message' => 'Documento publicado con éxito en el repositorio.',

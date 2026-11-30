@@ -145,6 +145,8 @@ class MensajeBuzonController extends Controller
 
     /**
      * Campos públicos del mensaje. Nunca expone credenciales del autor.
+     *
+     * @return array<string, mixed>
      */
     private function datos(MensajeBuzon $mensaje, bool $conRelaciones = false): array
     {

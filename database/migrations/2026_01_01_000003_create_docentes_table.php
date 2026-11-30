@@ -12,12 +12,12 @@ return new class extends Migration
             $table->id();
             $table->string('nombres', 100);
             $table->string('apellidos', 100);
-            $table->string('ci', 25)->unique();
+            $table->string('ci', 25)->nullable()->unique();
             $table->string('codigo_docente', 30)->unique();
-            $table->string('carrera', 150);
-            $table->string('celular', 30);
-            $table->string('direccion', 255);
-            $table->string('email', 150)->unique();
+            $table->string('carrera', 150)->nullable();
+            $table->string('celular', 30)->nullable();
+            $table->string('direccion', 255)->nullable();
+            $table->string('email', 150)->nullable()->unique();
             $table->enum('estado', ['activo', 'inactivo'])->default('activo');
             $table->timestamps();
         });
@@ -40,4 +40,3 @@ return new class extends Migration
         Schema::dropIfExists('docentes');
     }
 };
-

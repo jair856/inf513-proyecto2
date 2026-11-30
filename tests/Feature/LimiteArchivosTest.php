@@ -11,8 +11,8 @@ it('rechaza comprobante de egreso mayor a 10 MB con mensaje claro', function ():
     $response = $this->post('/api/finanzas/egresos', [
         'fecha' => now()->toDateString(),
         'concepto' => 'Compra de insumos de prueba',
+        'justificacion' => 'Insumos de prueba',
         'monto' => 120.50,
-        'beneficiario' => 'Proveedor QA',
         'comprobante' => UploadedFile::fake()->create('grande.pdf', 10241, 'application/pdf'),
     ]);
 
@@ -52,9 +52,8 @@ it('rechaza comprobante de ejecución mayor a 10 MB con el mensaje max existente
     $egreso = Egreso::create([
         'fecha' => now()->toDateString(),
         'concepto' => 'QA egreso autorizado',
+        'justificacion' => 'QA justificacion',
         'monto' => 100,
-        'beneficiario' => 'QA',
-        'comprobante_path' => 'qa.pdf',
         'estado' => 'autorizado',
         'fecha_autorizacion' => now(),
     ]);

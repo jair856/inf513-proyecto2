@@ -43,7 +43,7 @@ final class AuthorizationTestHelper
             'nombres' => 'Docente QA',
             'apellidos' => "Prueba {$n}",
             'ci' => (string) (8000000 + $n),
-            'codigo_docente' => str_pad((string) $n, 5, '0', STR_PAD_LEFT),
+            'codigo_docente' => str_pad((string) $n, 4, '0', STR_PAD_LEFT),
             'carrera' => 'QA',
             'celular' => '70000000',
             'direccion' => 'Dirección de prueba',

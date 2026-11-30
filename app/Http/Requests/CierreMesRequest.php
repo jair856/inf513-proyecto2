@@ -15,12 +15,17 @@ class CierreMesRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
             'mes' => 'required|integer|between:1,12',
             'gestion' => 'required|integer|min:2020|max:2050',
-            'total_impreso' => 'required|numeric|min:0',
+            'monto_docentes' => 'nullable|numeric|min:0',
+            'monto_federacion' => 'nullable|numeric|min:0',
+            'total_impreso' => 'nullable|numeric|min:0',
         ];
     }
 }

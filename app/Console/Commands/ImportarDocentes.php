@@ -2,14 +2,15 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Requests\RegistroDocenteRequest;
 use App\Models\Docente;
 use App\Models\User;
-use App\Http\Requests\RegistroDocenteRequest;
 use App\Services\AuditoriaService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class ImportarDocentes extends Command
 {
@@ -51,25 +52,22 @@ class ImportarDocentes extends Command
             return 1;
         }
 
-        $cabeceraRaw = str_getcsv($lineas[0]);
         $separador = $this->detectarSeparador($lineas[0]);
-        if ($separador !== null) {
-            $cabeceraRaw = str_getcsv($lineas[0], $separador);
-        }
+        $cabeceraRaw = str_getcsv($lineas[0], $separador);
 
         $cabecera = array_map(fn ($c) => strtolower(trim((string) $c)), $cabeceraRaw);
 
         $columnasEsperadas = ['codigo', 'nombres', 'apellidos', 'ci', 'carrera', 'celular', 'email', 'direccion'];
         $faltantes = array_diff($columnasEsperadas, $cabecera);
         if (! empty($faltantes)) {
-            $this->components->error('Cabecera incompleta. Falta la(s) columna(s): ' . implode(', ', $faltantes));
+            $this->components->error('Cabecera incompleta. Falta la(s) columna(s): '.implode(', ', $faltantes));
 
             return 1;
         }
 
         $indice = array_flip($cabecera);
 
-        $request = new RegistroDocenteRequest();
+        $request = new RegistroDocenteRequest;
         $reglas = $request->rules();
         $mensajes = $request->messages();
 
@@ -91,30 +89,39 @@ class ImportarDocentes extends Command
             $valoresRaw = str_getcsv($linea, $separador);
             $valores = array_map(fn ($v) => trim((string) $v), $valoresRaw);
 
-            $fila = [];
-            foreach ($columnasEsperadas as $columna) {
-                $clave = $columna === 'codigo' ? 'codigo_docente' : $columna;
-                $fila[$clave] = $valores[$indice[$columna]] ?? '';
-            }
+            $celularRaw = str_replace([' ', '-'], '', $valores[$indice['celular']] ?? '');
 
-            // Normalizar celular: quitar espacios y guiones
-            $fila['celular'] = str_replace([' ', '-'], '', $fila['celular']);
+            $fila = [
+                'codigo_docente' => $valores[$indice['codigo']] ?? '',
+                'nombres' => $valores[$indice['nombres']] ?? '',
+                'apellidos' => $valores[$indice['apellidos']] ?? '',
+                'ci' => $this->nullIfEmpty($valores[$indice['ci']] ?? null),
+                'carrera' => $this->nullIfEmpty($valores[$indice['carrera']] ?? null),
+                'celular' => $this->nullIfEmpty($celularRaw),
+                'email' => $this->nullIfEmpty($valores[$indice['email']] ?? null),
+                'direccion' => $this->nullIfEmpty($valores[$indice['direccion']] ?? null),
+            ];
 
             $filaErrores = Validator::make($fila, $reglas, $mensajes)->errors()->all();
             $filaErrores = array_merge($filaErrores, $this->duplicadosEnArchivo($fila, $codigosVistos, $cisVistos, $emailsVistos));
 
             $codigosVistos[] = $fila['codigo_docente'];
-            $cisVistos[] = $fila['ci'];
-            $emailsVistos[] = strtolower($fila['email']);
+            if ($fila['ci'] !== null) {
+                $cisVistos[] = $fila['ci'];
+            }
+            if ($fila['email'] !== null) {
+                $emailsVistos[] = strtolower($fila['email']);
+            }
 
             if (! empty($filaErrores)) {
                 $errores[] = [
                     'linea' => $numeroLinea,
                     'motivo' => implode('; ', $filaErrores),
-                    'ci' => $fila['ci'],
-                    'email' => $fila['email'],
-                    'celular' => $fila['celular'],
+                    'ci' => $fila['ci'] ?? '',
+                    'email' => $fila['email'] ?? '',
+                    'celular' => $fila['celular'] ?? '',
                 ];
+
                 continue;
             }
 
@@ -130,7 +137,8 @@ class ImportarDocentes extends Command
         $this->line("Filas con error: {$totalConError}");
 
         foreach ($errores as $error) {
-            $this->components->error("Línea {$error['linea']}: {$error['motivo']} (CI termina en " . substr($error['ci'], -2) . ")");
+            $sufijoCi = $error['ci'] !== '' ? 'CI termina en '.substr($error['ci'], -2) : 'sin CI';
+            $this->components->error("Línea {$error['linea']}: {$error['motivo']} ({$sufijoCi})");
         }
 
         if ($totalConError > 0) {
@@ -159,16 +167,18 @@ class ImportarDocentes extends Command
                     'estado' => 'activo',
                 ]);
 
-                $ciPassword = (string) $docente->ci;
+                // Consistente con DocenteController@store: sin CI la cuenta queda inactiva.
+                $hasCi = $docente->ci !== null && $docente->ci !== '';
+                $ci = $hasCi ? (string) $docente->ci : null;
 
                 User::create([
                     'name' => "{$docente->nombres} {$docente->apellidos}",
                     'email' => $docente->email,
-                    'password' => Hash::make($ciPassword),
-                    'ci' => $ciPassword,
+                    'password' => $hasCi ? Hash::make($ci) : Hash::make(Str::random(60)),
+                    'ci' => $ci,
                     'cargo' => 'docente_afiliado',
                     'must_change_password' => false,
-                    'is_active' => true,
+                    'is_active' => $hasCi,
                     'docente_id' => $docente->id,
                 ]);
             }
@@ -184,7 +194,17 @@ class ImportarDocentes extends Command
         return 0;
     }
 
-    private function detectarSeparador(string $primeraLinea): ?string
+    private function nullIfEmpty(?string $valor): ?string
+    {
+        if ($valor === null) {
+            return null;
+        }
+        $limpio = trim($valor);
+
+        return $limpio === '' ? null : $limpio;
+    }
+
+    private function detectarSeparador(string $primeraLinea): string
     {
         $coma = substr_count($primeraLinea, ',');
         $puntoycoma = substr_count($primeraLinea, ';');
@@ -192,16 +212,23 @@ class ImportarDocentes extends Command
         return $puntoycoma > $coma ? ';' : ',';
     }
 
+    /**
+     * @param  array<string, ?string>  $fila
+     * @param  array<int, string>  $codigosVistos
+     * @param  array<int, string>  $cisVistos
+     * @param  array<int, string>  $emailsVistos
+     * @return array<int, string>
+     */
     private function duplicadosEnArchivo(array $fila, array $codigosVistos, array $cisVistos, array $emailsVistos): array
     {
         $errores = [];
-        if (in_array($fila['codigo_docente'], $codigosVistos, true)) {
+        if (in_array((string) $fila['codigo_docente'], $codigosVistos, true)) {
             $errores[] = 'El número de registro ya aparece en otra fila de este archivo.';
         }
-        if (in_array($fila['ci'], $cisVistos, true)) {
+        if ($fila['ci'] !== null && in_array($fila['ci'], $cisVistos, true)) {
             $errores[] = 'El CI ya aparece en otra fila de este archivo.';
         }
-        if (in_array(strtolower($fila['email']), $emailsVistos, true)) {
+        if ($fila['email'] !== null && in_array(strtolower($fila['email']), $emailsVistos, true)) {
             $errores[] = 'El correo ya aparece en otra fila de este archivo.';
         }
 

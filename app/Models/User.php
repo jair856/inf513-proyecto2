@@ -2,15 +2,25 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\TransientToken;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    /** @use HasApiTokens<PersonalAccessToken> */
+    use HasApiTokens;
+
+    /** @use HasFactory<UserFactory> */
+    use HasFactory;
+
+    use Notifiable;
 
     private const CARGOS_DIRECTIVOS = [
         'presidente',
@@ -32,28 +42,43 @@ class User extends Authenticatable
 
     protected $hidden = [
         'password',
-        'remember_token',
         'ci',
     ];
 
-    protected function casts(): array
+    protected $casts = [
+        'password' => 'hashed',
+        'must_change_password' => 'boolean',
+        'is_active' => 'boolean',
+        'docente_id' => 'integer',
+    ];
+
+    /**
+     * Token actual asociado al usuario (Bearer, cookie SPA/TransientToken o sin token).
+     */
+    public function currentAccessToken(): PersonalAccessToken|TransientToken|null
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'must_change_password' => 'boolean',
-            'is_active' => 'boolean',
-        ];
+        return $this->accessToken;
     }
 
+    /**
+     * @return BelongsTo<Docente, $this>
+     */
     public function docente(): BelongsTo
     {
         return $this->belongsTo(Docente::class);
     }
 
+    /**
+     * @return HasMany<PushSubscription, $this>
+     */
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
     public static function titularActivoDeCargo(string $cargo, ?int $excluirUserId = null): ?self
     {
-        if (!in_array($cargo, self::CARGOS_DIRECTIVOS, true)) {
+        if (! in_array($cargo, self::CARGOS_DIRECTIVOS, true)) {
             return null;
         }
 
@@ -67,13 +92,14 @@ class User extends Authenticatable
     public function getActiveCargoAttribute(): string
     {
         $token = $this->currentAccessToken();
-        if ($token && isset($token->abilities) && is_array($token->abilities)) {
+        if ($token instanceof PersonalAccessToken && is_array($token->abilities)) {
             foreach ($token->abilities as $ab) {
                 if (str_starts_with($ab, 'cargo:')) {
                     return substr($ab, 6);
                 }
             }
         }
+
         return $this->cargo ?? 'docente_afiliado';
     }
 

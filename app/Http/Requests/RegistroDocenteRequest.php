@@ -15,22 +15,25 @@ class RegistroDocenteRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
             'nombres' => ['required', 'string', 'max:100', "regex:/^\pL[\pL'’-]+(\s+\pL[\pL'’-]+)*$/u"],
             'apellidos' => ['required', 'string', 'max:100', "regex:/^\pL[\pL'’-]+(\s+\pL[\pL'’-]+)*$/u"],
-            'ci' => 'required|string|max:25|unique:docentes,ci',
+            'ci' => ['nullable', 'string', 'max:25', 'unique:docentes,ci'],
             'codigo_docente' => [
                 'required',
                 'string',
-                'regex:/^\d{3,6}$/',
+                'regex:/^\d{3,4}$/',
                 'unique:docentes,codigo_docente',
             ],
-            'carrera' => 'required|string|max:150',
-            'celular' => ['required', 'digits_between:8,15'],
-            'direccion' => 'required|string|max:255',
-            'email' => ['required', 'email:rfc,filter', 'max:150', 'unique:docentes,email', 'unique:users,email'],
+            'carrera' => 'nullable|string|max:150',
+            'celular' => ['nullable', 'digits_between:8,15'],
+            'direccion' => 'nullable|string|max:255',
+            'email' => ['nullable', 'email:rfc,filter', 'max:150', 'unique:docentes,email', 'unique:users,email'],
         ];
     }
 
@@ -39,7 +42,7 @@ class RegistroDocenteRequest extends FormRequest
         return [
             'nombres.regex' => 'El campo nombres debe tener solo letras, con al menos 2 letras por palabra.',
             'apellidos.regex' => 'El campo apellidos debe tener solo letras, con al menos 2 letras por palabra.',
-            'codigo_docente.regex' => 'El número de registro debe tener entre 3 y 6 dígitos numéricos (ej. 8590).',
+            'codigo_docente.regex' => 'El número de registro debe tener entre 3 y 4 dígitos numéricos (ej. 8590).',
             'codigo_docente.unique' => 'Este número de registro ya está asignado a otro docente.',
             'celular.digits_between' => 'El celular debe tener solo números, entre 8 y 15 dígitos.',
             'email.email' => 'Escribe un correo completo, por ejemplo nombre@dominio.com.',

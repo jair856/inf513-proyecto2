@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use Tests\Support\AuthorizationTestHelper;
 
 it('reactivar cuenta con codigo_acceso ya usado por otra activa da 422', function (): void {

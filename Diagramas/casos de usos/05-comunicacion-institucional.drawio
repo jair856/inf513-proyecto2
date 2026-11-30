@@ -22,16 +22,16 @@
         <mxCell id="actor_doc" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Docente Afiliado" vertex="1">
           <mxGeometry height="70" width="36" x="140" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="uc_23" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-23 Redactar aviso institucional&#xa;(comunicado, convocatoria o actividad)" vertex="1">
+        <mxCell id="uc_23" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-23 Redactar aviso institucional&#10;(comunicado, convocatoria, actividad o aviso)" vertex="1">
           <mxGeometry height="76" width="360" x="420" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="uc_24" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-24 Editar aviso borrador o devuelto&#xa;y revisar observación" vertex="1">
+        <mxCell id="uc_24" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-24 Editar aviso borrador o devuelto&#10;y revisar observación" vertex="1">
           <mxGeometry height="76" width="360" x="420" y="210" as="geometry" />
         </mxCell>
-        <mxCell id="uc_25" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-25 Aprobar o devolver aviso&#xa;pendiente con observaciones" vertex="1">
+        <mxCell id="uc_25" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-25 Aprobar o devolver aviso pendiente&#10;(publica y notifica portal / Web Push)" vertex="1">
           <mxGeometry height="76" width="360" x="420" y="330" as="geometry" />
         </mxCell>
-        <mxCell id="uc_26" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-26 Consultar calendario institucional&#xa;(ver avisos oficiales y detalle)" vertex="1">
+        <mxCell id="uc_26" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-26 Consultar calendario institucional&#10;(ver avisos oficiales y detalle)" vertex="1">
           <mxGeometry height="76" width="360" x="420" y="485" as="geometry" />
         </mxCell>
         <mxCell id="assoc_sg_23" edge="1" parent="1" source="actor_sg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_23" value="">

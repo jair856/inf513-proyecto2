@@ -7,6 +7,7 @@ use App\Http\Requests\EjecutarEgresoRequest;
 use App\Http\Requests\StoreEgresoRequest;
 use App\Models\Aporte;
 use App\Models\Egreso;
+use App\Models\MesCerrado;
 use App\Services\ArchivoService;
 use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
@@ -36,23 +37,6 @@ class EgresoController extends Controller
     }
 
     /**
-     * Descarga protegida del comprobante adjunto al egreso.
-     */
-    public function comprobante(Egreso $egreso): BinaryFileResponse|JsonResponse
-    {
-        $this->authorize('descargarComprobante', $egreso);
-
-        return ArchivoService::respuestaArchivo(
-            $egreso->comprobante_path,
-            ['comprobantes_egresos'],
-            ['pdf', 'jpg', 'jpeg', 'png'],
-            'comprobante-egreso-' . $egreso->id,
-            'El egreso no tiene un comprobante adjunto.',
-            'El comprobante de egreso no se encuentra disponible en el servidor.'
-        );
-    }
-
-    /**
      * Saldo institucional disponible (FIN-D5).
      * El saldo baja al ejecutar el egreso, no al autorizarlo.
      */
@@ -60,16 +44,29 @@ class EgresoController extends Controller
     {
         $this->authorize('saldo', Egreso::class);
 
-        $totalAportes = (float) Aporte::where('estado', 'conciliado')->sum('monto');
+        $totalMesesCerrados = (float) MesCerrado::sum('total_impreso');
+
+        // Aportes conciliados que no pertenezcan a un mes ya contabilizado en meses_cerrados
+        $totalAportesSueltos = (float) Aporte::where('estado', 'conciliado')
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('meses_cerrados')
+                    ->whereColumn('meses_cerrados.mes', 'aportes.mes')
+                    ->whereColumn('meses_cerrados.gestion', 'aportes.gestion');
+            })
+            ->sum('monto');
+
+        $totalIngresos = round($totalMesesCerrados + $totalAportesSueltos, 2);
+
         $totalEgresosEjecutados = (float) Egreso::where('estado', 'ejecutado')->sum('monto_real');
         $totalEgresosAutorizados = (float) Egreso::where('estado', 'autorizado')->sum('monto');
-        $saldoDisponible = round($totalAportes - $totalEgresosEjecutados, 2);
+        $saldoDisponible = round($totalIngresos - $totalEgresosEjecutados, 2);
 
         $egresosPendientesMonto = (float) Egreso::where('estado', 'pendiente')->sum('monto');
         $egresosPendientesCant = Egreso::where('estado', 'pendiente')->count();
 
         return response()->json([
-            'total_ingresos' => $totalAportes,
+            'total_ingresos' => $totalIngresos,
             'total_egresos_autorizados' => $totalEgresosAutorizados,
             'total_egresos_ejecutados' => round($totalEgresosEjecutados, 2),
             'saldo_disponible' => $saldoDisponible,
@@ -89,19 +86,13 @@ class EgresoController extends Controller
         $this->authorize('create', Egreso::class);
         $user = $request->user();
 
-        // Guardar comprobante adjunto (SRV-03)
-        $comprobantePath = ArchivoService::guardar(
-            $request->file('comprobante'),
-            'comprobantes_egresos',
-            ['pdf', 'jpg', 'jpeg', 'png']
-        );
+        $fecha = $request->input('fecha', now()->toDateString()) ?: now()->toDateString();
 
         $egreso = Egreso::create([
-            'fecha' => $request->fecha,
+            'fecha' => $fecha,
             'concepto' => $request->concepto,
+            'justificacion' => $request->justificacion,
             'monto' => $request->monto,
-            'beneficiario' => $request->beneficiario,
-            'comprobante_path' => $comprobantePath,
             'estado' => 'pendiente',
             'registrado_por' => $user->id,
         ]);
@@ -109,7 +100,7 @@ class EgresoController extends Controller
         // Aviso en el portal para Presidente (IAvisar, SRV-02)
         NotificacionService::avisar(
             'Nueva solicitud de egreso pendiente',
-            "Solicitud por Bs {$egreso->monto} para {$egreso->beneficiario} (Concepto: {$egreso->concepto}).",
+            "Solicitud por Bs {$egreso->monto} (Concepto: {$egreso->concepto}).",
             null,
             'presidente',
             '/finanzas/egresos'
@@ -117,7 +108,7 @@ class EgresoController extends Controller
 
         AuditoriaService::registrar(
             'Registro de solicitud de egreso',
-            "Solicitud #{$egreso->id} por Bs {$egreso->monto} para {$egreso->beneficiario} creada con estado Pendiente."
+            "Solicitud #{$egreso->id} por Bs {$egreso->monto} creada con estado Pendiente."
         );
 
         return response()->json([
@@ -182,9 +173,18 @@ class EgresoController extends Controller
         }
 
         $montoReal = round((float) $request->monto_real, 2);
-        $totalAportes = (float) Aporte::where('estado', 'conciliado')->sum('monto');
+        $totalMesesCerrados = (float) MesCerrado::sum('total_impreso');
+        $totalAportesSueltos = (float) Aporte::where('estado', 'conciliado')
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('meses_cerrados')
+                    ->whereColumn('meses_cerrados.mes', 'aportes.mes')
+                    ->whereColumn('meses_cerrados.gestion', 'aportes.gestion');
+            })
+            ->sum('monto');
+        $totalIngresos = round($totalMesesCerrados + $totalAportesSueltos, 2);
         $totalEgresosEjecutados = (float) Egreso::where('estado', 'ejecutado')->sum('monto_real');
-        $saldoDisponible = round($totalAportes - $totalEgresosEjecutados, 2);
+        $saldoDisponible = round($totalIngresos - $totalEgresosEjecutados, 2);
 
         if ($montoReal > $saldoDisponible) {
             return response()->json([
@@ -250,7 +250,7 @@ class EgresoController extends Controller
             $egreso->comprobante_ejecucion_path,
             ['comprobantes_ejecucion_egresos'],
             ['pdf', 'jpg', 'jpeg', 'png'],
-            'comprobante-ejecucion-egreso-' . $egreso->id,
+            'comprobante-ejecucion-egreso-'.$egreso->id,
             'El egreso no tiene un comprobante de ejecución adjunto.',
             'El comprobante de ejecución del egreso no se encuentra disponible en el servidor.'
         );
@@ -301,4 +301,3 @@ class EgresoController extends Controller
         ]);
     }
 }
-

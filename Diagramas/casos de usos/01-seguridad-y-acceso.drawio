@@ -1,52 +1,52 @@
 <mxfile host="Electron" agent="Antigravity">
   <diagram id="diag_01-seguridad-y-acceso" name="01-seguridad-y-acceso">
-    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="760" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="860" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="frame_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
-          <mxGeometry height="720" width="880" x="20" y="20" as="geometry" />
+          <mxGeometry height="820" width="880" x="20" y="20" as="geometry" />
         </mxCell>
         <mxCell id="boundary_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;" value="Sistema AUPFICH - 01. Seguridad y Acceso" vertex="1">
-          <mxGeometry height="670" width="540" x="320" y="45" as="geometry" />
+          <mxGeometry height="770" width="540" x="320" y="45" as="geometry" />
         </mxCell>
         <mxCell id="actor_usuario" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Usuario&lt;br/&gt;(Todos los roles)" vertex="1">
-          <mxGeometry height="70" width="36" x="140" y="190" as="geometry" />
+          <mxGeometry height="70" width="36" x="140" y="245" as="geometry" />
         </mxCell>
         <mxCell id="actor_directiva" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Directiva&lt;br/&gt;(Con docente vinculado)" vertex="1">
-          <mxGeometry height="70" width="36" x="140" y="405" as="geometry" />
+          <mxGeometry height="70" width="36" x="140" y="565" as="geometry" />
         </mxCell>
         <mxCell id="actor_presidente" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Presidente" vertex="1">
-          <mxGeometry height="70" width="36" x="140" y="575" as="geometry" />
+          <mxGeometry height="70" width="36" x="140" y="690" as="geometry" />
         </mxCell>
-        <mxCell id="uc_1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-01 Iniciar sesión&#xa;(código único + CI/contraseña)" vertex="1">
-          <mxGeometry height="70" width="320" x="430" y="95" as="geometry" />
+        <mxCell id="uc_1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-01 Iniciar sesión&#10;(Portal /#acceso: código 3-4 díg. o acceso + clave/CI)" vertex="1">
+          <mxGeometry height="70" width="330" x="425" y="85" as="geometry" />
         </mxCell>
-        <mxCell id="uc_2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-02 Cerrar sesión&#xa;(manual o inactividad 15 min)" vertex="1">
-          <mxGeometry height="70" width="320" x="430" y="210" as="geometry" />
+        <mxCell id="uc_2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-02 Cerrar sesión&#10;(manual o inactividad 15 min)" vertex="1">
+          <mxGeometry height="68" width="330" x="425" y="185" as="geometry" />
         </mxCell>
-        <mxCell id="uc_3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-03 Cambiar contraseña&#xa;(opcional vía API auth/change-password)" vertex="1">
-          <mxGeometry height="70" width="320" x="430" y="305" as="geometry" />
+        <mxCell id="uc_3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-03 Cambiar contraseña&#10;(vía API /api/auth/change-password)" vertex="1">
+          <mxGeometry height="68" width="330" x="425" y="280" as="geometry" />
         </mxCell>
-        <mxCell id="uc_4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-04 Consultar y marcar&#xa;notificaciones del portal" vertex="1">
-          <mxGeometry height="68" width="320" x="430" y="395" as="geometry" />
+        <mxCell id="uc_4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-04 Gestionar notificaciones del portal&#10;(ver, marcar leídas y borrar leídas)" vertex="1">
+          <mxGeometry height="70" width="330" x="425" y="375" as="geometry" />
         </mxCell>
-        <mxCell id="uc_5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-05 Alternar rol activo&#xa;(Modo Docente / Cargo Directivo)" vertex="1">
-          <mxGeometry height="70" width="320" x="430" y="485" as="geometry" />
+        <mxCell id="uc_5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-05 Alternar rol activo&#10;(Modo Docente / Cargo Directivo)" vertex="1">
+          <mxGeometry height="70" width="330" x="425" y="575" as="geometry" />
         </mxCell>
-        <mxCell id="uc_6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-06 Gestionar cuentas, asignar cargos&#xa;y activar/desactivar usuarios" vertex="1">
-          <mxGeometry height="76" width="350" x="415" y="580" as="geometry" />
+        <mxCell id="uc_6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-06 Gestionar cuentas, asignar cargos&#10;y activar/desactivar usuarios" vertex="1">
+          <mxGeometry height="76" width="350" x="415" y="680" as="geometry" />
         </mxCell>
-        <mxCell id="assoc_u_1" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_1" value="">
+        <mxCell id="assoc_u_1" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_1" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="assoc_u_2" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_2" value="">
+        <mxCell id="assoc_u_2" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_2" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="assoc_u_3" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.65;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_3" value="">
+        <mxCell id="assoc_u_3" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.55;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_3" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="assoc_u_4" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_4" value="">
+        <mxCell id="assoc_u_4" edge="1" parent="1" source="actor_usuario" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_4" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="assoc_d_5" edge="1" parent="1" source="actor_directiva" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_5" value="">
@@ -57,6 +57,12 @@
         </mxCell>
         <mxCell id="extend_2_1" edge="1" parent="1" source="uc_2" style="dashed=1;endArrow=open;endFill=0;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.2;endSize=8;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="uc_1" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_31" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-31 Activar o desactivar alertas Web Push&#10;(PWA en celular o computadora, VAPID)" vertex="1">
+          <mxGeometry as="geometry" height="70" width="330" x="425" y="473" />
+        </mxCell>
+        <mxCell id="assoc_u_31" edge="1" parent="1" source="actor_usuario" target="uc_31" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.92;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>
     </mxGraphModel>

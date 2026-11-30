@@ -31,8 +31,8 @@ class MensajeBuzonPolicy
 
     public function atender(User $user, MensajeBuzon $mensajeBuzon): Response
     {
-        return ($user->isSecretarioGeneral() || $user->isSecretarioHacienda())
+        return ($user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda())
             ? Response::allow()
-            : Response::deny('Acceso denegado: solo Secretaría General y Hacienda pueden atender mensajes.');
+            : Response::deny('Acceso denegado: solo la directiva puede atender mensajes.');
     }
 }

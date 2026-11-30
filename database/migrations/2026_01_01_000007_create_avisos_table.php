@@ -21,7 +21,7 @@ return new class extends Migration
                 'borrador',
                 'pendiente_aprobacion',
                 'publicado',
-                'devuelto'
+                'devuelto',
             ])->default('pendiente_aprobacion');
             $table->text('observacion')->nullable(); // observación de Presidente al devolver
             $table->foreignId('redactado_por')->nullable()->constrained('users')->nullOnDelete();
@@ -36,4 +36,3 @@ return new class extends Migration
         Schema::dropIfExists('avisos');
     }
 };
-

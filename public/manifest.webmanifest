@@ -1,0 +1,32 @@
+{
+  "name": "AUPFICH - Portal Gremial Docente",
+  "short_name": "AUPFICH",
+  "description": "Plataforma gremial digital oficial de la Asociación Universitaria de Profesores FICH-UAGRM.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1b38",
+  "theme_color": "#1E40AF",
+  "lang": "es-BO",
+  "icons": [
+    {
+      "src": "/images/logo-aup.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/logo-emblema.png",
+      "sizes": "1016x1016",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "166x166",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

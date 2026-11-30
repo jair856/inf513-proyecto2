@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\NotificacionPortal;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,11 +20,15 @@ class NotificacionController extends Controller
 
         // Visibilidad y lectura: propias y las dirigidas al cargo activo.
         $notificaciones = $this->consultaVisibles($user)
+            ->orderBy('leido', 'asc')
             ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
             ->limit(20)
             ->get();
 
-        $noLeidas = $notificaciones->where('leido', false)->count();
+        $noLeidas = $this->consultaVisibles($user)
+            ->where('leido', false)
+            ->count();
 
         return response()->json([
             'notificaciones' => $notificaciones,
@@ -59,9 +64,28 @@ class NotificacionController extends Controller
     }
 
     /**
-     * Notificaciones propias y las dirigidas al cargo activo del usuario.
+     * Eliminar notificaciones ya consultadas (leídas) del usuario o su cargo activo.
      */
-    private function consultaVisibles(User $user)
+    public function eliminarLeidas(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $eliminadas = $this->consultaVisibles($user)
+            ->where('leido', true)
+            ->delete();
+
+        return response()->json([
+            'message' => 'Notificaciones consultadas eliminadas.',
+            'eliminadas' => $eliminadas,
+        ]);
+    }
+
+    /**
+     * Notificaciones propias y las dirigidas al cargo activo del usuario.
+     *
+     * @return Builder<NotificacionPortal>
+     */
+    private function consultaVisibles(User $user): Builder
     {
         return NotificacionPortal::where(function ($query) use ($user) {
             $query->where('user_id', $user->id)
@@ -72,4 +96,3 @@ class NotificacionController extends Controller
         });
     }
 }
-

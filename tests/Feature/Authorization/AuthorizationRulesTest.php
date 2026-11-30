@@ -3,7 +3,6 @@
 use App\Models\Aviso;
 use App\Models\NotificacionPortal;
 use Illuminate\Support\Facades\Auth;
-use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuthorizationTestHelper;
 
 it('rechaza degradar al único Presidente activo con 422', function (): void {
@@ -61,8 +60,10 @@ it('deniega marcar una notificación ajena con 403', function (): void {
     $this->postJson("/api/notificaciones/{$notificacion->id}/leer")->assertForbidden();
 });
 
-it('no expone ci, password ni remember_token en login, me, usuarios ni docentes', function (): void {
+it('no expone ci ni password en login, me ni usuarios, y expone ci en docentes para el padrón', function (): void {
     $cuenta = AuthorizationTestHelper::user('presidente');
+    $docente = AuthorizationTestHelper::docente();
+    AuthorizationTestHelper::user('docente_afiliado', $docente);
     $login = $this->postJson('/api/auth/login', [
         'email' => $cuenta->email,
         'cargo' => 'presidente',
@@ -70,30 +71,34 @@ it('no expone ci, password ni remember_token en login, me, usuarios ni docentes'
     ])->assertOk();
     $token = $login->json('token');
 
-    $responses = [
+    $authResponses = [
         $login->json(),
         $this->withToken($token)->getJson('/api/auth/me')->assertOk()->json(),
         $this->getJson('/api/usuarios')->assertOk()->json(),
-        $this->getJson('/api/docentes')->assertOk()->json(),
     ];
 
-    $keys = [];
-    $collectKeys = function (mixed $value) use (&$collectKeys, &$keys): void {
-        if (!is_array($value)) {
+    $authKeys = [];
+    $collectKeys = function (mixed $value, array &$target) use (&$collectKeys): void {
+        if (! is_array($value)) {
             return;
         }
         foreach ($value as $key => $item) {
             if (is_string($key)) {
-                $keys[] = strtolower($key);
+                $target[] = strtolower($key);
             }
-            $collectKeys($item);
+            $collectKeys($item, $target);
         }
     };
-    foreach ($responses as $response) {
-        $collectKeys($response);
+    foreach ($authResponses as $response) {
+        $collectKeys($response, $authKeys);
     }
 
-    expect($keys)->not->toContain('ci', 'password', 'remember_token');
+    expect($authKeys)->not->toContain('ci', 'password', 'remember_token');
+
+    $docentesResponse = $this->getJson('/api/docentes')->assertOk()->json();
+    $docenteKeys = [];
+    $collectKeys($docentesResponse, $docenteKeys);
+    expect($docenteKeys)->toContain('ci')->not->toContain('password', 'remember_token');
 });
 
 it('rechaza desactivar al único Presidente activo desde el padrón con 422', function (): void {

@@ -20,7 +20,7 @@ class AvisoController extends Controller
         $user = $request->user();
         $query = Aviso::with(['redactor', 'aprobador']);
 
-        if (!$user || $user->isDocenteAfiliado() || $user->isSecretarioHacienda()) {
+        if (! $user || $user->isDocenteAfiliado() || $user->isSecretarioHacienda()) {
             $query->where('estado', 'publicado');
         } elseif ($user->isSecretarioGeneral()) {
             // S. General ve sus borradores, devueltos, pendientes y publicados
@@ -104,7 +104,7 @@ class AvisoController extends Controller
         $this->authorize('update', $aviso);
         $user = $request->user();
 
-        if (!in_array($aviso->estado, ['borrador', 'devuelto'], true)) {
+        if (! in_array($aviso->estado, ['borrador', 'devuelto'], true)) {
             return response()->json([
                 'message' => 'Solo se pueden editar avisos en estado borrador o devuelto.',
             ], 422);
@@ -169,6 +169,8 @@ class AvisoController extends Controller
         $aviso->aprobado_por = $user->id;
         $aviso->fecha_publicacion = now();
         $aviso->save();
+
+        NotificacionService::avisarPublicacionAviso($aviso, $user->id);
 
         AuditoriaService::registrar(
             'Aprobación de aviso',
@@ -247,22 +249,22 @@ class AvisoController extends Controller
                         ->whereMonth('fecha_evento', $month);
                 })
                 // Caso 2: Sin fecha_evento fija, se ubica por su fecha_publicacion o created_at
-                ->orWhere(function ($q) use ($year, $month) {
-                    $q->whereNull('fecha_evento')
-                        ->where(function ($sub) use ($year, $month) {
-                            $sub->where(function ($p) use ($year, $month) {
-                                $p->whereNotNull('fecha_publicacion')
-                                    ->whereYear('fecha_publicacion', $year)
-                                    ->whereMonth('fecha_publicacion', $month);
-                            })->orWhere(function ($c) use ($year, $month) {
-                                $c->whereNull('fecha_publicacion')
-                                    ->whereYear('created_at', $year)
-                                    ->whereMonth('created_at', $month);
+                    ->orWhere(function ($q) use ($year, $month) {
+                        $q->whereNull('fecha_evento')
+                            ->where(function ($sub) use ($year, $month) {
+                                $sub->where(function ($p) use ($year, $month) {
+                                    $p->whereNotNull('fecha_publicacion')
+                                        ->whereYear('fecha_publicacion', $year)
+                                        ->whereMonth('fecha_publicacion', $month);
+                                })->orWhere(function ($c) use ($year, $month) {
+                                    $c->whereNull('fecha_publicacion')
+                                        ->whereYear('created_at', $year)
+                                        ->whereMonth('created_at', $month);
+                                });
                             });
-                        });
-                });
+                    });
             })
-            ->orderByRaw('COALESCE(fecha_evento, fecha_publicacion, created_at) ASC')
+            ->orderByRaw('COALESCE(fecha_evento, fecha_publicacion, created_at) DESC, id DESC')
             ->get();
 
         return response()->json([
@@ -274,4 +276,3 @@ class AvisoController extends Controller
         ]);
     }
 }
-

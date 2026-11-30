@@ -8,7 +8,7 @@ function baseDocentePayload(array $overrides = []): array
         'nombres' => 'QA',
         'apellidos' => 'Docente',
         'ci' => uniqid(),
-        'codigo_docente' => str_pad((string) random_int(0, 99999), 5, '0', STR_PAD_LEFT),
+        'codigo_docente' => str_pad((string) random_int(100, 9999), 4, '0', STR_PAD_LEFT),
         'carrera' => 'QA',
         'celular' => '70000000',
         'direccion' => 'QA',
@@ -79,12 +79,21 @@ it('rechaza un número de registro con menos de 3 dígitos (12)', function (): v
         ->assertJsonValidationErrors(['codigo_docente']);
 });
 
-it('rechaza un número de registro con más de 6 dígitos (1234567)', function (): void {
+it('rechaza un número de registro con más de 4 dígitos (12345)', function (): void {
     AuthorizationTestHelper::authenticate('secretario_general');
 
-    $this->postJson('/api/docentes', baseDocentePayload(['codigo_docente' => '1234567']))
+    $this->postJson('/api/docentes', baseDocentePayload(['codigo_docente' => '12345']))
         ->assertStatus(422)
         ->assertJsonValidationErrors(['codigo_docente']);
+});
+
+it('permite registrar un docente con celular y direccion opcionales (nulos)', function (): void {
+    AuthorizationTestHelper::authenticate('secretario_general');
+
+    $this->postJson('/api/docentes', baseDocentePayload([
+        'celular' => null,
+        'direccion' => null,
+    ]))->assertStatus(201);
 });
 
 it('registra exitosamente un docente con datos validos incluyendo acentos (Maria Elena y Rojas Anzoategui)', function (): void {

@@ -13,7 +13,7 @@ return new class extends Migration
                 'presidente',
                 'secretario_general',
                 'secretario_hacienda',
-                'docente_afiliado'
+                'docente_afiliado',
             ])->default('docente_afiliado');
             $table->boolean('must_change_password')->default(true);
             $table->boolean('is_active')->default(true);
@@ -29,4 +29,3 @@ return new class extends Migration
         });
     }
 };
-

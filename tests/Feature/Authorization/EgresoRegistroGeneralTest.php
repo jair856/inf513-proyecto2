@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\NotificacionPortal;
-use Illuminate\Http\UploadedFile;
 use Tests\Support\AuthorizationTestHelper;
 
 function datosSolicitudEgresoGeneral(): array
@@ -9,9 +8,8 @@ function datosSolicitudEgresoGeneral(): array
     return [
         'fecha' => now()->toDateString(),
         'concepto' => 'Compra de materiales de oficina',
+        'justificacion' => 'Materiales de oficina para gestión regular',
         'monto' => 150.75,
-        'beneficiario' => 'Proveedor QA',
-        'comprobante' => UploadedFile::fake()->create('comprobante.pdf', 100, 'application/pdf'),
     ];
 }
 

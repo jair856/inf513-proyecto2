@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ActualizarDocenteRequest;
 use App\Http\Requests\RegistroDocenteRequest;
 use App\Models\Docente;
 use App\Models\DocenteEstadoHistorial;
 use App\Models\User;
 use App\Services\AuditoriaService;
+use App\Services\WebPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DocenteController extends Controller
 {
@@ -32,11 +35,11 @@ class DocenteController extends Controller
 
         $docentes = Docente::where(function ($q) use ($term, $like) {
             $q->where('nombres', $like, "%{$term}%")
-              ->orWhere('apellidos', $like, "%{$term}%")
-              ->orWhereRaw("CONCAT(nombres, ' ', apellidos) {$like} ?", ["%{$term}%"])
-              ->orWhereRaw("CONCAT(apellidos, ' ', nombres) {$like} ?", ["%{$term}%"])
-              ->orWhere('codigo_docente', 'LIKE', "%{$term}%")
-              ->orWhere('ci', 'LIKE', "%{$term}%");
+                ->orWhere('apellidos', $like, "%{$term}%")
+                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) {$like} ?", ["%{$term}%"])
+                ->orWhereRaw("CONCAT(apellidos, ' ', nombres) {$like} ?", ["%{$term}%"])
+                ->orWhere('codigo_docente', 'LIKE', "%{$term}%")
+                ->orWhere('ci', 'LIKE', "%{$term}%");
 
             $words = array_filter(explode(' ', $term));
             if (count($words) > 1) {
@@ -44,16 +47,16 @@ class DocenteController extends Controller
                     foreach ($words as $w) {
                         $sub->where(function ($inner) use ($w, $like) {
                             $inner->where('nombres', $like, "%{$w}%")
-                                  ->orWhere('apellidos', $like, "%{$w}%")
-                                  ->orWhere('codigo_docente', 'LIKE', "%{$w}%");
+                                ->orWhere('apellidos', $like, "%{$w}%")
+                                ->orWhere('codigo_docente', 'LIKE', "%{$w}%");
                         });
                     }
                 });
             }
         })
-        ->orderBy('nombres', 'asc')
-        ->limit(15)
-        ->get();
+            ->orderBy('nombres', 'asc')
+            ->limit(15)
+            ->get();
 
         return response()->json($docentes);
     }
@@ -72,11 +75,11 @@ class DocenteController extends Controller
             $like = DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
             $query->where(function ($b) use ($q, $like) {
                 $b->where('nombres', $like, "%{$q}%")
-                  ->orWhere('apellidos', $like, "%{$q}%")
-                  ->orWhereRaw("CONCAT(nombres, ' ', apellidos) {$like} ?", ["%{$q}%"])
-                  ->orWhereRaw("CONCAT(apellidos, ' ', nombres) {$like} ?", ["%{$q}%"])
-                  ->orWhere('ci', 'LIKE', "%{$q}%")
-                  ->orWhere('codigo_docente', 'LIKE', "%{$q}%");
+                    ->orWhere('apellidos', $like, "%{$q}%")
+                    ->orWhereRaw("CONCAT(nombres, ' ', apellidos) {$like} ?", ["%{$q}%"])
+                    ->orWhereRaw("CONCAT(apellidos, ' ', nombres) {$like} ?", ["%{$q}%"])
+                    ->orWhere('ci', 'LIKE', "%{$q}%")
+                    ->orWhere('codigo_docente', 'LIKE', "%{$q}%");
             });
         }
 
@@ -97,30 +100,36 @@ class DocenteController extends Controller
     public function store(RegistroDocenteRequest $request): JsonResponse
     {
         $this->authorize('create', Docente::class);
+
         return DB::transaction(function () use ($request) {
+            $hasCi = $request->filled('ci');
+            $ci = $hasCi ? trim((string) $request->ci) : null;
+            $email = $request->filled('email') ? trim((string) $request->email) : null;
+
             $docente = Docente::create([
                 'nombres' => $request->nombres,
                 'apellidos' => $request->apellidos,
-                'ci' => $request->ci,
+                'ci' => $ci,
                 'codigo_docente' => $request->codigo_docente,
-                'carrera' => $request->carrera,
-                'celular' => $request->celular,
-                'direccion' => $request->direccion,
-                'email' => $request->email,
+                'carrera' => $request->filled('carrera') ? trim((string) $request->carrera) : null,
+                'celular' => $request->filled('celular') ? trim((string) $request->celular) : null,
+                'direccion' => $request->filled('direccion') ? trim((string) $request->direccion) : null,
+                'email' => $email,
                 'estado' => 'activo',
             ]);
 
-            $ciPassword = (string) $docente->ci;
-
-            // Crear cuenta con rol Docente Afiliado (PAD-01 -> SEG-05) usando el CI como contraseña inicial
+            // Crear cuenta con rol Docente Afiliado (PAD-01 -> SEG-05):
+            // Si tiene CI: el CI es la contraseña inicial y la cuenta queda activa para ingresar al sistema.
+            // Si NO tiene CI: se genera una contraseña aleatoria inaccesible y la cuenta queda inactiva,
+            // de modo que el docente NO podrá acceder al sistema sin su CI de contraseña.
             $cuentaDocente = User::create([
                 'name' => "{$docente->nombres} {$docente->apellidos}",
-                'email' => $docente->email,
-                'password' => Hash::make($ciPassword),
-                'ci' => $ciPassword,
+                'email' => $email,
+                'password' => $hasCi ? Hash::make($ci) : Hash::make(Str::random(60)),
+                'ci' => $ci,
                 'cargo' => 'docente_afiliado',
                 'must_change_password' => false,
-                'is_active' => true,
+                'is_active' => $hasCi,
                 'docente_id' => $docente->id,
             ]);
 
@@ -129,13 +138,91 @@ class DocenteController extends Controller
                 "Docente: {$docente->nombre_completo} (Código: {$docente->codigo_docente}) registrado con estado Activo."
             );
 
+            $mensaje = $hasCi
+                ? 'Docente afiliado registrado con éxito y cuenta de acceso creada. El CI registrado será su contraseña inicial de acceso.'
+                : 'Docente afiliado registrado con éxito. Nota: Al no registrarse Cédula de Identidad (CI), el docente no podrá acceder al sistema hasta que se registre su CI.';
+
             return response()->json([
-                'message' => 'Docente afiliado registrado con éxito y cuenta de acceso creada. El CI registrado será su contraseña inicial de acceso.',
+                'message' => $mensaje,
                 'docente' => $docente->makeHidden('ci'),
                 'cuenta' => [
                     'email' => $cuentaDocente->email,
                 ],
             ], 201);
+        });
+    }
+
+    /**
+     * Edición de datos de un docente afiliado.
+     * Rol: Secretario/a General.
+     */
+    public function update(ActualizarDocenteRequest $request, Docente $docente): JsonResponse
+    {
+        $this->authorize('update', $docente);
+
+        return DB::transaction(function () use ($request, $docente) {
+            $hasCi = $request->filled('ci');
+            $ci = $hasCi ? trim((string) $request->ci) : null;
+            $email = $request->filled('email') ? trim((string) $request->email) : null;
+
+            $docente->update([
+                'nombres' => $request->nombres,
+                'apellidos' => $request->apellidos,
+                'ci' => $ci,
+                'codigo_docente' => $request->codigo_docente,
+                'carrera' => $request->filled('carrera') ? trim((string) $request->carrera) : null,
+                'celular' => $request->filled('celular') ? trim((string) $request->celular) : null,
+                'direccion' => $request->filled('direccion') ? trim((string) $request->direccion) : null,
+                'email' => $email,
+            ]);
+
+            if ($docente->user) {
+                $userUpdates = [
+                    'name' => "{$docente->nombres} {$docente->apellidos}",
+                    'email' => $email,
+                    'ci' => $ci,
+                ];
+
+                // Si se registró/actualizó el CI, actualizar contraseña y habilitar acceso
+                if ($hasCi) {
+                    $userUpdates['password'] = Hash::make($ci);
+                    if ($docente->estado === 'activo') {
+                        $userUpdates['is_active'] = true;
+                    }
+                } else {
+                    // Si no tiene CI, bloquear acceso
+                    $userUpdates['is_active'] = false;
+                    $userUpdates['password'] = Hash::make(Str::random(60));
+                }
+
+                $docente->user->update($userUpdates);
+
+                if (! $hasCi) {
+                    $docente->user->tokens()->delete();
+                    WebPushService::revokeForUser($docente->user);
+                }
+            } elseif ($hasCi) {
+                User::create([
+                    'name' => "{$docente->nombres} {$docente->apellidos}",
+                    'email' => $email,
+                    'password' => Hash::make($ci),
+                    'ci' => $ci,
+                    'cargo' => 'docente_afiliado',
+                    'must_change_password' => false,
+                    'is_active' => $docente->estado === 'activo',
+                    'docente_id' => $docente->id,
+                ]);
+            }
+
+            AuditoriaService::registrar(
+                'Edición de docente afiliado',
+                "Docente: {$docente->nombre_completo} (Código: {$docente->codigo_docente}) actualizado."
+            );
+
+            return response()->json([
+                'message' => 'Docente actualizado exitosamente.',
+                'docente' => $docente->fresh()->load('user'),
+            ]);
         });
     }
 
@@ -178,7 +265,7 @@ class DocenteController extends Controller
         if ($nuevoEstado === 'activo' && $cuentaDocente
             && ($titular = User::titularActivoDeCargo($cuentaDocente->cargo, $cuentaDocente->id))) {
             return response()->json([
-                'message' => 'No se puede activar al docente: el cargo ' . User::cargoLabel($cuentaDocente->cargo) . " ya está ocupado por {$titular->name} ({$titular->email}).",
+                'message' => 'No se puede activar al docente: el cargo '.User::cargoLabel($cuentaDocente->cargo)." ya está ocupado por {$titular->name} ({$titular->email}).",
             ], 422);
         }
 
@@ -212,6 +299,7 @@ class DocenteController extends Controller
 
             if ($nuevoEstado === 'inactivo') {
                 $cuentaDocente->tokens()->delete();
+                WebPushService::revokeForUser($cuentaDocente);
             }
         }
 

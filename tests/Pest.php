@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
-use Tests\Support\AuthorizationTestHelper;
 
 uses(TestCase::class, RefreshDatabase::class)->in('Feature');
 require_once __DIR__.'/Support/AuthorizationTestHelper.php';
@@ -21,6 +21,6 @@ beforeEach(function (): void {
 afterEach(function (): void {
     $path = $this->app->storagePath();
     if (str_starts_with($path, sys_get_temp_dir().'/aupfich-authorization-tests/')) {
-        \Illuminate\Support\Facades\File::deleteDirectory($path);
+        File::deleteDirectory($path);
     }
 });

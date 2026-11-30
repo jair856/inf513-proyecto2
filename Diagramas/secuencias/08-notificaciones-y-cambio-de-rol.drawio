@@ -1,48 +1,57 @@
 <mxfile host="Electron" agent="Antigravity" version="29.0.0">
   <diagram id="seq_ds08" name="08-notificaciones-y-cambio-de-rol">
-    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="620" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="785" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
-          <mxGeometry x="10" y="10" width="1020" height="600" as="geometry" />
+          <mxGeometry x="10" y="10" width="1020" height="765" as="geometry" />
         </mxCell>
-
-        <mxCell id="act_d" value="&lt;u&gt;: Directivo&lt;/u&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="act_d" value="&lt;u&gt;: Usuario / Dir.&lt;/u&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="50" y="25" width="28" height="50" as="geometry" />
         </mxCell>
         <mxCell id="ll_d" value="" style="endArrow=none;html=1;strokeColor=#000000;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="64" y="102" as="sourcePoint" /><mxPoint x="64" y="585" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="64" y="102" as="sourcePoint" />
+            <mxPoint x="64" y="755" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-
-        <mxCell id="h_vue" value="&lt;u&gt;vista :&lt;br/&gt;AppLayout (Topbar)&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="h_vue" value="&lt;u&gt;vista :&lt;br/&gt;AppLayout / useWebPush&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="190" y="52" width="160" height="46" as="geometry" />
         </mxCell>
         <mxCell id="ll_vue" value="" style="endArrow=none;html=1;strokeColor=#000000;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="270" y="98" as="sourcePoint" /><mxPoint x="270" y="585" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="98" as="sourcePoint" />
+            <mxPoint x="270" y="755" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-
-        <mxCell id="h_ctrl" value="&lt;u&gt;ctrl :&lt;br/&gt;Auth / NotifController&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="h_ctrl" value="&lt;u&gt;ctrl :&lt;br/&gt;Auth / Notif / PushCtrl&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="395" y="52" width="175" height="46" as="geometry" />
         </mxCell>
         <mxCell id="ll_ctrl" value="" style="endArrow=none;html=1;strokeColor=#000000;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="482" y="98" as="sourcePoint" /><mxPoint x="482" y="585" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="482" y="98" as="sourcePoint" />
+            <mxPoint x="482" y="755" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-
-        <mxCell id="h_tok" value="&lt;u&gt;seg :&lt;br/&gt;Sanctum (Token)&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="h_tok" value="&lt;u&gt;seg :&lt;br/&gt;Sanctum / WebPushSrv&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="620" y="52" width="160" height="46" as="geometry" />
         </mxCell>
         <mxCell id="ll_tok" value="" style="endArrow=none;html=1;strokeColor=#000000;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="700" y="98" as="sourcePoint" /><mxPoint x="700" y="585" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="98" as="sourcePoint" />
+            <mxPoint x="700" y="755" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-
-        <mxCell id="h_bd" value="&lt;u&gt;modelo :&lt;br/&gt;NotificacionPortal&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="h_bd" value="&lt;u&gt;modelo :&lt;br/&gt;NotifPortal / PushSub&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="830" y="52" width="165" height="46" as="geometry" />
         </mxCell>
         <mxCell id="ll_bd" value="" style="endArrow=none;html=1;strokeColor=#000000;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="912" y="98" as="sourcePoint" /><mxPoint x="912" y="585" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="912" y="98" as="sourcePoint" />
+            <mxPoint x="912" y="755" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-
         <mxCell id="a1_d" value="" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="58" y="128" width="12" height="175" as="geometry" />
         </mxCell>
@@ -55,23 +64,36 @@
         <mxCell id="a1_b" value="" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="906" y="176" width="12" height="72" as="geometry" />
         </mxCell>
-
-        <mxCell id="m1" value="abrirCampanaYLeer()" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="70" y="138" as="sourcePoint" /><mxPoint x="264" y="138" as="targetPoint" /></mxGeometry>
+        <mxCell id="m1" value="abrirCampana / borrarLeidas()" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70" y="138" as="sourcePoint" />
+            <mxPoint x="264" y="138" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m2" value="listarYMarcarLeida(id)" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="276" y="166" as="sourcePoint" /><mxPoint x="476" y="166" as="targetPoint" /></mxGeometry>
+        <mxCell id="m2" value="POST /leer | DELETE /leidas" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="276" y="166" as="sourcePoint" />
+            <mxPoint x="476" y="166" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m3" value="filtrarPorUserOCargoActivo()" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="488" y="184" as="sourcePoint" /><mxPoint x="906" y="184" as="targetPoint" /></mxGeometry>
+        <mxCell id="m3" value="filtrarOEliminarLeidas(cargo)" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="488" y="184" as="sourcePoint" />
+            <mxPoint x="906" y="184" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m4" value="alertasDelCargoActivo()" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="906" y="236" as="sourcePoint" /><mxPoint x="488" y="236" as="targetPoint" /></mxGeometry>
+        <mxCell id="m4" value="alertasDelCargoYConfirmacion()" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="906" y="236" as="sourcePoint" />
+            <mxPoint x="488" y="236" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="m5" value="mostrarAlertasYNavegar()" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="264" y="294" as="sourcePoint" /><mxPoint x="70" y="294" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="264" y="294" as="sourcePoint" />
+            <mxPoint x="70" y="294" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-
         <mxCell id="a2_d" value="" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="58" y="335" width="12" height="225" as="geometry" />
         </mxCell>
@@ -87,27 +109,98 @@
         <mxCell id="a2_b" value="" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="906" y="454" width="12" height="44" as="geometry" />
         </mxCell>
-
         <mxCell id="m6" value="activarModoDocente()" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="70" y="345" as="sourcePoint" /><mxPoint x="264" y="345" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70" y="345" as="sourcePoint" />
+            <mxPoint x="264" y="345" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="m7" value="switchRole('docente_afiliado')" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="276" y="374" as="sourcePoint" /><mxPoint x="476" y="374" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="276" y="374" as="sourcePoint" />
+            <mxPoint x="476" y="374" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="m8" value="rotarTokenConAbilityCargo()" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="488" y="394" as="sourcePoint" /><mxPoint x="694" y="394" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="488" y="394" as="sourcePoint" />
+            <mxPoint x="694" y="394" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="m9" value="nuevoToken(docente_afiliado)" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="694" y="420" as="sourcePoint" /><mxPoint x="488" y="420" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="694" y="420" as="sourcePoint" />
+            <mxPoint x="488" y="420" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="m10" value="ocultarNotificacionesDirectivas()" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="488" y="464" as="sourcePoint" /><mxPoint x="906" y="464" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="488" y="464" as="sourcePoint" />
+            <mxPoint x="906" y="464" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="m11" value="alertasSoloPersonales()" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="906" y="490" as="sourcePoint" /><mxPoint x="488" y="490" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="906" y="490" as="sourcePoint" />
+            <mxPoint x="488" y="490" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="m12" value="recargarMenuYRedirigir()" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="264" y="550" as="sourcePoint" /><mxPoint x="70" y="550" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="264" y="550" as="sourcePoint" />
+            <mxPoint x="70" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3_d" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry as="geometry" x="58" y="582" width="12" height="158" />
+        </mxCell>
+        <mxCell id="a3_v" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry as="geometry" x="264" y="582" width="12" height="158" />
+        </mxCell>
+        <mxCell id="a3_c" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry as="geometry" x="476" y="616" width="12" height="108" />
+        </mxCell>
+        <mxCell id="a3_t" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry as="geometry" x="694" y="636" width="12" height="72" />
+        </mxCell>
+        <mxCell id="a3_b" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry as="geometry" x="906" y="656" width="12" height="36" />
+        </mxCell>
+        <mxCell id="m13" edge="1" parent="1" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="activarAlertasPush(sw.js)">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="70" y="598" />
+            <mxPoint as="targetPoint" x="264" y="598" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14" edge="1" parent="1" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="POST /push/subscriptions (VAPID)">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="276" y="622" />
+            <mxPoint as="targetPoint" x="476" y="622" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m15" edge="1" parent="1" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="validarHttpsYUpsert(endpoint)">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="488" y="646" />
+            <mxPoint as="targetPoint" x="694" y="646" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m16" edge="1" parent="1" style="endArrow=open;endFill=0;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="guardarSuscripcion(user_id)">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="706" y="670" />
+            <mxPoint as="targetPoint" x="906" y="670" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m17" edge="1" parent="1" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="suscripcionActiva()">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="906" y="698" />
+            <mxPoint as="targetPoint" x="488" y="698" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m18" edge="1" parent="1" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#000000;fontSize=11;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="alertasPushActivas(201)">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="476" y="724" />
+            <mxPoint as="targetPoint" x="70" y="724" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

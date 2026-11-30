@@ -3,16 +3,17 @@
 use App\Models\Aporte;
 use App\Models\Aviso;
 use App\Models\Documento;
-use App\Models\Docente;
 use App\Models\Egreso;
 use App\Models\MensajeBuzon;
+use App\Models\MesCerrado;
 use App\Models\NotificacionPortal;
-use App\Models\User;
+use App\Models\PushSubscription;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\AuthorizationRouteMatrix;
 use Tests\Support\AuthorizationTestHelper;
 
-dataset('authorization endpoints', \Tests\Support\AuthorizationRouteMatrix::pestDataset());
+dataset('authorization endpoints', AuthorizationRouteMatrix::pestDataset());
 it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del token', function (string $endpoint, array $allowedCargos, int $allowedStatus, string $matrixMethod, string $matrixUri): void {
     expect($matrixMethod)->toBeIn(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
     expect($matrixUri)->toStartWith('api/');
@@ -33,17 +34,13 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
         $foreignNotification = NotificacionPortal::create([
             'user_id' => $target->id, 'titulo' => 'QA ajena', 'mensaje' => 'Prueba', 'leido' => false,
         ]);
-        $aporte = Aporte::create([
-            'docente_id' => $docente->id, 'mes' => array_search($cargo, ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], true) + 1, 'gestion' => 2050,
-            'monto' => 100, 'estado' => 'conciliado', 'fecha_digitacion' => now(),
-        ]);
+        $mesCerradoQa = MesCerrado::firstOrCreate(
+            ['mes' => 12, 'gestion' => 2049],
+            ['total_impreso' => 100, 'total_digitado' => 100, 'cerrado_por' => $actor->id, 'fecha_cierre' => now()]
+        );
         $egreso = Egreso::create([
-            'fecha' => now()->toDateString(), 'concepto' => 'QA', 'monto' => 1,
-            'beneficiario' => 'QA',
-            'comprobante_path' => $endpoint === 'egresos.comprobante'
-                ? '/storage/comprobantes_egresos/qa.pdf'
-                : 'qa.pdf',
-            'comprobante_ejecucion_path' => $endpoint === 'egresos.comprobante-ejecucion'
+            'fecha' => now()->toDateString(), 'concepto' => 'QA', 'justificacion' => 'QA justificacion', 'monto' => 1,
+            'comprobante_ejecucion_path' => ($endpoint === 'egresos.comprobante-ejecucion')
                 ? '/storage/comprobantes_ejecucion_egresos/qa.pdf'
                 : null,
             'estado' => $endpoint === 'egresos.ejecutar' ? 'autorizado' : 'pendiente',
@@ -64,6 +61,21 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'user_id' => $target->id, 'tipo' => 'sugerencia', 'asunto' => 'QA',
             'mensaje' => 'Mensaje de prueba QA', 'estado' => 'pendiente',
         ]);
+        if ($endpoint === 'push.test') {
+            config([
+                'webpush.vapid.subject' => 'mailto:qa@aupfich.test',
+                'webpush.vapid.public_key' => str_repeat('A', 87),
+                'webpush.vapid.private_key' => str_repeat('B', 43),
+            ]);
+            PushSubscription::create([
+                'user_id' => $actor->id,
+                'endpoint' => 'https://fcm.googleapis.com/fcm/send/qa-'.$actor->id,
+                'endpoint_hash' => hash('sha256', 'https://fcm.googleapis.com/fcm/send/qa-'.$actor->id),
+                'public_key' => str_repeat('C', 87),
+                'auth_token' => str_repeat('D', 22),
+                'content_encoding' => 'aes128gcm',
+            ]);
+        }
         $response = match ($endpoint) {
             'auth.me' => $this->getJson('/api/auth/me'),
             'auth.logout' => $this->postJson('/api/auth/logout'),
@@ -73,34 +85,52 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'notificaciones.marcar-propia' => $this->postJson("/api/notificaciones/{$ownNotification->id}/leer"),
             'notificaciones.marcar-ajena' => $this->postJson("/api/notificaciones/{$foreignNotification->id}/leer"),
             'notificaciones.marcar-todas' => $this->postJson('/api/notificaciones/leer-todas'),
+            'notificaciones.eliminar-leidas' => $this->deleteJson('/api/notificaciones/leidas'),
+            'push.config' => $this->getJson('/api/push/config'),
+            'push.store' => $this->postJson('/api/push/subscriptions', [
+                'endpoint' => 'https://fcm.googleapis.com/fcm/send/qa-store-'.$actor->id,
+                'keys' => [
+                    'p256dh' => str_repeat('C', 87),
+                    'auth' => str_repeat('D', 22),
+                ],
+                'content_encoding' => 'aes128gcm',
+                'dispositivo_tipo' => 'desktop',
+                'dispositivo_nombre' => 'Chrome en Windows',
+            ]),
+            'push.destroy' => $this->deleteJson('/api/push/subscriptions', [
+                'endpoint' => 'https://fcm.googleapis.com/fcm/send/qa-delete-'.$actor->id,
+            ]),
+            'push.test' => $this->postJson('/api/push/test'),
             'usuarios.listar' => $this->getJson('/api/usuarios'),
             'usuarios.crear' => $this->postJson('/api/usuarios', ['name' => 'Cuenta QA', 'email' => uniqid().'@example.test', 'ci' => uniqid(), 'cargo' => 'secretario_hacienda', 'codigo_acceso' => 'QA-'.strtoupper(substr(uniqid(), -8))]),
             'usuarios.cambiar-cargo' => $this->putJson("/api/usuarios/{$target->id}/cargo", ['cargo' => 'secretario_hacienda']),
             'usuarios.activar-desactivar' => $this->postJson("/api/usuarios/{$target->id}/toggle-activo"),
             'docentes.buscar' => $this->getJson('/api/docentes/search?q=QA'),
             'docentes.listar' => $this->getJson('/api/docentes'),
-            'docentes.registrar' => $this->postJson('/api/docentes', ['nombres' => 'QA', 'apellidos' => 'Docente', 'ci' => uniqid(), 'codigo_docente' => str_pad((string) random_int(0, 99999), 5, '0', STR_PAD_LEFT), 'carrera' => 'QA', 'celular' => '70000000', 'direccion' => 'QA', 'email' => uniqid().'@example.test']),
+            'docentes.registrar' => $this->postJson('/api/docentes', ['nombres' => 'QA', 'apellidos' => 'Docente', 'ci' => uniqid(), 'codigo_docente' => str_pad((string) random_int(100, 9999), 4, '0', STR_PAD_LEFT), 'carrera' => 'QA', 'celular' => '70000000', 'direccion' => 'QA', 'email' => uniqid().'@example.test']),
+            'docentes.actualizar' => $this->putJson("/api/docentes/{$docente->id}", ['nombres' => 'QA Mod', 'apellidos' => 'Docente Mod', 'ci' => $docente->ci, 'codigo_docente' => $docente->codigo_docente, 'carrera' => 'QA Mod', 'celular' => '71111111', 'direccion' => 'QA Calle 1', 'email' => $docente->email]),
             'docentes.cambiar-estado' => $this->postJson("/api/docentes/{$docente->id}/cambiar-estado", ['nuevo_estado' => 'inactivo']),
             'docentes.historial' => $this->getJson("/api/docentes/{$docente->id}/historial-estados"),
             'aportes.estado-mes' => $this->getJson('/api/finanzas/estado-mes'),
-            'aportes.listar-mes' => $this->getJson('/api/finanzas/aportes-mes'),
-            'aportes.crear' => $this->postJson('/api/finanzas/aportes', ['docente_id' => $docente->id, 'mes' => 1, 'gestion' => 2049]),
-            'aportes.eliminar' => $this->deleteJson("/api/finanzas/aportes/{$aporte->id}"),
-            'aportes.cerrar-mes' => $this->postJson('/api/finanzas/cerrar-mes', ['mes' => 12, 'gestion' => 2049, 'total_impreso' => 0]),
-            'aportes.propios' => $this->getJson('/api/finanzas/mis-aportes'),
+            'finanzas.cierres' => $this->getJson('/api/finanzas/cierres'),
+            'finanzas.aporte-docente' => $this->postJson('/api/finanzas/aporte-docente', ['mes' => 12, 'gestion' => 2049, 'monto_docentes' => 100]),
+            'aportes.cerrar-mes' => $this->postJson('/api/finanzas/cerrar-mes', ['mes' => 11, 'gestion' => 2049, 'monto_docentes' => 100, 'total_impreso' => 100]),
+            'finanzas.aporte-federacion' => $this->postJson('/api/finanzas/aporte-federacion', ['mes' => 12, 'gestion' => 2049, 'monto_federacion' => 50]),
+            'finanzas.transparencia-mensual' => $this->getJson('/api/finanzas/transparencia-mensual?mes=12&gestion=2049'),
             'egresos.saldo' => $this->getJson('/api/finanzas/saldo'),
             'egresos.listar' => $this->getJson('/api/finanzas/egresos'),
-            'egresos.crear' => $this->post('/api/finanzas/egresos', ['fecha' => now()->toDateString(), 'concepto' => 'QA', 'monto' => 1, 'beneficiario' => 'QA', 'comprobante' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf')]),
+            'egresos.crear' => $this->post('/api/finanzas/egresos', ['fecha' => now()->toDateString(), 'concepto' => 'QA', 'justificacion' => 'QA justificacion', 'monto' => 1]),
             'egresos.autorizar' => $this->postJson("/api/finanzas/egresos/{$egreso->id}/autorizar"),
             'egresos.rechazar' => $this->postJson("/api/finanzas/egresos/{$egreso->id}/rechazar", ['motivo_rechazo' => 'Motivo QA']),
-            'egresos.comprobante' => $this->get("/api/finanzas/egresos/{$egreso->id}/comprobante"),
             'egresos.ejecutar' => $this->post("/api/finanzas/egresos/{$egreso->id}/ejecutar", [
                 'monto_real' => 1,
                 'comprobante_ejecucion' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf'),
             ]),
             'egresos.comprobante-ejecucion' => $this->get("/api/finanzas/egresos/{$egreso->id}/comprobante-ejecucion"),
             'documentos.listar' => $this->getJson('/api/documentos'),
-            'documentos.crear-acta', 'documentos.crear-balance', 'documentos.crear-resolucion' => $this->post('/api/documentos', ['titulo' => 'QA', 'tipo' => match ($endpoint) { 'documentos.crear-acta' => 'acta', 'documentos.crear-balance' => 'balance', default => 'resolucion' }, 'fecha' => now()->toDateString(), 'gestion' => 2050, 'archivo' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf')]),
+            'documentos.crear-acta', 'documentos.crear-balance', 'documentos.crear-resolucion', 'documentos.crear-otro' => $this->post('/api/documentos', ['titulo' => 'QA', 'tipo' => match ($endpoint) {
+                'documentos.crear-acta' => 'acta', 'documentos.crear-balance' => 'balance', 'documentos.crear-otro' => 'otro', default => 'resolucion'
+            }, 'fecha' => now()->toDateString(), 'gestion' => 2050, 'archivo' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf')]),
             'documentos.reservado' => $this->postJson("/api/documentos/{$documento->id}/toggle-reservado", ['es_reservado' => true, 'cargos_habilitados' => ['secretario_general']]),
             'documentos.archivo' => $this->get("/api/documentos/{$documento->id}/archivo"),
             'avisos.listar' => $this->getJson('/api/avisos'),

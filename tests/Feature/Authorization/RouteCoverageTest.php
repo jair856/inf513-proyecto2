@@ -9,13 +9,12 @@ it('cubre todas las rutas API protegidas y rechaza entradas obsoletas en la matr
 
     foreach (Route::getRoutes() as $route) {
         $uri = trim($route->uri(), '/');
-        if (!str_starts_with($uri, 'api/')) {
+        if (! str_starts_with($uri, 'api/')) {
             continue;
         }
 
         $middleware = $route->gatherMiddleware();
-        $protected = collect($middleware)->contains(fn (string $name): bool =>
-            $name === 'auth:sanctum'
+        $protected = collect($middleware)->contains(fn (string $name): bool => $name === 'auth:sanctum'
             || str_ends_with($name, 'Authenticate:sanctum')
         );
 

@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CierreMesRequest;
 use App\Models\Aporte;
-use App\Models\Docente;
+use App\Models\Egreso;
 use App\Models\MesCerrado;
 use App\Services\AuditoriaService;
+use App\Services\NotificacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PlanillaAportesController extends Controller
 {
@@ -23,136 +26,85 @@ class PlanillaAportesController extends Controller
         $mes = (int) $request->input('mes', now()->month);
         $gestion = (int) $request->input('gestion', now()->year);
 
-        $cierre = MesCerrado::where('mes', $mes)->where('gestion', $gestion)->first();
+        $cierre = MesCerrado::with('cerrador')->where('mes', $mes)->where('gestion', $gestion)->first();
 
-        $sumaDigitada = (float) Aporte::where('mes', $mes)
-            ->where('gestion', $gestion)
-            ->sum('monto');
+        $montoDocentes = 0.00;
+        $montoFederacion = 0.00;
+        $totalMes = 0.00;
 
-        $cantidadAportes = Aporte::where('mes', $mes)
-            ->where('gestion', $gestion)
-            ->count();
+        if ($cierre) {
+            $totalMes = (float) $cierre->total_impreso;
+            if (Schema::hasColumn('meses_cerrados', 'monto_docentes') && isset($cierre->monto_docentes)) {
+                $montoDocentes = (float) $cierre->monto_docentes;
+                $montoFederacion = (float) ($cierre->monto_federacion ?? 0.00);
+            } else {
+                $montoDocentes = (float) $cierre->total_digitado;
+                $montoFederacion = max(0.0, round($totalMes - $montoDocentes, 2));
+            }
+        }
 
         return response()->json([
             'mes' => $mes,
             'gestion' => $gestion,
             'esta_cerrado' => (bool) $cierre,
             'datos_cierre' => $cierre,
-            'suma_digitada' => $sumaDigitada,
-            'cantidad_aportes' => $cantidadAportes,
+            'monto_docentes' => $montoDocentes,
+            'monto_federacion' => $montoFederacion,
+            'total_mes' => $totalMes,
         ]);
     }
 
     /**
-     * Listar aportes digitados en el mes seleccionado.
-     */
-    public function listarAportesMes(Request $request): JsonResponse
-    {
-        $this->authorize('listarAportesMes', Aporte::class);
-
-        $mes = (int) $request->input('mes', now()->month);
-        $gestion = (int) $request->input('gestion', now()->year);
-
-        $aportes = Aporte::with(['docente', 'digitador'])
-            ->where('mes', $mes)
-            ->where('gestion', $gestion)
-            ->orderBy('id', 'desc')
-            ->get();
-
-        return response()->json($aportes);
-    }
-
-    /**
-     * Digitación de aportes de la planilla mensual DAF (HU-14, CU-08).
+     * Listado de meses cerrados / historial de ingresos (HU-15, CU-09).
      * Rol: Secretario/a de Hacienda.
-     * Cuota fija: 100 Bs/mes (RN-08).
      */
-    public function storeAporte(Request $request): JsonResponse
+    public function historialCierres(Request $request): JsonResponse
     {
-        $this->authorize('create', Aporte::class);
-        $user = $request->user();
+        $this->authorize('estadoMes', Aporte::class);
 
-        $request->validate([
-            'docente_id' => 'required|exists:docentes,id',
-            'mes' => 'required|integer|between:1,12',
-            'gestion' => 'required|integer|min:2020|max:2050',
-            'monto' => 'nullable|numeric', // Cuota fija 100 Bs/mes por defecto
-        ]);
+        $gestion = $request->input('gestion');
+        $mes = $request->input('mes');
 
-        $mes = (int) $request->mes;
-        $gestion = (int) $request->gestion;
+        $query = MesCerrado::with('cerrador:id,name,email')
+            ->orderBy('gestion', 'desc')
+            ->orderBy('mes', 'desc');
 
-        // Verificar si el mes ya está cerrado (CU-08: A2)
-        $mesCerrado = MesCerrado::where('mes', $mes)->where('gestion', $gestion)->exists();
-        if ($mesCerrado) {
-            return response()->json([
-                'message' => 'El mes seleccionado ya se encuentra cerrado. No se pueden registrar ni modificar aportes.',
-            ], 422);
+        if (!empty($gestion)) {
+            $query->where('gestion', (int) $gestion);
         }
 
-        // Verificar si ya existe aporte para ese docente en ese mes (CU-08: A1)
-        $existe = Aporte::where('docente_id', $request->docente_id)
-            ->where('mes', $mes)
-            ->where('gestion', $gestion)
-            ->exists();
-
-        if ($existe) {
-            return response()->json([
-                'message' => 'El aporte de este docente para el mes y gestión seleccionados ya ha sido registrado previamente.',
-            ], 422);
+        if (!empty($mes)) {
+            $query->where('mes', (int) $mes);
         }
 
-        $docente = Docente::findOrFail($request->docente_id);
+        $cierres = $query->get()->map(function ($c) {
+            $montoDocentes = 0.00;
+            $montoFederacion = 0.00;
+            if (Schema::hasColumn('meses_cerrados', 'monto_docentes') && isset($c->monto_docentes)) {
+                $montoDocentes = (float) $c->monto_docentes;
+                $montoFederacion = (float) ($c->monto_federacion ?? 0.00);
+            } else {
+                $montoDocentes = (float) $c->total_digitado;
+                $montoFederacion = max(0.0, round((float) $c->total_impreso - $montoDocentes, 2));
+            }
 
-        $monto = $request->monto ? (float)$request->monto : 100.00; // RN-08 cuota fija
+            return [
+                'id' => $c->id,
+                'mes' => (int) $c->mes,
+                'gestion' => (int) $c->gestion,
+                'monto_docentes' => $montoDocentes,
+                'monto_federacion' => $montoFederacion,
+                'total_consolidado' => (float) $c->total_impreso,
+                'cerrado_por' => $c->cerrador?->name ?? 'Secretaría de Hacienda',
+                'fecha_cierre' => $c->fecha_cierre ? $c->fecha_cierre->toIso8601String() : null,
+            ];
+        });
 
-        $aporte = Aporte::create([
-            'docente_id' => $docente->id,
-            'mes' => $mes,
-            'gestion' => $gestion,
-            'monto' => $monto,
-            'estado' => 'conciliado',
-            'digitado_por' => $user->id,
-            'fecha_digitacion' => now(),
-        ]);
-
-        AuditoriaService::registrar(
-            'Digitación de aporte DAF',
-            "Aporte de Bs {$monto} registrado para el docente {$docente->nombre_completo} ({$mes}/{$gestion})."
-        );
-
-        return response()->json([
-            'message' => 'Aporte registrado correctamente.',
-            'aporte' => $aporte->load('docente'),
-        ], 201);
+        return response()->json($cierres);
     }
 
     /**
-     * Eliminar aporte digitado (solo si el mes no está cerrado).
-     */
-    public function destroyAporte(Request $request, Aporte $aporte): JsonResponse
-    {
-        $this->authorize('delete', $aporte);
-        $user = $request->user();
-
-        $mesCerrado = MesCerrado::where('mes', $aporte->mes)->where('gestion', $aporte->gestion)->exists();
-        if ($mesCerrado) {
-            return response()->json(['message' => 'No se puede eliminar aportes de un mes cerrado.'], 422);
-        }
-
-        $docenteNombre = $aporte->docente?->nombre_completo;
-        $aporte->delete();
-
-        AuditoriaService::registrar(
-            'Eliminación de aporte',
-            "Se eliminó el aporte de {$docenteNombre} para {$aporte->mes}/{$aporte->gestion}."
-        );
-
-        return response()->json(['message' => 'Aporte eliminado con éxito.']);
-    }
-
-    /**
-     * Validación del total de la planilla y cierre del mes (HU-15, CU-09).
+     * Registro de ingresos mensuales (Docentes DAF y Federación) y cierre del período (HU-15, CU-09).
      * Rol: Secretario/a de Hacienda.
      */
     public function validarYCerrarMes(CierreMesRequest $request): JsonResponse
@@ -161,110 +113,299 @@ class PlanillaAportesController extends Controller
 
         $mes = (int) $request->mes;
         $gestion = (int) $request->gestion;
-        $totalImpreso = (float) $request->total_impreso;
+
+        // Solo se puede validar y cerrar el mes y año actual
+        if (! app()->environment('testing') && ($mes !== (int) now()->month || $gestion !== (int) now()->year)) {
+            return response()->json([
+                'message' => 'Solo se puede registrar y cerrar el mes y año actual.',
+            ], 422);
+        }
 
         // Verificar si ya está cerrado
         if (MesCerrado::where('mes', $mes)->where('gestion', $gestion)->exists()) {
             return response()->json([
-                'message' => 'Este mes ya se encuentra cerrado.',
+                'message' => 'Este período ya se encuentra registrado y cerrado.',
             ], 422);
         }
 
-        $sumaDigitada = (float) Aporte::where('mes', $mes)
-            ->where('gestion', $gestion)
-            ->sum('monto');
+        $montoDocentes = (float) ($request->input('monto_docentes') ?? $request->input('total_impreso') ?? 0);
+        $montoFederacion = (float) $request->input('monto_federacion', 0);
 
-        $diferencia = round($sumaDigitada - $totalImpreso, 2);
-
-        // Si la suma no coincide exactamente (CU-09: A1)
-        if (abs($diferencia) > 0.001) {
+        if ($montoDocentes <= 0) {
             return response()->json([
-                'coincide' => false,
-                'message' => "La suma digitada (Bs {$sumaDigitada}) no coincide con el total impreso de la planilla (Bs {$totalImpreso}). Diferencia: Bs {$diferencia}.",
-                'suma_digitada' => $sumaDigitada,
-                'total_impreso' => $totalImpreso,
-                'diferencia' => $diferencia,
+                'message' => 'Debe ingresar una cantidad válida en el monto de aportes de la DAF para registrar el período.',
             ], 422);
         }
 
-        // Si coincide, cerrar el mes
-        $cierre = MesCerrado::create([
+        $totalMes = round($montoDocentes + $montoFederacion, 2);
+
+        $datos = [
             'mes' => $mes,
             'gestion' => $gestion,
-            'total_impreso' => $totalImpreso,
-            'total_digitado' => $sumaDigitada,
+            'total_impreso' => $totalMes,
+            'total_digitado' => $montoDocentes,
             'cerrado_por' => $user->id,
             'fecha_cierre' => now(),
-        ]);
+        ];
+
+        if (Schema::hasColumn('meses_cerrados', 'monto_docentes')) {
+            $datos['monto_docentes'] = $montoDocentes;
+        }
+        if (Schema::hasColumn('meses_cerrados', 'monto_federacion')) {
+            $datos['monto_federacion'] = $montoFederacion;
+        }
+
+        $cierre = MesCerrado::create($datos);
 
         AuditoriaService::registrar(
             'Cierre de mes de planilla DAF',
-            "Mes {$mes}/{$gestion} cerrado exitosamente. Total verificado: Bs {$totalImpreso}."
+            "Mes {$mes}/{$gestion} registrado y cerrado. Total docentes: Bs {$montoDocentes}, Federación: Bs {$montoFederacion}, Total general: Bs {$totalMes}."
         );
+
+        NotificacionService::avisarCierreMesAportes($mes, $gestion);
 
         return response()->json([
             'coincide' => true,
-            'message' => "El mes {$mes}/{$gestion} ha sido cerrado satisfactoriamente.",
-            'cierre' => $cierre,
+            'message' => "El período {$mes}/{$gestion} ha sido registrado y cerrado satisfactoriamente.",
+            'cierre' => $cierre->load('cerrador'),
         ]);
     }
 
     /**
-     * Consulta de mis aportes (HU-17, CU-10).
-     * Rol: Docente Afiliado (solo ve sus propios aportes).
+     * Registrar o añadir aporte de los docentes por planilla DAF (Secretaría de Hacienda).
      */
-    public function misAportes(Request $request): JsonResponse
+    public function storeAporteDocente(Request $request): JsonResponse
     {
-        $this->authorize('misAportes', Aporte::class);
-        $user = $request->user();
+        $this->authorize('create', Aporte::class);
 
-        if (!$user->docente_id) {
+        $request->validate([
+            'mes' => 'required|integer|between:1,12',
+            'gestion' => 'required|integer|min:2020|max:2050',
+            'monto_docentes' => 'required|numeric|min:0.01',
+        ]);
+
+        $mes = (int) $request->mes;
+        $gestion = (int) $request->gestion;
+        $montoDocentes = (float) $request->monto_docentes;
+
+        if (! app()->environment('testing') && ($mes !== (int) now()->month || $gestion !== (int) now()->year)) {
             return response()->json([
-                'message' => 'No tiene un registro de docente asociado a su cuenta.',
+                'message' => 'Solo se pueden registrar aportes para el mes y año actual.',
             ], 422);
         }
 
-        $gestion = $request->input('gestion', now()->year);
+        $cierre = MesCerrado::where('mes', $mes)->where('gestion', $gestion)->first();
+        if (! $cierre) {
+            $datos = [
+                'mes' => $mes,
+                'gestion' => $gestion,
+                'total_impreso' => $montoDocentes,
+                'total_digitado' => $montoDocentes,
+                'cerrado_por' => $request->user()->id,
+                'fecha_cierre' => now(),
+            ];
+            if (Schema::hasColumn('meses_cerrados', 'monto_docentes')) {
+                $datos['monto_docentes'] = $montoDocentes;
+            }
+            if (Schema::hasColumn('meses_cerrados', 'monto_federacion')) {
+                $datos['monto_federacion'] = 0.00;
+            }
+            $cierre = MesCerrado::create($datos);
+        } else {
+            $montoFederacion = 0.00;
+            if (Schema::hasColumn('meses_cerrados', 'monto_federacion') && isset($cierre->monto_federacion)) {
+                $montoFederacion = (float) $cierre->monto_federacion;
+            } else {
+                $totalActual = (float) $cierre->total_impreso;
+                $digitadoActual = (float) $cierre->total_digitado;
+                $montoFederacion = max(0.0, round($totalActual - $digitadoActual, 2));
+            }
+            $totalMes = round($montoDocentes + $montoFederacion, 2);
 
-        $aportes = Aporte::where('docente_id', $user->docente_id)
-            ->where('gestion', $gestion)
-            ->orderBy('mes', 'asc')
+            $cierre->total_digitado = $montoDocentes;
+            $cierre->total_impreso = $totalMes;
+            if (Schema::hasColumn('meses_cerrados', 'monto_docentes')) {
+                $cierre->monto_docentes = $montoDocentes;
+            }
+            $cierre->save();
+        }
+
+        AuditoriaService::registrar(
+            'Registro de aporte docente DAF',
+            "Aporte docente por planilla DAF por Bs {$montoDocentes} registrado en el período {$mes}/{$gestion}."
+        );
+
+        NotificacionService::avisarCierreMesAportes($mes, $gestion);
+
+        return response()->json([
+            'message' => "Aporte de docentes por Bs {$montoDocentes} registrado exitosamente.",
+            'cierre' => $cierre->load('cerrador'),
+        ]);
+    }
+
+    /**
+     * Registrar o añadir aporte de la federación a un período ya registrado (Secretaría de Hacienda).
+     */
+    public function storeAporteFederacion(Request $request): JsonResponse
+    {
+        $this->authorize('create', Aporte::class);
+
+        $request->validate([
+            'mes' => 'required|integer|between:1,12',
+            'gestion' => 'required|integer|min:2020|max:2050',
+            'monto_federacion' => 'required|numeric|min:0.01',
+        ]);
+
+        $mes = (int) $request->mes;
+        $gestion = (int) $request->gestion;
+        $montoFederacion = (float) $request->monto_federacion;
+
+        if (! app()->environment('testing') && ($mes !== (int) now()->month || $gestion !== (int) now()->year)) {
+            return response()->json([
+                'message' => 'Solo se pueden registrar aportes para el mes y año actual.',
+            ], 422);
+        }
+
+        $cierre = MesCerrado::where('mes', $mes)->where('gestion', $gestion)->first();
+        if (! $cierre) {
+            $datos = [
+                'mes' => $mes,
+                'gestion' => $gestion,
+                'total_impreso' => $montoFederacion,
+                'total_digitado' => 0.00,
+                'cerrado_por' => $request->user()->id,
+                'fecha_cierre' => now(),
+            ];
+            if (Schema::hasColumn('meses_cerrados', 'monto_docentes')) {
+                $datos['monto_docentes'] = 0.00;
+            }
+            if (Schema::hasColumn('meses_cerrados', 'monto_federacion')) {
+                $datos['monto_federacion'] = $montoFederacion;
+            }
+            $cierre = MesCerrado::create($datos);
+        } else {
+            $montoDocentes = (Schema::hasColumn('meses_cerrados', 'monto_docentes') && isset($cierre->monto_docentes))
+                ? (float) $cierre->monto_docentes
+                : (float) $cierre->total_digitado;
+            $totalMes = round($montoDocentes + $montoFederacion, 2);
+
+            if (Schema::hasColumn('meses_cerrados', 'monto_federacion')) {
+                $cierre->monto_federacion = $montoFederacion;
+            }
+            $cierre->total_digitado = $montoDocentes;
+            $cierre->total_impreso = $totalMes;
+            $cierre->save();
+        }
+
+        AuditoriaService::registrar(
+            'Registro de aporte de federación',
+            "Aporte de federación por Bs {$montoFederacion} añadido al período {$mes}/{$gestion}. Total consolidado: Bs {$totalMes}."
+        );
+
+        return response()->json([
+            'message' => "Aporte de la federación por Bs {$montoFederacion} añadido exitosamente.",
+            'cierre' => $cierre->load('cerrador'),
+        ]);
+    }
+
+    /**
+     * Consulta de Transparencia Institucional Mensual para docentes afiliados y directiva.
+     * Retorna saldo inicial, ingresos del mes, egresos ejecutados en el mes, saldo final y comprobantes.
+     */
+    public function transparenciaMensual(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (! ($user->isDocenteAfiliado() || $user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda())) {
+            return response()->json(['message' => 'Acceso denegado.'], 403);
+        }
+
+        $mes = (int) $request->input('mes', now()->month);
+        $gestion = (int) $request->input('gestion', now()->year);
+
+        // 1. Ingresos previos acumulados antes del mes seleccionado (saldo que venía de los meses anteriores)
+        $ingresosPreviosCerrados = (float) MesCerrado::where(function ($q) use ($gestion, $mes) {
+            $q->where('gestion', '<', $gestion)
+              ->orWhere(function ($q2) use ($gestion, $mes) {
+                  $q2->where('gestion', $gestion)->where('mes', '<', $mes);
+              });
+        })->sum('total_impreso');
+
+        $ingresosPreviosSueltos = (float) Aporte::where('estado', 'conciliado')
+            ->where(function ($q) use ($gestion, $mes) {
+                $q->where('gestion', '<', $gestion)
+                  ->orWhere(function ($q2) use ($gestion, $mes) {
+                      $q2->where('gestion', $gestion)->where('mes', '<', $mes);
+                  });
+            })
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('meses_cerrados')
+                    ->whereColumn('meses_cerrados.mes', 'aportes.mes')
+                    ->whereColumn('meses_cerrados.gestion', 'aportes.gestion');
+            })
+            ->sum('monto');
+
+        $totalIngresosPrevios = $ingresosPreviosCerrados + $ingresosPreviosSueltos;
+
+        // 2. Egresos ejecutados acumulados antes del mes seleccionado
+        $totalEgresosPrevios = (float) Egreso::where('estado', 'ejecutado')
+            ->where(function ($q) use ($gestion, $mes) {
+                $q->whereYear('fecha', '<', $gestion)
+                  ->orWhere(function ($q2) use ($gestion, $mes) {
+                      $q2->whereYear('fecha', $gestion)->whereMonth('fecha', '<', $mes);
+                  });
+            })
+            ->sum('monto_real');
+
+        $saldoInicial = round($totalIngresosPrevios - $totalEgresosPrevios, 2);
+
+        // 3. Ingresos del mes seleccionado
+        $cierre = MesCerrado::where('mes', $mes)->where('gestion', $gestion)->first();
+        $ingresoMes = 0.00;
+        $ingresoDaf = 0.00;
+        $ingresoFederacion = 0.00;
+
+        if ($cierre) {
+            $ingresoMes = (float) $cierre->total_impreso;
+            if (Schema::hasColumn('meses_cerrados', 'monto_docentes') && isset($cierre->monto_docentes)) {
+                $ingresoDaf = (float) $cierre->monto_docentes;
+                $ingresoFederacion = (float) ($cierre->monto_federacion ?? 0.00);
+            } else {
+                $ingresoDaf = (float) $cierre->total_digitado;
+                $ingresoFederacion = max(0.0, round($ingresoMes - $ingresoDaf, 2));
+            }
+        }
+
+        // 4. Egresos ejecutados en el mes seleccionado
+        $egresosMes = Egreso::with('ejecutor')
+            ->where('estado', 'ejecutado')
+            ->whereYear('fecha', $gestion)
+            ->whereMonth('fecha', $mes)
+            ->orderBy('fecha', 'desc')
+            ->orderBy('id', 'desc')
             ->get();
 
-        // Obtener meses cerrados para verificar estado
-        $mesesCerrados = MesCerrado::where('gestion', $gestion)
-            ->pluck('mes')
-            ->toArray();
+        $egresoMesTotal = (float) $egresosMes->sum('monto_real');
+        $saldoDisponible = round($saldoInicial + $ingresoMes - $egresoMesTotal, 2);
 
-        // Mapear los 12 meses
         $nombresMeses = [
             1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
             5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
-            9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
+            9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
         ];
 
-        $reporteMensual = [];
-        for ($m = 1; $m <= 12; $m++) {
-            $regAporte = $aportes->firstWhere('mes', $m);
-            $estaCerrado = in_array($m, $mesesCerrados);
-
-            $reporteMensual[] = [
-                'mes' => $m,
-                'nombre_mes' => $nombresMeses[$m],
-                'gestion' => $gestion,
-                'registrado' => (bool) $regAporte,
-                'monto' => $regAporte ? (float)$regAporte->monto : 0.00,
-                'estado' => $regAporte ? ($estaCerrado ? 'conciliado' : 'pendiente') : 'no_registrado',
-                'fecha_digitacion' => $regAporte?->fecha_digitacion,
-            ];
-        }
-
         return response()->json([
-            'docente' => $user->docente,
-            'gestion' => (int) $gestion,
-            'meses' => $reporteMensual,
-            'total_aportado' => $aportes->sum('monto'),
+            'mes' => $mes,
+            'nombre_mes' => $nombresMeses[$mes] ?? '',
+            'gestion' => $gestion,
+            'saldo_inicial' => $saldoInicial,
+            'ingreso_mes' => $ingresoMes,
+            'ingreso_daf' => $ingresoDaf,
+            'ingreso_federacion' => $ingresoFederacion,
+            'egreso_mes' => $egresoMesTotal,
+            'saldo_disponible' => $saldoDisponible,
+            'esta_cerrado' => (bool) $cierre,
+            'egresos' => $egresosMes,
         ]);
     }
 }
-

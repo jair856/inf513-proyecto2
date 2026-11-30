@@ -1,35 +1,35 @@
 <mxfile host="Electron" agent="Antigravity">
   <diagram id="diag_02-padron-de-afiliados" name="02-padron-de-afiliados">
-    <mxGraphModel dx="1000" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="660" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="1000" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="760" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="frame_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
-          <mxGeometry height="620" width="900" x="20" y="20" as="geometry" />
+          <mxGeometry height="720" width="900" x="20" y="20" as="geometry" />
         </mxCell>
         <mxCell id="boundary_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=16;fontFamily=Helvetica;strokeWidth=1.5;" value="Sistema AUPFICH - 02. Padrón de Afiliados" vertex="1">
-          <mxGeometry height="570" width="540" x="330" y="45" as="geometry" />
+          <mxGeometry height="670" width="540" x="330" y="45" as="geometry" />
         </mxCell>
         <mxCell id="actor_sg" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Secretario/a&lt;br/&gt;General" vertex="1">
-          <mxGeometry height="70" width="36" x="140" y="130" as="geometry" />
+          <mxGeometry height="70" width="36" x="140" y="155" as="geometry" />
         </mxCell>
         <mxCell id="actor_pres" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Presidente" vertex="1">
-          <mxGeometry height="70" width="36" x="140" y="340" as="geometry" />
+          <mxGeometry height="70" width="36" x="140" y="420" as="geometry" />
         </mxCell>
         <mxCell id="actor_hac" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Secretario/a&lt;br/&gt;de Hacienda" vertex="1">
-          <mxGeometry height="70" width="36" x="140" y="490" as="geometry" />
+          <mxGeometry height="70" width="36" x="140" y="550" as="geometry" />
         </mxCell>
-        <mxCell id="uc_7" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-07 Registrar docente afiliado&#xa;(crea cuenta docente con CI inicial)" vertex="1">
-          <mxGeometry height="76" width="350" x="425" y="100" as="geometry" />
+        <mxCell id="uc_7" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-07 Registrar docente afiliado&#10;(código 3-4 díg.; crea cuenta si tiene CI)" vertex="1">
+          <mxGeometry height="74" width="350" x="425" y="85" as="geometry" />
         </mxCell>
-        <mxCell id="uc_8" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-08 Cambiar estado de afiliación&#xa;(registra historial y revoca tokens)" vertex="1">
-          <mxGeometry height="76" width="350" x="425" y="220" as="geometry" />
+        <mxCell id="uc_8" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-08 Cambiar estado de afiliación&#10;(historial, revocar tokens y Web Push)" vertex="1">
+          <mxGeometry height="74" width="350" x="425" y="292" as="geometry" />
         </mxCell>
-        <mxCell id="uc_9" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-09 Buscar y listar docentes&#xa;(por nombre, CI o código)" vertex="1">
-          <mxGeometry height="74" width="350" x="425" y="490" as="geometry" />
+        <mxCell id="uc_9" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-09 Buscar y listar docentes&#10;(por nombre, CI o código 3-4 dígitos)" vertex="1">
+          <mxGeometry height="74" width="350" x="425" y="545" as="geometry" />
         </mxCell>
-        <mxCell id="uc_10" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-10 Consultar historial de estados&#xa;de afiliación del docente" vertex="1">
-          <mxGeometry height="76" width="350" x="425" y="340" as="geometry" />
+        <mxCell id="uc_10" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-10 Consultar historial de estados&#10;de afiliación del docente" vertex="1">
+          <mxGeometry height="74" width="350" x="425" y="412" as="geometry" />
         </mxCell>
         <mxCell id="assoc_sg_7" edge="1" parent="1" source="actor_sg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_7" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -43,8 +43,8 @@
         <mxCell id="assoc_sg_9" edge="1" parent="1" source="actor_sg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="uc_9" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="275" y="250" />
-              <mxPoint x="275" y="470" />
+              <mxPoint x="275" y="240" />
+              <mxPoint x="275" y="550" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -60,10 +60,16 @@
         <mxCell id="include_8_9" edge="1" parent="1" source="uc_8" style="dashed=1;endArrow=open;endFill=0;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.2;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uc_9" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="835" y="258" />
-              <mxPoint x="835" y="527" />
+              <mxPoint x="830" y="329" />
+              <mxPoint x="830" y="582" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="uc_32" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-32 Editar datos de docente afiliado&#10;(sincroniza usuario, tokens y Web Push)" vertex="1">
+          <mxGeometry as="geometry" height="74" width="350" x="425" y="188" />
+        </mxCell>
+        <mxCell id="assoc_sg_32" edge="1" parent="1" source="actor_sg" target="uc_32" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>
     </mxGraphModel>

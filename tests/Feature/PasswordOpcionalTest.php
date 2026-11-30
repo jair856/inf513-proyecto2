@@ -10,7 +10,7 @@ it('Secretaría General registra un docente y la cuenta creada tiene must_change
         'nombres' => 'Ana',
         'apellidos' => 'Perez',
         'ci' => '9000001',
-        'codigo_docente' => '90001',
+        'codigo_docente' => '9001',
         'carrera' => 'Arquitectura',
         'celular' => '70000001',
         'direccion' => 'Av. Siempre Viva',

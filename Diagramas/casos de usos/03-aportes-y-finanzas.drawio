@@ -22,28 +22,28 @@
         <mxCell id="actor_doc" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;fontStyle=1;" value="Docente Afiliado" vertex="1">
           <mxGeometry height="70" width="36" x="1065" y="340" as="geometry" />
         </mxCell>
-        <mxCell id="uc_11" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-11 Digitar aportes mensuales DAF&#xa;(cuota fija Bs 100/mes)" vertex="1">
+        <mxCell id="uc_11" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-11 Digitar aportes mensuales DAF&#10;(cuota Bs 100/mes; nace pendiente + push)" vertex="1">
           <mxGeometry height="74" width="315" x="300" y="95" as="geometry" />
         </mxCell>
-        <mxCell id="uc_12" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-12 Eliminar aporte digitado&#xa;(solo en mes abierto)" vertex="1">
+        <mxCell id="uc_12" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-12 Eliminar aporte pendiente&#10;(solo en mes abierto)" vertex="1">
           <mxGeometry height="70" width="330" x="300" y="185" as="geometry" />
         </mxCell>
-        <mxCell id="uc_13" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-13 Validar total impreso y cerrar mes" vertex="1">
+        <mxCell id="uc_13" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-13 Validar cuadre, conciliar aportes&#10;y cerrar mes DAF (notifica docentes)" vertex="1">
           <mxGeometry height="68" width="330" x="300" y="270" as="geometry" />
         </mxCell>
         <mxCell id="uc_14" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-14 Consultar mis aportes por gestión" vertex="1">
           <mxGeometry height="70" width="290" x="685" y="340" as="geometry" />
         </mxCell>
-        <mxCell id="uc_15" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-15 Consultar saldo institucional&#xa;y listado de egresos" vertex="1">
+        <mxCell id="uc_15" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-15 Consultar saldo institucional&#10;y listado de egresos" vertex="1">
           <mxGeometry height="72" width="330" x="300" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="uc_16" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-16 Registrar solicitud de egreso&#xa;(con comprobante respaldo)" vertex="1">
+        <mxCell id="uc_16" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-16 Registrar solicitud de egreso&#10;(concepto, monto y justificación)" vertex="1">
           <mxGeometry height="72" width="330" x="300" y="420" as="geometry" />
         </mxCell>
-        <mxCell id="uc_17" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-17 Autorizar o rechazar egreso&#xa;(no descuenta saldo aún)" vertex="1">
+        <mxCell id="uc_17" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-17 Autorizar o rechazar egreso&#10;(no descuenta saldo aún)" vertex="1">
           <mxGeometry height="72" width="330" x="300" y="605" as="geometry" />
         </mxCell>
-        <mxCell id="uc_18" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-18 Ejecutar egreso autorizado&#xa;(monto real, comprobante y descuenta saldo)" vertex="1">
+        <mxCell id="uc_18" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-18 Ejecutar egreso autorizado&#10;(monto real, comprobante obligatorio y saldo)" vertex="1">
           <mxGeometry height="78" width="340" x="300" y="695" as="geometry" />
         </mxCell>
         <mxCell id="uc_buscar" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=15;strokeWidth=1.2;spacingLeft=12;spacingRight=12;" value="CU-09 Buscar docente" vertex="1">

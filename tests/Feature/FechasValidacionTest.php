@@ -9,9 +9,8 @@ function datosEgresoFecha(array $overrides = []): array
     return array_merge([
         'fecha' => now()->toDateString(),
         'concepto' => 'Compra de insumos de prueba',
+        'justificacion' => 'Insumos de prueba para validación',
         'monto' => 120.50,
-        'beneficiario' => 'Proveedor QA',
-        'comprobante' => UploadedFile::fake()->create('comprobante.pdf', 100, 'application/pdf'),
     ], $overrides);
 }
 

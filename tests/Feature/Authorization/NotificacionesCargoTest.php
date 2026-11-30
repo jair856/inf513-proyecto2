@@ -74,3 +74,25 @@ it('leer-todas marca solo las propias y las del cargo activo', function (): void
         ->and($deOtroCargo->fresh()->leido)->toBeFalse()
         ->and($deOtroUsuario->fresh()->leido)->toBeFalse();
 });
+
+it('eliminar-leidas borra solo notificaciones ya leídas propias y del cargo activo', function (): void {
+    $directivo = AuthorizationTestHelper::user('presidente');
+    $otroUsuario = AuthorizationTestHelper::user('docente_afiliado');
+    $token = tokenNotificacionCargo($directivo, 'secretario_general');
+
+    $propiaLeida = crearNotificacionCargo(['user_id' => $directivo->id, 'leido' => true]);
+    $cargoActivoLeida = crearNotificacionCargo(['cargo_destino' => 'secretario_general', 'leido' => true]);
+    $propiaNoLeida = crearNotificacionCargo(['user_id' => $directivo->id, 'leido' => false]);
+    $otroCargoLeida = crearNotificacionCargo(['cargo_destino' => 'presidente', 'leido' => true]);
+    $otroUsuarioLeida = crearNotificacionCargo(['user_id' => $otroUsuario->id, 'leido' => true]);
+
+    $this->withToken($token)->deleteJson('/api/notificaciones/leidas')
+        ->assertOk()
+        ->assertJsonPath('eliminadas', 2);
+
+    expect(NotificacionPortal::find($propiaLeida->id))->toBeNull()
+        ->and(NotificacionPortal::find($cargoActivoLeida->id))->toBeNull()
+        ->and(NotificacionPortal::find($propiaNoLeida->id))->not->toBeNull()
+        ->and(NotificacionPortal::find($otroCargoLeida->id))->not->toBeNull()
+        ->and(NotificacionPortal::find($otroUsuarioLeida->id))->not->toBeNull();
+});

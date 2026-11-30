@@ -10,14 +10,14 @@ class DocentePolicy
 {
     public function search(User $user): Response
     {
-        return !$user->isDocenteAfiliado()
+        return ! $user->isDocenteAfiliado()
             ? Response::allow()
             : Response::deny('Acceso denegado: solo el personal administrativo puede realizar búsquedas en el padrón.');
     }
 
     public function index(User $user): Response
     {
-        return !$user->isDocenteAfiliado()
+        return ! $user->isDocenteAfiliado()
             ? Response::allow()
             : Response::deny('Acceso denegado.');
     }
@@ -27,6 +27,13 @@ class DocentePolicy
         return $user->isSecretarioGeneral()
             ? Response::allow()
             : Response::deny('Acceso denegado: solo Secretario/a General puede registrar docentes.');
+    }
+
+    public function update(User $user, Docente $docente): Response
+    {
+        return $user->isSecretarioGeneral()
+            ? Response::allow()
+            : Response::deny('Acceso denegado: solo Secretario/a General puede editar docentes.');
     }
 
     public function cambiarEstado(User $user, Docente $docente): Response

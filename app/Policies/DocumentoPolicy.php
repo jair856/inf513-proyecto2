@@ -10,28 +10,18 @@ class DocumentoPolicy
 {
     public function create(User $user, mixed $tipo): Response
     {
-        if ($tipo === 'balance') {
-            return $user->isPresidente() || $user->isSecretarioHacienda()
-                ? Response::allow()
-                : Response::deny('Acceso denegado: solo Secretaría de Hacienda o Presidente puede publicar balances.');
+        if ($user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda()) {
+            return Response::allow();
         }
 
-        if (in_array($tipo, ['acta', 'resolucion'], true)) {
-            return $user->isPresidente() || $user->isSecretarioGeneral()
-                ? Response::allow()
-                : Response::deny('Acceso denegado: solo Secretaría General o Presidente puede publicar actas y resoluciones.');
-        }
-
-        return $user->isDocenteAfiliado()
-            ? Response::deny('Acceso denegado: solo el personal administrativo puede publicar documentos.')
-            : Response::allow();
+        return Response::deny('Acceso denegado: solo el personal directivo puede publicar documentos.');
     }
 
     public function toggleReservado(User $user, Documento $documento): Response
     {
-        return $user->isPresidente()
+        return ($user->isPresidente() || $user->isSecretarioGeneral() || $user->isSecretarioHacienda())
             ? Response::allow()
-            : Response::deny('Acceso denegado: solo Presidente puede cambiar la condición de reservado.');
+            : Response::deny('Acceso denegado: solo el personal directivo puede cambiar la condición de reservado.');
     }
 
     public function descargarArchivo(User $user, Documento $documento): Response

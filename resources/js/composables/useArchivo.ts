@@ -1,9 +1,10 @@
-import { api } from '@/stores/auth';
 import { avisar } from '@/composables/useAviso';
+import { api } from '@/stores/auth';
 
 type MostrarError = (mensaje: string) => void;
 
-const mostrarErrorPorDefecto: MostrarError = (mensaje) => avisar(mensaje, 'error');
+const mostrarErrorPorDefecto: MostrarError = (mensaje) =>
+    avisar(mensaje, 'error');
 
 const mensajeError = async (error: any): Promise<string> => {
     let mensaje = error.response?.data?.message;
@@ -31,6 +32,7 @@ export async function abrirArchivo(
         mostrarError(
             'El navegador bloqueó la ventana emergente. Permite las ventanas emergentes para este sitio e intenta nuevamente.',
         );
+
         return;
     }
 
@@ -39,12 +41,36 @@ export async function abrirArchivo(
             responseType: 'blob',
         });
 
-        const contentType =
-            response.headers['content-type'] || 'application/octet-stream';
+        const contentType = String(
+            response.headers['content-type'] || 'application/octet-stream',
+        ).toLowerCase();
         const blob = new Blob([response.data], { type: contentType });
         const objectUrl = URL.createObjectURL(blob);
 
-        ventana.location.href = objectUrl;
+        const esPrevisualizable =
+            contentType.includes('pdf') ||
+            contentType.includes('image') ||
+            contentType.includes('text/plain');
+
+        if (esPrevisualizable) {
+            ventana.location.href = objectUrl;
+        } else {
+            ventana.close();
+            const link = document.createElement('a');
+            link.href = objectUrl;
+
+            const disposition = response.headers['content-disposition'] || '';
+            const match = disposition.match(
+                /filename\*?=['"]?(?:UTF-\d['"]*)?([^;\r\n"']*)['"]?/i,
+            );
+            const nombreDescarga =
+                match && match[1] ? decodeURIComponent(match[1]) : 'documento';
+            link.setAttribute('download', nombreDescarga);
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
 
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
     } catch (error: any) {

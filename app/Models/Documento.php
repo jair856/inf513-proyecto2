@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Documento extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -32,11 +34,18 @@ class Documento extends Model
         'cargos_habilitados' => 'array',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function autor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'subido_por');
     }
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
     public function scopeVisiblesPara(Builder $query, ?User $user): Builder
     {
         if ($user?->isPresidente()) {
@@ -69,4 +78,3 @@ class Documento extends Model
             ->exists();
     }
 }
-

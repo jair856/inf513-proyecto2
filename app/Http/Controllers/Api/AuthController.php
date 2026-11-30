@@ -10,7 +10,7 @@ use App\Services\AuditoriaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -33,7 +33,7 @@ class AuthController extends Controller
                 ->whereRaw('UPPER(TRIM(codigo_acceso)) = ?', [$codigoInput])
                 ->first();
 
-            if (!$user) {
+            if (! $user) {
                 $docente = Docente::whereRaw('UPPER(TRIM(codigo_docente)) = ?', [$codigoInput])->first();
 
                 if ($docente) {
@@ -64,7 +64,7 @@ class AuthController extends Controller
         }
 
         // 2. Acceso Docente: Por Número de Registro o Código de Docente y CI
-        if ($codigoInput === null && !$user && ($request->filled('numero_registro') || $request->filled('registro') || $request->input('modo_acceso') === 'docente')) {
+        if ($codigoInput === null && ! $user && ($request->filled('numero_registro') || $request->filled('registro') || $request->input('modo_acceso') === 'docente')) {
             $activeCargo = 'docente_afiliado';
             $regInput = trim($request->input('numero_registro') ?? $request->input('registro') ?? '');
             $regClean = strtolower($regInput);
@@ -72,31 +72,35 @@ class AuthController extends Controller
 
             // 2.1 Buscar docente por código de docente o CI
             $docente = Docente::where(function ($q) use ($regClean, $digitsOnly) {
-                if (!empty($regClean)) {
+                if (! empty($regClean)) {
                     $q->whereRaw('LOWER(TRIM(codigo_docente)) = ?', [$regClean])
-                      ->orWhereRaw('LOWER(TRIM(ci)) = ?', [$regClean]);
+                        ->orWhereRaw('LOWER(TRIM(ci)) = ?', [$regClean]);
                 }
-                if (!empty($digitsOnly)) {
+                if (! empty($digitsOnly)) {
                     $q->orWhereRaw('LOWER(TRIM(codigo_docente)) LIKE ?', ["%{$digitsOnly}%"])
-                      ->orWhereRaw('LOWER(TRIM(ci)) = ?', [$digitsOnly]);
+                        ->orWhereRaw('LOWER(TRIM(ci)) = ?', [$digitsOnly]);
                 }
             })->first();
 
             if ($docente) {
-                $user = User::where('docente_id', $docente->id)
-                    ->orWhereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($docente->email))])
-                    ->first();
+                $userQuery = User::where('docente_id', $docente->id);
 
-                if (!$user) {
+                if (is_string($docente->email) && trim($docente->email) !== '') {
+                    $userQuery->orWhereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($docente->email))]);
+                }
+
+                $user = $userQuery->first();
+
+                if (! $user && is_string($docente->ci) && trim($docente->ci) !== '') {
                     $user = User::where('ci', $docente->ci)->first();
                 }
             }
 
             // 2.2 Si no se encontró por docente, buscar directamente en User por CI
-            if (!$user && !empty($regInput)) {
+            if (! $user && ! empty($regInput)) {
                 $user = User::where(function ($q) use ($regInput, $digitsOnly) {
                     $q->where('ci', $regInput);
-                    if (!empty($digitsOnly)) {
+                    if (! empty($digitsOnly)) {
                         $q->orWhere('ci', $digitsOnly);
                     }
                 })->first();
@@ -107,12 +111,12 @@ class AuthController extends Controller
         }
 
         // 3. Soporte por email o alias (compatibilidad con tests)
-        if ($codigoInput === null && !$user && $request->filled('email')) {
+        if ($codigoInput === null && ! $user && $request->filled('email')) {
             $input = strtolower(trim($request->email));
 
             if (in_array($input, ['presidente', 'secretario_general', 'secretario_hacienda'])) {
                 $user = User::where('cargo', $input)->where('is_active', true)->first();
-                $activeCargo = $user?->cargo ?? $input;
+                $activeCargo = $user->cargo ?? $input;
             } else {
                 $aliases = [
                     'admin' => 'presidente@aupfich.org',
@@ -128,26 +132,45 @@ class AuthController extends Controller
                 $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$targetEmail])->first();
 
                 // Probar también si el input ingresado es el código de docente
-                if (!$user) {
+                if (! $user) {
                     $docente = Docente::whereRaw('LOWER(TRIM(codigo_docente)) = ?', [$input])
                         ->orWhereRaw('LOWER(TRIM(ci)) = ?', [$input])
                         ->first();
                     if ($docente) {
-                        $user = User::where('docente_id', $docente->id)->orWhere('email', $docente->email)->first();
+                        $userQuery = User::where('docente_id', $docente->id);
+
+                        if (is_string($docente->email) && trim($docente->email) !== '') {
+                            $userQuery->orWhere('email', $docente->email);
+                        }
+
+                        $user = $userQuery->first();
                     }
                 }
-                $activeCargo = $user?->cargo ?? 'docente_afiliado';
+                $activeCargo = $user->cargo ?? 'docente_afiliado';
             }
         }
 
         // Vincular docente automáticamente al usuario si no lo tenía y existe coincidencia por CI
-        if ($user && !$user->docente_id) {
-            $linkedDocente = Docente::where('ci', $user->ci)
-                ->orWhereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($user->email))])
-                ->first();
-            if ($linkedDocente) {
-                $user->docente_id = $linkedDocente->id;
-                $user->save();
+        if ($user && ! $user->docente_id) {
+            $hasUserCi = is_string($user->ci) && trim($user->ci) !== '';
+            $hasUserEmail = is_string($user->email) && trim($user->email) !== '';
+
+            if ($hasUserCi || $hasUserEmail) {
+                $linkedDocente = Docente::query()
+                    ->where(function ($query) use ($user, $hasUserCi, $hasUserEmail): void {
+                        if ($hasUserCi) {
+                            $query->where('ci', $user->ci);
+                        }
+                        if ($hasUserEmail) {
+                            $emailMethod = $hasUserCi ? 'orWhereRaw' : 'whereRaw';
+                            $query->{$emailMethod}('LOWER(TRIM(email)) = ?', [strtolower(trim($user->email))]);
+                        }
+                    })
+                    ->first();
+                if ($linkedDocente) {
+                    $user->docente_id = $linkedDocente->id;
+                    $user->save();
+                }
             }
         }
 
@@ -155,13 +178,13 @@ class AuthController extends Controller
         $passwordValid = $user !== null && Hash::check($inputPassword, $user->password);
 
         // Si las credenciales son incorrectas, mostrar error indicando el campo afectado
-        if (!$user || !$passwordValid || !$user->is_active) {
+        if (! $user || ! $passwordValid || ! $user->is_active) {
             AuditoriaService::registrar(
                 'Inicio de sesión fallido',
                 "Intento de ingreso (cargo: {$request->cargo}, registro: {$request->numero_registro}, email: {$request->email})"
             );
 
-            if ($user && !$user->is_active) {
+            if ($user && ! $user->is_active) {
                 return response()->json([
                     'message' => 'Credenciales incorrectas o cuenta inactiva.',
                     'error_field' => 'codigo',
@@ -171,7 +194,7 @@ class AuthController extends Controller
                 ], 401);
             }
 
-            if (!$user) {
+            if (! $user) {
                 return response()->json([
                     'message' => 'Credenciales incorrectas o cuenta inactiva.',
                     'error_field' => 'codigo',
@@ -185,7 +208,7 @@ class AuthController extends Controller
                 'message' => 'Credenciales incorrectas o cuenta inactiva.',
                 'error_field' => 'password',
                 'errors' => [
-                    'password' => ['Contraseña o CI incorrecto (solo números).'],
+                    'password' => ['Contraseña incorrecta.'],
                 ],
             ], 401);
         }
@@ -256,12 +279,13 @@ class AuthController extends Controller
             $canSwitch = true;
         }
 
-        if (!$canSwitch) {
+        if (! $canSwitch) {
             return response()->json(['message' => 'No tiene permisos para cambiar a este rol.'], 403);
         }
 
-        if ($user->currentAccessToken()) {
-            $user->currentAccessToken()->delete();
+        $currentToken = $user->currentAccessToken();
+        if ($currentToken instanceof PersonalAccessToken) {
+            $currentToken->delete();
         }
         $newToken = $user->createToken('aupfich_token', ["cargo:{$targetCargo}"])->plainTextToken;
 
@@ -299,7 +323,7 @@ class AuthController extends Controller
         $user = $request->user();
 
         // Validar contraseña actual
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return response()->json([
                 'message' => 'La contraseña actual no es correcta.',
             ], 422);
@@ -324,7 +348,12 @@ class AuthController extends Controller
         $user->save();
 
         // Revocar otros tokens para seguridad
-        $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
+        $currentToken = $user->currentAccessToken();
+        $tokensQuery = $user->tokens();
+        if ($currentToken instanceof PersonalAccessToken) {
+            $tokensQuery->where('id', '!=', $currentToken->id);
+        }
+        $tokensQuery->delete();
 
         AuditoriaService::registrar(
             'Cambio de contraseña',
@@ -344,7 +373,10 @@ class AuthController extends Controller
     {
         $user = $request->user();
         if ($user) {
-            $user->currentAccessToken()->delete();
+            $currentToken = $user->currentAccessToken();
+            if ($currentToken instanceof PersonalAccessToken) {
+                $currentToken->delete();
+            }
             AuditoriaService::registrar('Cierre de sesión', null, $user);
         }
 
@@ -353,4 +385,3 @@ class AuthController extends Controller
         ]);
     }
 }
-

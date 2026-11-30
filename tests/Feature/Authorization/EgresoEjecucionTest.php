@@ -3,6 +3,7 @@
 use App\Models\Aporte;
 use App\Models\Docente;
 use App\Models\Egreso;
+use App\Models\NotificacionPortal;
 use Illuminate\Http\UploadedFile;
 use Tests\Support\AuthorizationTestHelper;
 
@@ -11,9 +12,8 @@ function egresoEjecucionPendiente(array $overrides = []): Egreso
     return Egreso::create(array_merge([
         'fecha' => now()->toDateString(),
         'concepto' => 'QA egreso',
+        'justificacion' => 'QA justificacion',
         'monto' => 100,
-        'beneficiario' => 'QA',
-        'comprobante_path' => 'qa.pdf',
         'estado' => 'pendiente',
     ], $overrides));
 }
@@ -23,9 +23,8 @@ function egresoEjecucionAutorizado(array $overrides = []): Egreso
     return Egreso::create(array_merge([
         'fecha' => now()->toDateString(),
         'concepto' => 'QA egreso autorizado',
+        'justificacion' => 'QA justificacion',
         'monto' => 100,
-        'beneficiario' => 'QA',
-        'comprobante_path' => 'qa.pdf',
         'estado' => 'autorizado',
         'fecha_autorizacion' => now(),
     ], $overrides));
@@ -192,7 +191,7 @@ it('monto real mayor que monto crea notificacion con cargo_destino presidente', 
         'comprobante_ejecucion' => UploadedFile::fake()->create('qa.pdf', 1, 'application/pdf'),
     ])->assertOk();
 
-    expect(\App\Models\NotificacionPortal::where('cargo_destino', 'presidente')
+    expect(NotificacionPortal::where('cargo_destino', 'presidente')
         ->where('titulo', 'Egreso ejecutado por un monto mayor al solicitado')
         ->exists())->toBeTrue();
 });

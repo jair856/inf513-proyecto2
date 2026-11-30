@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Aviso extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -28,6 +30,8 @@ class Aviso extends Model
     protected $casts = [
         'fecha_evento' => 'date',
         'fecha_publicacion' => 'datetime',
+        'redactado_por' => 'integer',
+        'aprobado_por' => 'integer',
     ];
 
     protected $appends = [
@@ -45,17 +49,23 @@ class Aviso extends Model
         if ($this->created_at) {
             return $this->created_at->format('Y-m-d');
         }
+
         return null;
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function redactor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'redactado_por');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function aprobador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'aprobado_por');
     }
 }
-

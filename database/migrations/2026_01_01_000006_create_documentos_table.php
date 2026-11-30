@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('documentos', function (Blueprint $table) {
             $table->id();
             $table->string('titulo', 200);
-            $table->enum('tipo', ['acta', 'resolucion', 'balance']);
+            $table->enum('tipo', ['acta', 'resolucion', 'balance', 'otro']);
             $table->date('fecha');
             $table->unsignedSmallInteger('gestion');
             $table->string('etiquetas', 255)->nullable();
@@ -29,4 +29,3 @@ return new class extends Migration
         Schema::dropIfExists('documentos');
     }
 };
-
