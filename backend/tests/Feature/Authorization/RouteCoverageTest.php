@@ -38,10 +38,11 @@ it('cubre todas las rutas API protegidas y rechaza entradas obsoletas en la matr
         $matrixRoutes[strtoupper($entry['method']).' '.trim($entry['uri'], '/')] = true;
     }
 
-    // Login y visitas son intencionalmente públicos
+    // Login, visitas y búsqueda pública son intencionalmente públicos
     $publicApiExceptions = [
         'POST api/auth/login' => 'El cliente debe poder iniciar sesión antes de tener un token Sanctum.',
         'POST api/visitas' => 'El contador de visitas registra accesos públicos al portal y login.',
+        'GET api/publico/buscar' => 'Búsqueda pública de documentos y avisos oficiales para el portal.',
     ];
 
     $missing = array_diff_key($protectedRoutes, $matrixRoutes);

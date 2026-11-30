@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AvisoController;
+use App\Http\Controllers\Api\BusquedaController;
 use App\Http\Controllers\Api\DocenteController;
 use App\Http\Controllers\Api\DocumentoController;
 use App\Http\Controllers\Api\EgresoController;
+use App\Http\Controllers\Api\EstadisticaController;
 use App\Http\Controllers\Api\MensajeBuzonController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\NotificacionController;
@@ -23,9 +25,14 @@ use Illuminate\Support\Facades\Route;
 // Rutas Públicas
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login'); // HU-01
 Route::post('visitas', [VisitaController::class, 'registrar'])->middleware('throttle:60,1');
+Route::get('publico/buscar', [BusquedaController::class, 'buscarPublico'])->middleware('throttle:30,1');
 
 // Rutas Autenticadas
 Route::middleware('auth:sanctum')->group(function () {
+    // Búsqueda global y estadísticas
+    Route::get('buscar', [BusquedaController::class, 'buscar']);
+    Route::get('estadisticas', [EstadisticaController::class, 'index'])->middleware('permiso:estadisticas.ver');
+
     // Autenticación y perfil común (Usuario)
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);

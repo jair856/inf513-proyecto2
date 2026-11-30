@@ -521,8 +521,8 @@ Autorizar/ejecutar egresos, cierre de mes, cambio de cargo, descarga de document
 - [x] **Temas:** 3 temas (Niños, Jóvenes, Adultos) + Día/Noche funcionan, también en login y portal público; contraste mínimo 4.5:1 en las 6 combinaciones.
 - [x] **Accesibilidad:** controles de escalado tipográfico y alto contraste funcionales; foco visible en modales; navegación por teclado.
 - [x] **Contador de visitas:** persistente en BD (`page_visits` + `page_counters` con trigger), visible en el footer de **todas** las vistas (login, portal público y vistas internas); `/api/visitas` con throttle y whitelist de patrones y devuelve el total.
-- [ ] **Dashboard:** 4 gráficas interactivas con Recharts (aportes por mes, egresos por estado, visitas por vista, logins por día).
-- [ ] **Búsqueda global:** barra en el header del portal público y de la vista autenticada, con debounce y `AbortController`; la autenticada filtra por scopes según rol y la pública solo devuelve contenido público.
+- [x] **Dashboard:** 4 gráficas interactivas con Recharts (aportes por mes, egresos por estado, visitas por vista, logins por día).
+- [x] **Búsqueda global:** barra en el header del portal público y de la vista autenticada, con debounce y `AbortController`; la autenticada filtra por scopes según rol y la pública solo devuelve contenido público.
 - [ ] **Validación:** mensajes íntegramente en español en cliente (mapa de zod) y servidor (`lang/es`, `APP_LOCALE=es`); errores 422 de Laravel mostrados en modal dentro del form.
 - [ ] **Descargas:** archivos se descargan con Bearer token (Axios blob) — probado en módulo Documentos.
 - [ ] **Tests:** al menos un test por endpoint nuevo en el Corte donde se crea.

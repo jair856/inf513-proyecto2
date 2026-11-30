@@ -68,6 +68,8 @@ final class AuthorizationRouteMatrix
             'buzon.propios' => ['method' => 'GET', 'uri' => 'api/buzon/mios', 'roles' => ['docente_afiliado'], 'status' => 200],
             'buzon.listar' => ['method' => 'GET', 'uri' => 'api/buzon', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
             'buzon.atender' => ['method' => 'POST', 'uri' => 'api/buzon/{mensajeBuzon}/atender', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
+            'busqueda.global' => ['method' => 'GET', 'uri' => 'api/buscar', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
+            'estadisticas.dashboard' => ['method' => 'GET', 'uri' => 'api/estadisticas', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
         ];
     }
 

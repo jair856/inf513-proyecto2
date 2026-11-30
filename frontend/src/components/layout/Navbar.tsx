@@ -3,6 +3,7 @@ import { Menu, ArrowLeftRight, KeyRound, LogOut, ChevronDown } from 'lucide-reac
 import { useAuth } from '@/hooks/useAuth';
 import { ControlesTema } from '@/components/layout/ControlesTema';
 import { ModalCambioPassword } from '@/components/common/ModalCambioPassword';
+import { BuscadorGlobal } from '@/components/busquedas/BuscadorGlobal';
 
 interface NavbarProps {
   onToggleMobile: () => void;
@@ -69,6 +70,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobile }) => {
               Sistema Institucional AUPFICH
             </span>
           </div>
+        </div>
+
+        {/* Centro: Buscador Global (visible en medianas y grandes pantallas) */}
+        <div className="d-none d-md-block mx-3 flex-grow-1" style={{ maxWidth: '420px' }}>
+          <BuscadorGlobal />
         </div>
 
         {/* Derecha: Acciones, Switch Rol, Controles Tema, Perfil */}

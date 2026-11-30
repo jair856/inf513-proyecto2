@@ -144,6 +144,8 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'buzon.propios' => $this->getJson('/api/buzon/mios'),
             'buzon.listar' => $this->getJson('/api/buzon'),
             'buzon.atender' => $this->postJson("/api/buzon/{$mensajeBuzon->id}/atender", ['estado' => 'en_proceso', 'respuesta' => 'En revisión.']),
+            'busqueda.global' => $this->getJson('/api/buscar?q=QA'),
+            'estadisticas.dashboard' => $this->getJson('/api/estadisticas'),
         };
 
         $expected = $endpoint === 'notificaciones.marcar-ajena'

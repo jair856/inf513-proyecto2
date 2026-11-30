@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { LogIn, Home, ArrowRight } from 'lucide-react';
 import { ControlesTema } from '@/components/layout/ControlesTema';
 import { Footer } from '@/components/layout/Footer';
+import { BuscadorGlobal } from '@/components/busquedas/BuscadorGlobal';
 import { useAuth } from '@/hooks/useAuth';
 
 export const PublicLayout: React.FC = () => {
@@ -28,6 +29,13 @@ export const PublicLayout: React.FC = () => {
             />
             <span className="fw-bold fs-5 text-primary">AUPFICH</span>
           </Link>
+
+          {/* Buscador público (solo visible fuera de login en pantallas medianas+) */}
+          {!esLogin && (
+            <div className="d-none d-md-block mx-3 flex-grow-1" style={{ maxWidth: '380px' }}>
+              <BuscadorGlobal esPublico />
+            </div>
+          )}
 
           {/* Acciones y controles */}
           <div className="d-flex align-items-center gap-2 gap-md-3">
