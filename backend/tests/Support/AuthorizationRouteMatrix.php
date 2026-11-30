@@ -17,6 +17,7 @@ final class AuthorizationRouteMatrix
             'auth.logout' => ['method' => 'POST', 'uri' => 'api/auth/logout', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'auth.switch-role' => ['method' => 'POST', 'uri' => 'api/auth/switch-role', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'auth.change-password' => ['method' => 'POST', 'uri' => 'api/auth/change-password', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
+            'menu.listar' => ['method' => 'GET', 'uri' => 'api/menu', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'notificaciones.listar' => ['method' => 'GET', 'uri' => 'api/notificaciones', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'notificaciones.marcar-propia' => ['method' => 'POST', 'uri' => 'api/notificaciones/{notificacion}/leer', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'notificaciones.marcar-ajena' => ['method' => 'POST', 'uri' => 'api/notificaciones/{notificacion}/leer', 'roles' => [], 'status' => 200],

@@ -1,3 +1,4 @@
 {
-    "Unauthenticated.": "No has iniciado sesión."
+    "Unauthenticated.": "No has iniciado sesión.",
+    "This action is unauthorized.": "Acceso denegado."
 }

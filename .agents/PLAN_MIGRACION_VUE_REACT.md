@@ -508,10 +508,10 @@ Autorizar/ejecutar egresos, cierre de mes, cambio de cargo, descarga de document
 - [x] **Spatie activo (RBAC):** `User` usa `HasRoles`; tablas de Spatie migradas; roles = cargos y permisos sembrados con `RolePermissionSeeder`; usuarios existentes migrados desde `users.cargo`; Policies consultan permisos del rol activo; matriz cargo × permiso aprobada; tests por cargo en verde y regresión completa sin fallos.
 - [ ] **Backend extendido:** tablas `audit_logs`, `page_visits`, `page_counters` (con trigger) y `menu_items` (con `permiso_requerido`) creadas; endpoints `/api/menu`, `/api/buscar`, `/api/publico/buscar`, `/api/visitas`, `/api/estadisticas` y `/api/auditoria` funcionan con al menos un test cada uno.
 - [ ] **Backend sin pagos:** ningún endpoint de pagos electrónicos implementado (fuera de alcance: el sistema no procesa pagos en línea).
-- [ ] **Expiración de inactividad servidor:** token sin uso por más de 15 min recibe 401 (verificado con test de viaje en el tiempo, 16 minutos).
-- [ ] **`/api/me` con permisos:** devuelve cargo activo, roles, permisos del rol activo, abilities del token y `must_change_password` (verificado con test).
+- [x] **Expiración de inactividad servidor:** token sin uso por más de 15 min recibe 401 (verificado con test de viaje en el tiempo, 16 minutos).
+- [x] **`/api/me` con permisos:** devuelve cargo activo, roles, permisos del rol activo, abilities del token y `must_change_password` (verificado con test).
 - [ ] **API pura:** al terminar el Corte 5 el backend no sirve vistas del SPA (sin Blade ni catch-all); un endpoint inexistente bajo `/api/` devuelve 404 JSON (verificado con test).
-- [ ] **Auditoría:** un login fallido deja registro en `audit_logs` con IP, usuario intentado, fecha/hora (verificado con test).
+- [x] **Auditoría:** un login fallido deja registro en `audit_logs` con IP, usuario intentado, fecha/hora (verificado con test).
 - [ ] **Cambio de contraseña opcional:** el usuario puede cambiar su contraseña desde el menú de usuario; ninguna ruta lo obliga. `password.changed` (`EnsurePasswordChanged`) no está en el grupo de rutas protegidas. `must_change_password` es solo bandera informativa: `UsuarioController::store` crea usuarios con `true`, `change-password` lo pone en `false`, y el frontend muestra `BannerCambioClave` descartable (verificado con test de no bloqueo y con prueba manual).
 - [ ] **401 no trata login como sesión expirada:** el interceptor excluye `auth/login`, `/api/visitas` y `/api/publico/*` de la lógica de "sesión expirada".
 - [ ] **Frontend React:** en `frontend/`, `npm run build` y `npm run types:check` compilan sin errores.

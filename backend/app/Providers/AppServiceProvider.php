@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Fortify;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +29,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Sanctum::authenticateAccessTokensUsing(function (PersonalAccessToken $accessToken, bool $isValid): bool {
+            if (! $isValid) {
+                return false;
+            }
+
+            $ultimaActividad = $accessToken->last_used_at ?? $accessToken->created_at;
+
+            if ($ultimaActividad === null) {
+                return false;
+            }
+
+            return ! $ultimaActividad->lt(now()->subMinutes(15));
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $identificador = mb_strtolower(implode('|', array_map(
                 fn (string $campo) => trim((string) $request->input($campo)),

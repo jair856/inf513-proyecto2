@@ -18,18 +18,18 @@ return [
     |
     */
 
-    'stateful' => explode(',', (static function (): string {
+    'stateful' => (static function (): array {
         $configured = env('SANCTUM_STATEFUL_DOMAINS');
 
-        return is_string($configured) && $configured !== ''
-            ? $configured
-            : sprintf(
-                '%s%s',
-                'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
-                Sanctum::currentApplicationUrlWithPort(),
-                // Sanctum::currentRequestHost(),
-            );
-    })()),
+        if (! is_string($configured) || trim($configured) === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (string $domain): string => trim($domain),
+            explode(',', $configured),
+        )));
+    })(),
 
     /*
     |--------------------------------------------------------------------------

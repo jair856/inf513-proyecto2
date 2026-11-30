@@ -81,6 +81,7 @@ it('aplica la matriz de acceso a endpoints protegidos usando el cargo activo del
             'auth.logout' => $this->postJson('/api/auth/logout'),
             'auth.switch-role' => $this->postJson('/api/auth/switch-role', ['cargo' => $cargo]),
             'auth.change-password' => $this->postJson('/api/auth/change-password', ['current_password' => 'Test-password-123', 'new_password' => 'New-test-password-123', 'new_password_confirmation' => 'New-test-password-123']),
+            'menu.listar' => $this->getJson('/api/menu'),
             'notificaciones.listar' => $this->getJson('/api/notificaciones'),
             'notificaciones.marcar-propia' => $this->postJson("/api/notificaciones/{$ownNotification->id}/leer"),
             'notificaciones.marcar-ajena' => $this->postJson("/api/notificaciones/{$foreignNotification->id}/leer"),

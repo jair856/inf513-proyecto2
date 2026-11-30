@@ -181,7 +181,7 @@ class AuthController extends Controller
         if (! $user || ! $passwordValid || ! $user->is_active) {
             AuditoriaService::registrar(
                 'Inicio de sesión fallido',
-                "Intento de ingreso (cargo: {$request->cargo}, registro: {$request->numero_registro}, email: {$request->email})"
+                "Intento de ingreso (codigo: {$request->codigo}, cargo: {$request->cargo}, registro: {$request->numero_registro}, email: {$request->email})"
             );
 
             if ($user && ! $user->is_active) {
@@ -223,6 +223,7 @@ class AuthController extends Controller
         );
 
         $docenteModel = $user->docente ?? $docente;
+        $user->load('roles.permissions');
 
         return response()->json([
             'message' => 'Inicio de sesión exitoso.',
@@ -232,7 +233,11 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'cargo' => $activeCargo,
+                'cargo_activo' => $activeCargo,
                 'cargo_institucional' => $user->cargo,
+                'roles' => $user->getRoleNames()->values()->all(),
+                'permisos' => $user->permisosDeCargo($activeCargo),
+                'abilities' => ["cargo:{$activeCargo}"],
                 'must_change_password' => $user->must_change_password,
                 'docente_id' => $user->docente_id ?? $docenteModel?->id,
                 'docente' => $docenteModel,
@@ -245,15 +250,23 @@ class AuthController extends Controller
      */
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user()->load('docente');
+        $user = $request->user()->load(['docente', 'roles.permissions']);
         $activeCargo = $user->active_cargo;
+        $token = $user->currentAccessToken();
+        $abilities = $token instanceof PersonalAccessToken
+            ? array_values($token->abilities ?? [])
+            : ["cargo:{$activeCargo}"];
 
         return response()->json([
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'cargo' => $activeCargo,
+            'cargo_activo' => $activeCargo,
             'cargo_institucional' => $user->cargo,
+            'roles' => $user->getRoleNames()->values()->all(),
+            'permisos' => $user->permisosActivos(),
+            'abilities' => $abilities,
             'must_change_password' => $user->must_change_password,
             'docente_id' => $user->docente_id,
             'docente' => $user->docente,
@@ -285,6 +298,7 @@ class AuthController extends Controller
             $currentToken->delete();
         }
         $newToken = $user->createToken('aupfich_token', ["cargo:{$targetCargo}"])->plainTextToken;
+        $user->load('roles.permissions');
 
         return response()->json([
             'message' => 'Rol cambiado exitosamente.',
@@ -294,7 +308,11 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'cargo' => $targetCargo,
+                'cargo_activo' => $targetCargo,
                 'cargo_institucional' => $user->cargo,
+                'roles' => $user->getRoleNames()->values()->all(),
+                'permisos' => $user->permisosDeCargo($targetCargo),
+                'abilities' => ["cargo:{$targetCargo}"],
                 'must_change_password' => $user->must_change_password,
                 'docente_id' => $user->docente_id,
                 'docente' => $user->docente,

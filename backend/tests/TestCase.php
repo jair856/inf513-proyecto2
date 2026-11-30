@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Database\Seeders\MenuItemSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Schema;
@@ -16,6 +17,10 @@ abstract class TestCase extends BaseTestCase
         if (Schema::hasTable(config('permission.table_names.roles', 'roles'))) {
             $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
             (new RolePermissionSeeder)->run();
+        }
+
+        if (Schema::hasTable('menu_items')) {
+            (new MenuItemSeeder)->run();
         }
     }
 

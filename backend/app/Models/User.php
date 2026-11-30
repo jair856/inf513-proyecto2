@@ -175,18 +175,24 @@ class User extends Authenticatable
      */
     public function permisosActivos(): array
     {
-        $cargoActivo = $this->active_cargo;
+        return $this->permisosDeCargo($this->active_cargo);
+    }
 
-        if (! $this->hasRole($cargoActivo)) {
+    /**
+     * @return list<string>
+     */
+    public function permisosDeCargo(string $cargo): array
+    {
+        if (! $this->hasRole($cargo)) {
             return [];
         }
 
-        $rol = $this->roles->firstWhere('name', $cargoActivo);
+        $rol = $this->roles->firstWhere('name', $cargo);
 
         if (! $rol instanceof Role) {
             $rol = Role::query()
                 ->with('permissions')
-                ->where('name', $cargoActivo)
+                ->where('name', $cargo)
                 ->where('guard_name', $this->guard_name)
                 ->first();
         }

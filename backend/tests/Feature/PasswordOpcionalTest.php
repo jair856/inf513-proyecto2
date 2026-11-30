@@ -23,7 +23,7 @@ it('Secretaría General registra un docente y la cuenta creada tiene must_change
     expect($user->must_change_password)->toBeFalse();
 });
 
-it('El Presidente crea una cuenta de cargo y la cuenta creada tiene must_change_password false', function (): void {
+it('El Presidente crea una cuenta de cargo y la cuenta creada tiene must_change_password true como bandera informativa', function (): void {
     AuthorizationTestHelper::authenticate('presidente');
 
     $this->postJson('/api/usuarios', [
@@ -37,5 +37,5 @@ it('El Presidente crea una cuenta de cargo y la cuenta creada tiene must_change_
     $user = User::where('ci', '9000002')->first();
     expect($user)->not->toBeNull();
     expect($user->cargo)->toBe('secretario_hacienda');
-    expect($user->must_change_password)->toBeFalse();
+    expect($user->must_change_password)->toBeTrue();
 });

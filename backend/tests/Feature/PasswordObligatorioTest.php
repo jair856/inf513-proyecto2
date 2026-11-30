@@ -11,13 +11,11 @@ function usuarioPasswordPendiente(): User
     return $user;
 }
 
-it('bloquea una ruta protegida mientras la contraseña esté pendiente', function (): void {
+it('no bloquea las rutas protegidas mientras must_change_password esté en true (bandera informativa)', function (): void {
     usuarioPasswordPendiente();
 
     $this->getJson('/api/notificaciones')
-        ->assertForbidden()
-        ->assertJsonPath('message', 'Debes cambiar tu contraseña antes de continuar.')
-        ->assertJsonPath('code', 'password_change_required');
+        ->assertOk();
 });
 
 it('permite consultar el perfil con la contraseña pendiente', function (): void {
