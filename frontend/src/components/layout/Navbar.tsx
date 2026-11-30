@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, ArrowLeftRight, KeyRound, LogOut, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { ControlesTema } from '@/components/layout/ControlesTema';
 import { ModalCambioPassword } from '@/components/common/ModalCambioPassword';
-import { BuscadorGlobal } from '@/components/busquedas/BuscadorGlobal';
 
 interface NavbarProps {
   onToggleMobile: () => void;
@@ -55,8 +53,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobile }) => {
   return (
     <>
       <header className="topbar d-flex align-items-center justify-content-between px-3 px-md-4 py-2 bg-body border-bottom sticky-top shadow-sm">
-        {/* Izquierda: Botón Menú Móvil + Título */}
-        <div className="d-flex align-items-center gap-3">
+        {/* Izquierda: Botón Menú Móvil */}
+        <div className="d-flex align-items-center">
           <button
             type="button"
             className="btn btn-outline-secondary btn-sm d-lg-none d-flex align-items-center justify-content-center p-2"
@@ -65,22 +63,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobile }) => {
           >
             <Menu size={20} />
           </button>
-          <div className="d-none d-sm-block">
-            <span className="fw-semibold text-primary" style={{ fontSize: '1.05rem' }}>
-              Sistema Institucional AUPFICH
-            </span>
-          </div>
         </div>
 
-        {/* Centro: Buscador Global (visible en medianas y grandes pantallas) */}
-        <div className="d-none d-md-block mx-3 flex-grow-1" style={{ maxWidth: '420px' }}>
-          <BuscadorGlobal />
-        </div>
-
-        {/* Derecha: Acciones, Switch Rol, Controles Tema, Perfil */}
-        <div className="d-flex align-items-center gap-2 gap-md-3">
-          {/* Controles de tema y accesibilidad */}
-          <ControlesTema />
+        {/* Derecha: Acciones, Switch Rol, Perfil */}
+        <div className="d-flex align-items-center gap-2 gap-md-3 ms-auto">
 
           {/* Botón de cambio de rol para directivos */}
           {hasDirectivaRole && (
