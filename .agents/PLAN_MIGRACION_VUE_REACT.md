@@ -513,10 +513,10 @@ Autorizar/ejecutar egresos, cierre de mes, cambio de cargo, descarga de document
 - [ ] **API pura:** al terminar el Corte 5 el backend no sirve vistas del SPA (sin Blade ni catch-all); un endpoint inexistente bajo `/api/` devuelve 404 JSON (verificado con test).
 - [x] **Auditoría:** un login fallido deja registro en `audit_logs` con IP, usuario intentado, fecha/hora (verificado con test).
 - [ ] **Cambio de contraseña opcional:** el usuario puede cambiar su contraseña desde el menú de usuario; ninguna ruta lo obliga. `password.changed` (`EnsurePasswordChanged`) no está en el grupo de rutas protegidas. `must_change_password` es solo bandera informativa: `UsuarioController::store` crea usuarios con `true`, `change-password` lo pone en `false`, y el frontend muestra `BannerCambioClave` descartable (verificado con test de no bloqueo y con prueba manual).
-- [ ] **401 no trata login como sesión expirada:** el interceptor excluye `auth/login`, `/api/visitas` y `/api/publico/*` de la lógica de "sesión expirada".
-- [ ] **Frontend React:** en `frontend/`, `npm run build` y `npm run types:check` compilan sin errores.
-- [ ] **Autenticación:** login guarda token en `localStorage`, interceptor Axios inyecta `Bearer`, 401 en rutas protegidas limpia token y muestra mensaje "sesión expirada por inactividad", redirige a `/login`.
-- [ ] **Guardas de ruta:** `ProtectedRoute` bloquea acceso sin token y sin el permiso requerido por la ruta (el backend responde 403 igualmente).
+- [x] **401 no trata login como sesión expirada:** el interceptor excluye `auth/login`, `/api/visitas` y `/api/publico/*` de la lógica de "sesión expirada".
+- [x] **Frontend React:** en `frontend/`, `npm run build` y `npm run types:check` compilan sin errores.
+- [x] **Autenticación:** login guarda token en `localStorage`, interceptor Axios inyecta `Bearer`, 401 en rutas protegidas limpia token y muestra mensaje "sesión expirada por inactividad", redirige a `/login`.
+- [x] **Guardas de ruta:** `ProtectedRoute` bloquea acceso sin token y sin el permiso requerido por la ruta (el backend responde 403 igualmente).
 - [ ] **Menú dinámico:** 3 roles de negocio ven menús distintos (verificado probando con Presidente, Secretaría General y Secretaría de Hacienda).
 - [ ] **Temas:** 3 temas (Niños, Jóvenes, Adultos) + Día/Noche funcionan, también en login y portal público; contraste mínimo 4.5:1 en las 6 combinaciones.
 - [ ] **Accesibilidad:** controles de escalado tipográfico y alto contraste funcionales; foco visible en modales; navegación por teclado.
@@ -633,6 +633,7 @@ Autorizar/ejecutar egresos, cierre de mes, cambio de cargo, descarga de document
 36. **Despliegue en subruta de tecnoweb:** `VITE_BASE`, `basename` del router, `VITE_API_URL` relativo y `.htaccess` (Anexo B). Los datos del servidor vienen de las clases y se confirman en el Corte 0.
 37. **Corte 0** incorpora el paso de reestructuración del repositorio.
 38. **Verificación Corte 0:** el plan reside en `.agents/PLAN_MIGRACION_VUE_REACT.md`; `DocumentoPolicy::toggleReservado` habilita a los 3 cargos directivos (no solo Presidente); en `avisos` el estado publicado es `'publicado'` (no `'aprobado'`); `bootstrap/app.php` ya incluye `trustProxies(at: '*')` y no activa `statefulApi()`.
+39. **Corte 1c Frontend completado:** SPA React + Vite + TypeScript inicializado en `frontend/`; cliente `src/services/api.ts` con manejo de 401/403/422 y exclusión de rutas públicas; mapa de errores Zod en español (`src/lib/zod-es.ts`); `AuthContext` con rol activo, abilities, permisos, cambio de rol con nuevo token y temporizador de inactividad de 15 minutos; `AvisoProvider` y `ConfirmProvider` sin `window.alert`/`window.confirm`; layouts `AppLayout` y `PublicLayout` con `Sidebar` dinámico desde `/api/menu`, `Navbar` con menú de usuario y `ModalCambioPassword`, `BannerCambioClave` descartable, `Footer`, `ControlesTema`; router con `createBrowserRouter`, `ProtectedRoute` y vistas base para todas las rutas del menú institucional; `npm run types:check` (`tsc -b --noEmit`) y `npm run build` en verde con 0 errores; suite backend (`php artisan test`) en verde (223/223).
 
 ---
 
