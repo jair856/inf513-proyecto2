@@ -70,6 +70,7 @@ final class AuthorizationRouteMatrix
             'buzon.atender' => ['method' => 'POST', 'uri' => 'api/buzon/{mensajeBuzon}/atender', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
             'busqueda.global' => ['method' => 'GET', 'uri' => 'api/buscar', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda', 'docente_afiliado'], 'status' => 200],
             'estadisticas.dashboard' => ['method' => 'GET', 'uri' => 'api/estadisticas', 'roles' => ['presidente', 'secretario_general', 'secretario_hacienda'], 'status' => 200],
+            'auditoria.listar' => ['method' => 'GET', 'uri' => 'api/auditoria', 'roles' => ['presidente'], 'status' => 200],
         ];
     }
 

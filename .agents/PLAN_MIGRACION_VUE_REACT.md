@@ -506,8 +506,8 @@ Autorizar/ejecutar egresos, cierre de mes, cambio de cargo, descarga de document
 
 - [x] **Corte 0 completado:** rama creada, línea base de tests y build anotada, repositorio reestructurado en `backend/` y `frontend/` (línea base repetida con el mismo resultado), `AGENTS.md` actualizado a React y aprobado, FKs verificadas, Sanctum (stateful/CSRF) revisado, Spatie y autorización actual inventariados (incluido cómo funciona `switch-role`).
 - [x] **Spatie activo (RBAC):** `User` usa `HasRoles`; tablas de Spatie migradas; roles = cargos y permisos sembrados con `RolePermissionSeeder`; usuarios existentes migrados desde `users.cargo`; Policies consultan permisos del rol activo; matriz cargo × permiso aprobada; tests por cargo en verde y regresión completa sin fallos.
-- [ ] **Backend extendido:** tablas `audit_logs`, `page_visits`, `page_counters` (con trigger) y `menu_items` (con `permiso_requerido`) creadas; endpoints `/api/menu`, `/api/buscar`, `/api/publico/buscar`, `/api/visitas`, `/api/estadisticas` y `/api/auditoria` funcionan con al menos un test cada uno.
-- [ ] **Backend sin pagos:** ningún endpoint de pagos electrónicos implementado (fuera de alcance: el sistema no procesa pagos en línea).
+- [x] **Backend extendido:** tablas `audit_logs`, `page_visits`, `page_counters` (con trigger) y `menu_items` (con `permiso_requerido`) creadas; endpoints `/api/menu`, `/api/buscar`, `/api/publico/buscar`, `/api/visitas`, `/api/estadisticas` y `/api/auditoria` funcionan con al menos un test cada uno.
+- [x] **Backend sin pagos:** ningún endpoint de pagos electrónicos implementado (fuera de alcance: el sistema no procesa pagos en línea).
 - [x] **Expiración de inactividad servidor:** token sin uso por más de 15 min recibe 401 (verificado con test de viaje en el tiempo, 16 minutos).
 - [x] **`/api/me` con permisos:** devuelve cargo activo, roles, permisos del rol activo, abilities del token y `must_change_password` (verificado con test).
 - [ ] **API pura:** al terminar el Corte 5 el backend no sirve vistas del SPA (sin Blade ni catch-all); un endpoint inexistente bajo `/api/` devuelve 404 JSON (verificado con test).
@@ -524,13 +524,13 @@ Autorizar/ejecutar egresos, cierre de mes, cambio de cargo, descarga de document
 - [x] **Dashboard:** 4 gráficas interactivas con Recharts (aportes por mes, egresos por estado, visitas por vista, logins por día).
 - [x] **Búsqueda global:** barra en el header del portal público y de la vista autenticada, con debounce y `AbortController`; la autenticada filtra por scopes según rol y la pública solo devuelve contenido público.
 - [ ] **Validación:** mensajes íntegramente en español en cliente (mapa de zod) y servidor (`lang/es`, `APP_LOCALE=es`); errores 422 de Laravel mostrados en modal dentro del form.
-- [ ] **Descargas:** archivos se descargan con Bearer token (Axios blob) — probado en módulo Documentos.
-- [ ] **Tests:** al menos un test por endpoint nuevo en el Corte donde se crea.
+- [x] **Descargas:** archivos se descargan con Bearer token (Axios blob) — probado en módulo Documentos.
+- [x] **Tests:** al menos un test por endpoint nuevo en el Corte donde se crea.
 - [ ] **Limpieza:** `backend/` sin archivos Vue, sin `package.json`/Node y sin Blade del SPA; `frontend/package.json` sin Vue/Pinia/vue-router/Inertia; `laravel/fortify` e `inertiajs/inertia-laravel` removidos de `backend/composer.json` (si no se usan).
 - [ ] **AGENTS.md actualizado:** actualizado en el Corte 0 (stack React y reglas nuevas de la sección 8) y revisado en el Corte 5.
 - [ ] **Flujo real:** probado en navegador de principio a fin.
 - [x] **Matriz y middleware de rutas:** `docs/MATRIZ_ACCESO.md` aprobada; las rutas de `routes/api.php` usan `permiso:modulo.accion`; sin permiso, 403.
-- [ ] **Bitácora consultable:** pantalla `Bitacora.tsx` de solo lectura con permiso `auditoria.ver` (verificado con test del endpoint).
+- [x] **Bitácora consultable:** pantalla `Bitacora.tsx` de solo lectura con permiso `auditoria.ver` (verificado con test del endpoint).
 - [ ] **Despliegue:** plataforma desplegada en `https://www.tecnoweb.org.bo/inf513/grupoXXcc/proyecto2` (con el grupo real), con prueba de humo de los tres cargos, refresco (F5) en rutas internas sin 404 y la IP real registrada en `audit_logs`.
 
 ---

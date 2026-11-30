@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BannerCambioClave } from '@/components/common/BannerCambioClave';
 import { ModalCambioPassword } from '@/components/common/ModalCambioPassword';
+import { NotificacionesPushBanner } from '@/components/common/NotificacionesPushBanner';
 
 export const AppLayout: React.FC = () => {
   const [mobileAbierto, setMobileAbierto] = useState<boolean>(false);
@@ -38,6 +39,9 @@ export const AppLayout: React.FC = () => {
         abierto={modalClaveAbierto}
         onCerrar={() => setModalClaveAbierto(false)}
       />
+
+      {/* Banner de invitación para notificaciones Web Push */}
+      <NotificacionesPushBanner />
     </div>
   );
 };

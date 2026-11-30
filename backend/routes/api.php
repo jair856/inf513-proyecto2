@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuditoriaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AvisoController;
 use App\Http\Controllers\Api\BusquedaController;
@@ -61,6 +62,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{user}/cargo', [UsuarioController::class, 'updateCargo'])->middleware('permiso:usuarios.cambiar-cargo');
         Route::post('/{user}/toggle-activo', [UsuarioController::class, 'toggleActivo'])->middleware('permiso:usuarios.activar');
     });
+    Route::get('auditoria', [AuditoriaController::class, 'index'])->middleware('permiso:auditoria.ver');
 
     // M2: Padrón de Afiliados
     Route::prefix('docentes')->group(function () {
