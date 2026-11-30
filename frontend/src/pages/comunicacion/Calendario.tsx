@@ -22,6 +22,8 @@ interface EventoCalendario {
   hora_evento?: string | null;
   lugar_evento?: string | null;
   orden_del_dia?: string | null;
+  fecha_publicacion?: string | null;
+  created_at?: string;
   estado: string;
 }
 
@@ -41,27 +43,41 @@ export const Calendario: React.FC = () => {
   const [vistaModo, setVistaModo] = useState<'mes' | 'lista'>('mes');
   const [eventoSeleccionado, setEventoSeleccionado] = useState<EventoCalendario | null>(null);
 
+  const mesActual = fechaReferencia.getMonth();
+  const anioActual = fechaReferencia.getFullYear();
+
   const cargarEventos = useCallback(async () => {
     setCargando(true);
     setErrorCarga(null);
     try {
-      const res = await api.get<EventoCalendario[]>('/avisos/calendario');
-      setEventos(res.data);
+      const res = await api.get('/avisos/calendario', {
+        params: {
+          year: anioActual,
+          month: mesActual + 1,
+        },
+      });
+      const data = res.data;
+      const lista: EventoCalendario[] = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.convocatorias)
+        ? data.convocatorias
+        : Array.isArray(data?.items)
+        ? data.items
+        : [];
+      setEventos(lista);
     } catch (err: any) {
       setErrorCarga(
         err?.response?.data?.message || 'Error al obtener la agenda del calendario institucional.'
       );
+      setEventos([]);
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [anioActual, mesActual]);
 
   useEffect(() => {
     cargarEventos();
   }, [cargarEventos]);
-
-  const mesActual = fechaReferencia.getMonth();
-  const anioActual = fechaReferencia.getFullYear();
 
   const cambiarMes = (delta: number) => {
     setFechaReferencia(new Date(anioActual, mesActual + delta, 1));
@@ -83,9 +99,11 @@ export const Calendario: React.FC = () => {
 
   const eventosPorFecha = React.useMemo(() => {
     const mapa: Record<string, EventoCalendario[]> = {};
+    if (!Array.isArray(eventos)) return mapa;
     eventos.forEach((ev) => {
-      if (ev.fecha_evento) {
-        const f = ev.fecha_evento.split('T')[0];
+      const fecha = ev.fecha_evento || ev.fecha_publicacion;
+      if (fecha) {
+        const f = fecha.split('T')[0];
         if (!mapa[f]) mapa[f] = [];
         mapa[f].push(ev);
       }
@@ -228,7 +246,7 @@ export const Calendario: React.FC = () => {
       ) : (
         /* Vista de Lista */
         <div className="card shadow-sm border-0 rounded-3 overflow-hidden bg-body">
-          {eventos.length === 0 ? (
+          {!Array.isArray(eventos) || eventos.length === 0 ? (
             <EstadoVacio
               icono={<CalendarIcon size={32} />}
               titulo="No hay eventos programados"
