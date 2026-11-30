@@ -7,6 +7,7 @@ use App\Http\Requests\CierreMesRequest;
 use App\Models\Aporte;
 use App\Models\Egreso;
 use App\Models\MesCerrado;
+use App\Models\User;
 use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
 use Illuminate\Http\JsonResponse;
@@ -69,11 +70,11 @@ class PlanillaAportesController extends Controller
             ->orderBy('gestion', 'desc')
             ->orderBy('mes', 'desc');
 
-        if (!empty($gestion)) {
+        if (! empty($gestion)) {
             $query->where('gestion', (int) $gestion);
         }
 
-        if (!empty($mes)) {
+        if (! empty($mes)) {
             $query->where('mes', (int) $mes);
         }
 
@@ -95,8 +96,8 @@ class PlanillaAportesController extends Controller
                 'monto_docentes' => $montoDocentes,
                 'monto_federacion' => $montoFederacion,
                 'total_consolidado' => (float) $c->total_impreso,
-                'cerrado_por' => $c->cerrador?->name ?? 'Secretaría de Hacienda',
-                'fecha_cierre' => $c->fecha_cierre ? $c->fecha_cierre->toIso8601String() : null,
+                'cerrado_por' => ($c->cerrador instanceof User) ? $c->cerrador->name : 'Secretaría de Hacienda',
+                'fecha_cierre' => $c->fecha_cierre->toIso8601String(),
             ];
         });
 
@@ -283,6 +284,7 @@ class PlanillaAportesController extends Controller
                 $datos['monto_federacion'] = $montoFederacion;
             }
             $cierre = MesCerrado::create($datos);
+            $totalMes = $montoFederacion;
         } else {
             $montoDocentes = (Schema::hasColumn('meses_cerrados', 'monto_docentes') && isset($cierre->monto_docentes))
                 ? (float) $cierre->monto_docentes
@@ -325,17 +327,17 @@ class PlanillaAportesController extends Controller
         // 1. Ingresos previos acumulados antes del mes seleccionado (saldo que venía de los meses anteriores)
         $ingresosPreviosCerrados = (float) MesCerrado::where(function ($q) use ($gestion, $mes) {
             $q->where('gestion', '<', $gestion)
-              ->orWhere(function ($q2) use ($gestion, $mes) {
-                  $q2->where('gestion', $gestion)->where('mes', '<', $mes);
-              });
+                ->orWhere(function ($q2) use ($gestion, $mes) {
+                    $q2->where('gestion', $gestion)->where('mes', '<', $mes);
+                });
         })->sum('total_impreso');
 
         $ingresosPreviosSueltos = (float) Aporte::where('estado', 'conciliado')
             ->where(function ($q) use ($gestion, $mes) {
                 $q->where('gestion', '<', $gestion)
-                  ->orWhere(function ($q2) use ($gestion, $mes) {
-                      $q2->where('gestion', $gestion)->where('mes', '<', $mes);
-                  });
+                    ->orWhere(function ($q2) use ($gestion, $mes) {
+                        $q2->where('gestion', $gestion)->where('mes', '<', $mes);
+                    });
             })
             ->whereNotExists(function ($query) {
                 $query->select(DB::raw(1))
@@ -351,9 +353,9 @@ class PlanillaAportesController extends Controller
         $totalEgresosPrevios = (float) Egreso::where('estado', 'ejecutado')
             ->where(function ($q) use ($gestion, $mes) {
                 $q->whereYear('fecha', '<', $gestion)
-                  ->orWhere(function ($q2) use ($gestion, $mes) {
-                      $q2->whereYear('fecha', $gestion)->whereMonth('fecha', '<', $mes);
-                  });
+                    ->orWhere(function ($q2) use ($gestion, $mes) {
+                        $q2->whereYear('fecha', $gestion)->whereMonth('fecha', '<', $mes);
+                    });
             })
             ->sum('monto_real');
 

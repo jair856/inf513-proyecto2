@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Aporte;
 use App\Models\Aviso;
 use App\Models\Documento;
 use App\Models\Egreso;
