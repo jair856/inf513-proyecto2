@@ -53,7 +53,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileAbierto, onCerrarMobile 
     setCargando(true);
     try {
       const res = await api.get('/menu');
-      setItems(res.data);
+      const data = res.data;
+      const menuItems: MenuItemData[] = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.items)
+        ? data.items
+        : [];
+      setItems(menuItems);
     } catch {
       setItems([]);
     } finally {
@@ -129,7 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileAbierto, onCerrarMobile 
               <div className="spinner-border spinner-border-sm me-2" role="status" />
               Cargando menú...
             </div>
-          ) : items.length === 0 ? (
+          ) : !Array.isArray(items) || items.length === 0 ? (
             <div className="text-center py-3 text-white-50 small px-3">
               No hay accesos disponibles para este rol.
             </div>
