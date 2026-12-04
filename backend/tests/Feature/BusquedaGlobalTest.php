@@ -114,3 +114,31 @@ it('filtra los resultados de busqueda autenticada segun los permisos del rol act
         ->and($resPresidente->json('egresos'))->not->toBeEmpty()
         ->and($resPresidente->json('documentos'))->not->toBeEmpty();
 });
+
+it('rechaza terminos de busqueda excesivamente largos y tipos no textuales', function (): void {
+    $this->getJson('/api/publico/buscar?q='.str_repeat('A', 101))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('q');
+
+    $this->getJson('/api/publico/buscar?q[]=valor')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('q');
+});
+
+it('trata un payload de inyeccion SQL como texto de busqueda', function (): void {
+    Documento::create([
+        'titulo' => 'Documento Publico QA',
+        'tipo' => 'resolucion',
+        'fecha' => '2026-05-10',
+        'gestion' => 2026,
+        'archivo_path' => 'docs/documento.pdf',
+        'publicado' => true,
+        'es_reservado' => false,
+    ]);
+
+    $payload = rawurlencode("' OR 1=1 --");
+    $this->getJson('/api/publico/buscar?q='.$payload)
+        ->assertOk()
+        ->assertJsonCount(0, 'documentos')
+        ->assertJsonCount(0, 'avisos');
+});

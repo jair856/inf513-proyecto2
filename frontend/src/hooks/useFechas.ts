@@ -5,7 +5,7 @@ export const useFechas = () => {
     if (!fechaStr) return '-';
     try {
       const fecha = new Date(fechaStr);
-      if (isNaN(fecha.getTime())) return fechaStr;
+      if (Number.isNaN(fecha.getTime())) return fechaStr;
       return new Intl.DateTimeFormat('es-BO', {
         day: '2-digit',
         month: '2-digit',
@@ -20,7 +20,7 @@ export const useFechas = () => {
     if (!fechaStr) return '-';
     try {
       const fecha = new Date(fechaStr);
-      if (isNaN(fecha.getTime())) return fechaStr;
+      if (Number.isNaN(fecha.getTime())) return fechaStr;
       return new Intl.DateTimeFormat('es-BO', {
         day: '2-digit',
         month: '2-digit',

@@ -9,7 +9,7 @@ import {
   CheckCircle,
   XCircle,
   FileCheck,
-  FileText,
+  Eye,
   AlertTriangle,
   Clock,
   Filter,
@@ -20,6 +20,7 @@ import { useAviso } from '@/hooks/useAviso';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useArchivo } from '@/hooks/useArchivo';
 import { EstadoVacio } from '@/components/common/EstadoVacio';
+import { TablaTarjetas } from '@/components/tablas/TablaTarjetas';
 
 interface EgresoItem {
   id: number;
@@ -50,7 +51,6 @@ interface SaldoFinanciero {
 }
 
 const esquemaCrearEgreso = z.object({
-  fecha: z.string().min(1, 'La fecha es obligatoria.'),
   concepto: z.string().min(5, 'El concepto debe tener al menos 5 caracteres.'),
   justificacion: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
   monto: z.number().positive('El monto debe ser mayor a 0.'),
@@ -100,7 +100,6 @@ export const Egresos: React.FC = () => {
   } = useForm<FormCrearEgreso>({
     resolver: zodResolver(esquemaCrearEgreso),
     defaultValues: {
-      fecha: new Date().toISOString().split('T')[0],
       concepto: '',
       justificacion: '',
       monto: 0,
@@ -127,12 +126,11 @@ export const Egresos: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    cargarDatos();
+    void cargarDatos();
   }, [cargarDatos]);
 
   const abrirModalCrear = () => {
     reset({
-      fecha: new Date().toISOString().split('T')[0],
       concepto: '',
       justificacion: '',
       monto: 0,
@@ -148,7 +146,7 @@ export const Egresos: React.FC = () => {
       const res = await api.post('/finanzas/egresos', valores);
       avisar(res.data.message || 'Solicitud de egreso registrada con éxito.', 'success');
       setModalCrearAbierto(false);
-      cargarDatos();
+      await cargarDatos();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'No se pudo registrar la solicitud de egreso.'
@@ -170,7 +168,7 @@ export const Egresos: React.FC = () => {
     try {
       const res = await api.post(`/finanzas/egresos/${egreso.id}/autorizar`);
       avisar(res.data.message || 'Egreso autorizado exitosamente.', 'success');
-      cargarDatos();
+      await cargarDatos();
     } catch (err: any) {
       avisar(err?.response?.data?.message || 'Error al autorizar el egreso.', 'danger');
     }
@@ -198,7 +196,7 @@ export const Egresos: React.FC = () => {
       });
       avisar(res.data.message || 'Solicitud de egreso rechazada.', 'success');
       setModalRechazarAbierto(false);
-      cargarDatos();
+      await cargarDatos();
     } catch (err: any) {
       setErrorServidor(err?.response?.data?.message || 'Error al rechazar el egreso.');
     } finally {
@@ -236,7 +234,7 @@ export const Egresos: React.FC = () => {
     formData.append('monto_real', montoReal.toString());
     formData.append('comprobante_ejecucion', archivoComprobante);
     if (difiere) {
-      formData.append('justificativo_diferencia', justificativoDif);
+      formData.append('justificativo', justificativoDif);
     }
 
     setGuardando(true);
@@ -247,7 +245,7 @@ export const Egresos: React.FC = () => {
       });
       avisar(res.data.message || 'Egreso ejecutado y respaldado exitosamente.', 'success');
       setModalEjecutarAbierto(false);
-      cargarDatos();
+      await cargarDatos();
     } catch (err: any) {
       setErrorServidor(err?.response?.data?.message || 'Error al ejecutar el egreso.');
     } finally {
@@ -281,7 +279,7 @@ export const Egresos: React.FC = () => {
             Registro, autorización por Presidencia y ejecución financiera con respaldo comprobable.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
@@ -355,11 +353,11 @@ export const Egresos: React.FC = () => {
       )}
 
       {/* Filtros de Estado */}
-      <div className="d-flex align-items-center justify-content-between mb-3">
-        <div className="d-flex align-items-center gap-2">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <Filter size={15} className="text-secondary" />
           <span className="small text-secondary fw-semibold">Filtrar por:</span>
-          <div className="btn-group btn-group-sm">
+          <div className="btn-group btn-group-sm btn-group-responsive">
             {['todos', 'pendiente', 'autorizado', 'ejecutado', 'rechazado'].map((est) => (
               <button
                 key={est}
@@ -391,49 +389,52 @@ export const Egresos: React.FC = () => {
             explicacion="No se encontraron registros de egreso en el estado seleccionado."
           />
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-secondary small text-uppercase">
-                <tr>
-                  <th>Fecha</th>
-                  <th>Concepto y Justificación</th>
-                  <th>Monto Solicitado</th>
-                  <th>Monto Real / Ejecutado</th>
-                  <th>Estado</th>
-                  <th className="text-end pe-3">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="small">
-                {egresosFiltrados.map((eg) => (
-                  <tr key={eg.id}>
-                    <td className="text-secondary fw-semibold">
-                      {new Date(eg.fecha).toLocaleDateString('es-BO', { dateStyle: 'short' })}
-                    </td>
-                    <td>
-                      <div className="fw-semibold text-body">{eg.concepto}</div>
-                      <div className="text-muted text-truncate" style={{ maxWidth: '320px', fontSize: '0.75rem' }}>
+          <TablaTarjetas className="table-hover">
+            <thead className="table-light text-secondary small text-uppercase">
+              <tr>
+                <th>Fecha</th>
+                <th>Concepto y Justificación</th>
+                <th>Monto Solicitado</th>
+                <th>Monto Real / Ejecutado</th>
+                <th>Estado</th>
+                <th className="text-end pe-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="small">
+              {egresosFiltrados.map((eg) => (
+                <tr key={eg.id}>
+                  <td data-label="Fecha" className="text-secondary fw-semibold">
+                    {new Date(eg.fecha).toLocaleDateString('es-BO', { dateStyle: 'short' })}
+                  </td>
+                  <td data-label="Concepto">
+                    <div className="min-w-0">
+                      <div className="fw-semibold text-body text-break">{eg.concepto}</div>
+                      <div className="text-muted text-break" style={{ fontSize: '0.75rem' }}>
                         {eg.justificacion}
                       </div>
                       {eg.motivo_rechazo && (
-                        <div className="text-danger small mt-1">
+                        <div className="text-danger small mt-1 text-break">
                           <strong>Motivo de rechazo:</strong> {eg.motivo_rechazo}
                         </div>
                       )}
                       {eg.justificativo_diferencia && (
-                        <div className="text-warning-emphasis small mt-1">
+                        <div className="text-warning-emphasis small mt-1 text-break">
                           <strong>Diferencia justificada:</strong> {eg.justificativo_diferencia}
                         </div>
                       )}
-                    </td>
-                    <td className="fw-semibold text-secondary">{formatearBs(eg.monto)}</td>
-                    <td>
-                      {eg.monto_real ? (
-                        <span className="fw-bold text-success">{formatearBs(eg.monto_real)}</span>
-                      ) : (
-                        <span className="text-muted fst-italic">-</span>
-                      )}
-                    </td>
-                    <td>
+                    </div>
+                  </td>
+                  <td data-label="Monto solicitado" className="fw-semibold text-secondary">
+                    {formatearBs(eg.monto)}
+                  </td>
+                  <td data-label="Monto real">
+                    {eg.monto_real ? (
+                      <span className="fw-bold text-success">{formatearBs(eg.monto_real)}</span>
+                    ) : (
+                      <span className="text-muted fst-italic">-</span>
+                    )}
+                  </td>
+                  <td data-label="Estado">
                       {eg.estado === 'pendiente' && (
                         <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle d-inline-flex align-items-center gap-1">
                           <Clock size={12} />
@@ -459,64 +460,67 @@ export const Egresos: React.FC = () => {
                         </span>
                       )}
                     </td>
-                    <td className="text-end pe-3">
-                      <div className="btn-group btn-group-sm">
-                        {/* Autorizar / Rechazar (Presidente) */}
-                        {puedeAutorizar && eg.estado === 'pendiente' && (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-outline-success"
-                              onClick={() => handleAutorizar(eg)}
-                              title="Autorizar solicitud de gasto"
-                            >
-                              <CheckCircle size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-outline-danger"
-                              onClick={() => abrirModalRechazo(eg)}
-                              title="Rechazar solicitud de gasto"
-                            >
-                              <XCircle size={14} />
-                            </button>
-                          </>
-                        )}
-
-                        {/* Ejecutar (Secretario de Hacienda) */}
-                        {puedeEjecutar && eg.estado === 'autorizado' && (
+                  <td data-label="Acciones" className="text-end pe-3 celda-acciones">
+                    <div className="btn-group btn-group-sm">
+                      {/* Autorizar / Rechazar (Presidente) */}
+                      {puedeAutorizar && eg.estado === 'pendiente' && (
+                        <>
                           <button
                             type="button"
-                            className="btn btn-primary d-inline-flex align-items-center gap-1"
-                            onClick={() => abrirModalEjecucion(eg)}
+                            className="btn btn-outline-success d-inline-flex align-items-center gap-1"
+                            onClick={() => handleAutorizar(eg)}
+                            title="Autorizar solicitud de gasto"
+                            aria-label="Autorizar solicitud de gasto"
                           >
-                            <FileCheck size={14} />
-                            <span>Ejecutar</span>
+                            <CheckCircle size={14} />
+                            <span className="d-sm-none">Autorizar</span>
                           </button>
-                        )}
-
-                        {/* Ver Comprobante si ya está ejecutado */}
-                        {eg.estado === 'ejecutado' && eg.comprobante_ejecucion_path && (
                           <button
                             type="button"
-                            className="btn btn-outline-secondary d-inline-flex align-items-center gap-1"
-                            disabled={descargando}
-                            onClick={() =>
-                              abrirArchivo(`/finanzas/egresos/${eg.id}/comprobante-ejecucion`)
-                            }
-                            title="Descargar comprobante de respaldo"
+                            className="btn btn-outline-danger d-inline-flex align-items-center gap-1"
+                            onClick={() => abrirModalRechazo(eg)}
+                            title="Rechazar solicitud de gasto"
+                            aria-label="Rechazar solicitud de gasto"
                           >
-                            <FileText size={14} />
-                            <span className="d-none d-md-inline">Comprobante</span>
+                            <XCircle size={14} />
+                            <span className="d-sm-none">Rechazar</span>
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        </>
+                      )}
+
+                      {/* Ejecutar (Secretario de Hacienda) */}
+                      {puedeEjecutar && eg.estado === 'autorizado' && (
+                        <button
+                          type="button"
+                          className="btn btn-primary d-inline-flex align-items-center gap-1"
+                          onClick={() => abrirModalEjecucion(eg)}
+                        >
+                          <FileCheck size={14} />
+                          <span>Ejecutar</span>
+                        </button>
+                      )}
+
+                      {/* Ver Comprobante si ya está ejecutado */}
+                      {eg.estado === 'ejecutado' && eg.comprobante_ejecucion_path && (
+                        <button
+                          type="button"
+                          className="btn btn-outline-secondary d-inline-flex align-items-center gap-1"
+                          disabled={descargando}
+                          onClick={() =>
+                            abrirArchivo(`/finanzas/egresos/${eg.id}/comprobante-ejecucion`)
+                          }
+                          title="Ver comprobante de respaldo"
+                        >
+                          <Eye size={14} />
+                          <span>Ver comprobante</span>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </TablaTarjetas>
         )}
       </div>
 
@@ -547,18 +551,9 @@ export const Egresos: React.FC = () => {
               <form onSubmit={handleSubmit(onSubmitCrear)}>
                 <div className="modal-body px-4 py-3">
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">Fecha <span className="text-danger">*</span></label>
+                    <label htmlFor="egreso-concepto" className="form-label small fw-semibold">Concepto del Gasto </label>
                     <input
-                      type="date"
-                      className={`form-control form-control-sm ${errors.fecha ? 'is-invalid' : ''}`}
-                      {...register('fecha')}
-                    />
-                    {errors.fecha && <div className="invalid-feedback">{errors.fecha.message}</div>}
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label small fw-semibold">Concepto del Gasto <span className="text-danger">*</span></label>
-                    <input
+                      id="egreso-concepto"
                       type="text"
                       className={`form-control form-control-sm ${errors.concepto ? 'is-invalid' : ''}`}
                       placeholder="Ej. Compra de papelería para asamblea general"
@@ -568,8 +563,9 @@ export const Egresos: React.FC = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">Justificación Institucional <span className="text-danger">*</span></label>
+                    <label htmlFor="egreso-justificacion" className="form-label small fw-semibold">Justificación Institucional </label>
                     <textarea
+                      id="egreso-justificacion"
                       rows={3}
                       className={`form-control form-control-sm ${errors.justificacion ? 'is-invalid' : ''}`}
                       placeholder="Describa el motivo y destino institucional del gasto..."
@@ -579,10 +575,11 @@ export const Egresos: React.FC = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">Monto Estimado <span className="text-danger">*</span></label>
+                    <label htmlFor="egreso-monto" className="form-label small fw-semibold">Monto Estimado </label>
                     <div className="input-group input-group-sm">
                       <span className="input-group-text bg-body">Bs.</span>
                       <input
+                        id="egreso-monto"
                         type="number"
                         step="0.01"
                         className={`form-control ${errors.monto ? 'is-invalid' : ''}`}
@@ -655,8 +652,9 @@ export const Egresos: React.FC = () => {
                 </p>
 
                 <div className="mb-3">
-                  <label className="form-label small fw-semibold">Motivo del Rechazo <span className="text-danger">*</span></label>
+                  <label htmlFor="egreso-motivo-rechazo" className="form-label small fw-semibold">Motivo del Rechazo </label>
                   <textarea
+                    id="egreso-motivo-rechazo"
                     rows={3}
                     className="form-control form-control-sm"
                     placeholder="Indique las observaciones o razones por las cuales no se autoriza este desembolso..."
@@ -728,12 +726,13 @@ export const Egresos: React.FC = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">
-                      Monto Real Efectivamente Pagado <span className="text-danger">*</span>
+                    <label htmlFor="egreso-monto-real" className="form-label small fw-semibold">
+                      Monto Real Efectivamente Pagado 
                     </label>
                     <div className="input-group input-group-sm">
                       <span className="input-group-text bg-body">Bs.</span>
                       <input
+                        id="egreso-monto-real"
                         type="number"
                         step="0.01"
                         className="form-control"
@@ -746,10 +745,11 @@ export const Egresos: React.FC = () => {
 
                   {Number(montoReal) !== Number(egresoSeleccionado.monto) && (
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold text-warning-emphasis">
-                        Justificativo Obligatorio de Diferencia <span className="text-danger">*</span>
+                      <label htmlFor="egreso-justificativo-dif" className="form-label small fw-semibold text-warning-emphasis">
+                        Justificativo Obligatorio de Diferencia 
                       </label>
                       <textarea
+                        id="egreso-justificativo-dif"
                         rows={2}
                         className="form-control form-control-sm border-warning"
                         placeholder="Explique el motivo por el cual el monto real pagado difiere del autorizado..."
@@ -761,10 +761,11 @@ export const Egresos: React.FC = () => {
                   )}
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">
-                      Comprobante de Respaldo (PDF o Imagen) <span className="text-danger">*</span>
+                    <label htmlFor="egreso-comprobante" className="form-label small fw-semibold">
+                      Comprobante de Respaldo (PDF o Imagen) 
                     </label>
                     <input
+                      id="egreso-comprobante"
                       type="file"
                       className="form-control form-control-sm"
                       accept=".pdf,image/png,image/jpeg"

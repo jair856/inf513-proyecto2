@@ -71,7 +71,7 @@ export const BandejaBuzon: React.FC = () => {
   }, [filtroEstado, filtroTipo]);
 
   useEffect(() => {
-    cargarMensajes();
+    void cargarMensajes();
   }, [cargarMensajes]);
 
   const abrirModalAtender = (m: MensajeBuzonItem) => {
@@ -102,7 +102,7 @@ export const BandejaBuzon: React.FC = () => {
       });
       avisar(res.data.message || 'Mensaje del buzón atendido y respondido.', 'success');
       setModalAtenderAbierto(false);
-      cargarMensajes();
+      await cargarMensajes();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'Error al registrar la respuesta al mensaje.'
@@ -188,10 +188,10 @@ export const BandejaBuzon: React.FC = () => {
       {/* Barra de Filtros */}
       <div className="card shadow-sm border-0 rounded-3 mb-4 p-3 bg-body">
         <div className="d-flex flex-wrap align-items-center gap-3">
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex flex-wrap align-items-center gap-2">
             <Filter size={15} className="text-secondary" />
             <span className="small text-secondary fw-semibold">Estado:</span>
-            <div className="btn-group btn-group-sm">
+            <div className="btn-group btn-group-sm btn-group-responsive">
               {['todos', 'pendiente', 'en_proceso', 'resuelto'].map((est) => (
                 <button
                   key={est}
@@ -207,11 +207,11 @@ export const BandejaBuzon: React.FC = () => {
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-2 ms-sm-auto">
-            <span className="small text-secondary fw-semibold">Tipo:</span>
+          <div className="d-flex align-items-center gap-2 ms-md-auto w-100 w-md-auto">
+            <span className="small text-secondary fw-semibold flex-shrink-0">Tipo:</span>
             <select
-              className="form-select form-select-sm"
-              style={{ width: '150px' }}
+              className="form-select form-select-sm flex-grow-1 flex-md-grow-0"
+              style={{ minWidth: '150px' }}
               value={filtroTipo}
               onChange={(e) => setFiltroTipo(e.target.value)}
             >
@@ -262,13 +262,13 @@ export const BandejaBuzon: React.FC = () => {
                       {m.mensaje}
                     </p>
 
-                    <div className="d-flex align-items-center justify-content-between pt-2 border-top">
+                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
                       <div className="small text-muted d-flex align-items-center gap-1">
                         <User size={13} />
                         <span>Enviado por: {m.autor?.name || 'Docente Afiliado'}</span>
                       </div>
 
-                      {m.estado !== 'resuelto' ? (
+                      {m.estado !== 'resuelto' && !m.respuesta ? (
                         <button
                           type="button"
                           className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
@@ -280,14 +280,14 @@ export const BandejaBuzon: React.FC = () => {
                       ) : (
                         <span className="small text-success fw-semibold d-inline-flex align-items-center gap-1">
                           <CheckCircle2 size={14} />
-                          <span>Mensaje ya resuelto</span>
+                          <span>{m.respuesta ? `Respondido por ${m.respondedor?.name || 'la directiva'}` : 'Mensaje ya resuelto'}</span>
                         </span>
                       )}
                     </div>
 
                     {m.respuesta && (
                       <div className="mt-3 p-3 rounded-3 bg-body-tertiary border">
-                        <div className="d-flex align-items-center justify-content-between mb-1">
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
                           <strong className="small text-primary">
                             Respuesta institucional ({m.respondedor?.name || 'Directiva'}):
                           </strong>
@@ -353,8 +353,9 @@ export const BandejaBuzon: React.FC = () => {
 
                   <div className="row g-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">Nuevo Estado <span className="text-danger">*</span></label>
+                      <label htmlFor="buzon-nuevo-estado" className="form-label small fw-semibold">Nuevo Estado </label>
                       <select
+                        id="buzon-nuevo-estado"
                         className="form-select form-select-sm"
                         value={nuevoEstado}
                         onChange={(e) => setNuevoEstado(e.target.value as any)}
@@ -365,8 +366,9 @@ export const BandejaBuzon: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">Fecha Estimada de Resolución (Opcional)</label>
+                      <label htmlFor="buzon-fecha-estimada" className="form-label small fw-semibold">Fecha Estimada de Resolución (Opcional)</label>
                       <input
+                        id="buzon-fecha-estimada"
                         type="date"
                         className="form-control form-control-sm"
                         value={fechaEstimada}
@@ -375,8 +377,9 @@ export const BandejaBuzon: React.FC = () => {
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">Respuesta Institucional al Docente <span className="text-danger">*</span></label>
+                      <label htmlFor="buzon-respuesta" className="form-label small fw-semibold">Respuesta Institucional al Docente </label>
                       <textarea
+                        id="buzon-respuesta"
                         rows={4}
                         className="form-control form-control-sm"
                         placeholder="Escriba la respuesta oficial de la directiva..."

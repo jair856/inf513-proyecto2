@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $trustedProxies = config('app.trusted_proxies', []);
+        if ($trustedProxies !== []) {
+            TrustProxies::at($trustedProxies);
+        }
+
         Sanctum::authenticateAccessTokensUsing(function (PersonalAccessToken $accessToken, bool $isValid): bool {
             if (! $isValid) {
                 return false;
@@ -49,9 +55,23 @@ class AppServiceProvider extends ServiceProvider
             )));
 
             return [
-                Limit::perMinute(5)->by($identificador.'|'.$request->ip()),
+                Limit::perMinute(5)->by('codigo:'.$identificador),
                 Limit::perMinute(30)->by('ip:'.$request->ip()),
             ];
+        });
+
+        RateLimiter::for('push-test', function (Request $request) {
+            $user = $request->user();
+            $userId = $user ? $user->getAuthIdentifier() : null;
+
+            return Limit::perMinute(3)->by('push-test:user:'.($userId ?? $request->ip()));
+        });
+
+        RateLimiter::for('api-user', function (Request $request) {
+            $user = $request->user();
+            $key = $user ? 'user:'.$user->getAuthIdentifier() : 'ip:'.$request->ip();
+
+            return Limit::perMinute(180)->by($key);
         });
 
         $this->configureDefaults();

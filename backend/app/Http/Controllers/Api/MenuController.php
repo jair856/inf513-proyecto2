@@ -16,13 +16,20 @@ class MenuController extends Controller
     {
         $user = $request->user();
         $permisosActivos = $user->permisosActivos();
+        $rutasOcultas = in_array($user->active_cargo, ['presidente', 'secretario_hacienda'], true)
+            ? ['/mis-aportes', '/calendario']
+            : [];
 
         $items = MenuItem::query()
             ->where('activo', true)
             ->orderBy('orden')
             ->orderBy('id')
             ->get(['id', 'etiqueta', 'ruta', 'icono', 'orden', 'padre_id', 'permiso_requerido'])
-            ->filter(function (MenuItem $item) use ($permisosActivos): bool {
+            ->filter(function (MenuItem $item) use ($permisosActivos, $rutasOcultas): bool {
+                if (in_array($item->ruta, $rutasOcultas, true)) {
+                    return false;
+                }
+
                 if ($item->permiso_requerido === null) {
                     return true;
                 }

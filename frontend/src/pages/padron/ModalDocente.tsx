@@ -174,12 +174,18 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
       role="dialog"
       aria-modal="true"
       style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)', zIndex: 10050 }}
-      onClick={cerrar}
+      onClick={(e) => {
+        if (
+          e.target === e.currentTarget ||
+          (e.target instanceof HTMLElement && e.target.classList.contains('modal-dialog'))
+        ) {
+          cerrar();
+        }
+      }}
     >
       <div
         className="modal-dialog modal-dialog-centered modal-dialog-custom modal-lg"
         style={{ maxWidth: '680px' }}
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-content shadow-lg border-0 rounded-3">
           <div className="modal-header border-0 pb-0 pt-3 px-4">
@@ -212,10 +218,11 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
 
               <div className="row g-3">
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">
-                    Nombres <span className="text-danger">*</span>
+                  <label htmlFor="docente-nombres" className="form-label fw-medium mb-1">
+                    Nombres 
                   </label>
                   <input
+                    id="docente-nombres"
                     type="text"
                     className={`form-control ${errors.nombres ? 'is-invalid' : ''}`}
                     placeholder="Ej. Juan Carlos"
@@ -227,10 +234,11 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">
-                    Apellidos <span className="text-danger">*</span>
+                  <label htmlFor="docente-apellidos" className="form-label fw-medium mb-1">
+                    Apellidos 
                   </label>
                   <input
+                    id="docente-apellidos"
                     type="text"
                     className={`form-control ${errors.apellidos ? 'is-invalid' : ''}`}
                     placeholder="Ej. Perez Prado"
@@ -242,10 +250,11 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">
-                    Número de Registro (Código) <span className="text-danger">*</span>
+                  <label htmlFor="docente-codigo" className="form-label fw-medium mb-1">
+                    Número de Registro (Código) 
                   </label>
                   <input
+                    id="docente-codigo"
                     type="text"
                     className={`form-control font-monospace ${errors.codigo_docente ? 'is-invalid' : ''}`}
                     placeholder="3 o 4 dígitos (ej. 8590)"
@@ -259,10 +268,11 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">
+                  <label htmlFor="docente-ci" className="form-label fw-medium mb-1">
                     Cédula de Identidad (CI)
                   </label>
                   <input
+                    id="docente-ci"
                     type="text"
                     className={`form-control ${errors.ci ? 'is-invalid' : ''}`}
                     placeholder="Ej. 6543210 (contraseña inicial)"
@@ -274,8 +284,9 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">Carrera / Departamento</label>
+                  <label htmlFor="docente-carrera" className="form-label fw-medium mb-1">Carrera / Departamento</label>
                   <input
+                    id="docente-carrera"
                     type="text"
                     className={`form-control ${errors.carrera ? 'is-invalid' : ''}`}
                     placeholder="Ej. Ingeniería Informática"
@@ -287,8 +298,9 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">Celular de Contacto</label>
+                  <label htmlFor="docente-celular" className="form-label fw-medium mb-1">Celular de Contacto</label>
                   <input
+                    id="docente-celular"
                     type="text"
                     className={`form-control ${errors.celular ? 'is-invalid' : ''}`}
                     placeholder="Ej. 70012345"
@@ -300,8 +312,9 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">Correo Electrónico</label>
+                  <label htmlFor="docente-email" className="form-label fw-medium mb-1">Correo Electrónico</label>
                   <input
+                    id="docente-email"
                     type="email"
                     className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                     placeholder="nombre@uagrm.edu.bo"
@@ -313,8 +326,9 @@ export const ModalDocente: React.FC<ModalDocenteProps> = ({
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label fw-medium mb-1">Dirección / Domicilio</label>
+                  <label htmlFor="docente-direccion" className="form-label fw-medium mb-1">Dirección / Domicilio</label>
                   <input
+                    id="docente-direccion"
                     type="text"
                     className={`form-control ${errors.direccion ? 'is-invalid' : ''}`}
                     placeholder="Ej. Av. Busch #123"

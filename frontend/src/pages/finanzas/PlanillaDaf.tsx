@@ -9,7 +9,6 @@ import {
   RefreshCw,
   PlusCircle,
   AlertTriangle,
-  CheckCircle2,
   Calendar,
   Building,
   Users,
@@ -18,6 +17,7 @@ import { api } from '@/services/api';
 import { useAviso } from '@/hooks/useAviso';
 import { useConfirm } from '@/hooks/useConfirm';
 import { EstadoVacio } from '@/components/common/EstadoVacio';
+import { TablaTarjetas } from '@/components/tablas/TablaTarjetas';
 
 interface CierreItem {
   id: number;
@@ -116,7 +116,7 @@ export const PlanillaDaf: React.FC = () => {
   }, [mesActualNum, anioActualNum]);
 
   useEffect(() => {
-    cargarDatos();
+    void cargarDatos();
   }, [cargarDatos]);
 
   const abrirModalCierre = () => {
@@ -146,7 +146,7 @@ export const PlanillaDaf: React.FC = () => {
       const res = await api.post('/finanzas/cerrar-mes', valores);
       avisar(res.data.message || 'Período mensual cerrado exitosamente.', 'success');
       setModalAbierto(false);
-      cargarDatos();
+      await cargarDatos();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'Error al registrar y cerrar el período mensual.'
@@ -177,7 +177,7 @@ export const PlanillaDaf: React.FC = () => {
             Registro global de aportes docentes recibidos de la DAF, fondos de la federación y cierre contable mensual.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
@@ -210,10 +210,10 @@ export const PlanillaDaf: React.FC = () => {
 
       {/* Estado del Mes Actual */}
       <div className="row g-3 mb-4">
-        <div className="col-12 col-lg-8">
-          <div className="card shadow-sm border-0 rounded-3 p-4 bg-body h-100">
-            <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-              <div className="d-flex align-items-center gap-2">
+        <div className="col-12">
+          <div className="card shadow-sm border-0 rounded-3 p-3 p-sm-4 bg-body">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+              <div className="d-flex flex-wrap align-items-center gap-2">
                 <Calendar size={20} className="text-primary" />
                 <h5 className="fw-bold mb-0">
                   Período Actual: {NOMBRES_MESES[mesActualNum - 1]} {anioActualNum}
@@ -282,26 +282,6 @@ export const PlanillaDaf: React.FC = () => {
           </div>
         </div>
 
-        {/* Resumen Informativo */}
-        <div className="col-12 col-lg-4">
-          <div className="card shadow-sm border-0 rounded-3 p-4 bg-body h-100">
-            <h6 className="fw-bold text-secondary text-uppercase small mb-3">Normativa de Recaudación</h6>
-            <ul className="list-unstyled small text-secondary mb-0 d-flex flex-column gap-2">
-              <li className="d-flex align-items-start gap-2">
-                <CheckCircle2 size={16} className="text-success flex-shrink-0 mt-0.5" />
-                <span>La planilla DAF consolida la retención oficial para todos los docentes activos afiliados.</span>
-              </li>
-              <li className="d-flex align-items-start gap-2">
-                <CheckCircle2 size={16} className="text-success flex-shrink-0 mt-0.5" />
-                <span>El registro de cierre impacta directamente en el saldo disponible de la institución.</span>
-              </li>
-              <li className="d-flex align-items-start gap-2">
-                <CheckCircle2 size={16} className="text-success flex-shrink-0 mt-0.5" />
-                <span>Los docentes pueden consultar el saldo resultante mensual en Transparencia Institucional.</span>
-              </li>
-            </ul>
-          </div>
-        </div>
       </div>
 
       {/* Historial de Meses Cerrados */}
@@ -322,38 +302,36 @@ export const PlanillaDaf: React.FC = () => {
             explicacion="Aún no se han registrado períodos cerrados de planilla contable."
           />
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-secondary small text-uppercase">
-                <tr>
-                  <th>Período</th>
-                  <th>Aporte DAF (Docentes)</th>
-                  <th>Aporte Federación</th>
-                  <th>Total Consolidado</th>
-                  <th>Cerrado Por</th>
-                  <th>Fecha de Cierre</th>
+          <TablaTarjetas className="table-hover">
+            <thead className="table-light text-secondary small text-uppercase">
+              <tr>
+                <th>Período</th>
+                <th>Aporte DAF (Docentes)</th>
+                <th>Aporte Federación</th>
+                <th>Total Consolidado</th>
+                <th>Cerrado Por</th>
+                <th>Fecha de Cierre</th>
+              </tr>
+            </thead>
+            <tbody className="small">
+              {historialCierres.map((c) => (
+                <tr key={c.id}>
+                  <td data-label="Período" className="fw-bold text-body">
+                    {NOMBRES_MESES[c.mes - 1]} {c.gestion}
+                  </td>
+                  <td data-label="Aporte DAF" className="text-primary fw-semibold">{formatearBs(c.monto_docentes)}</td>
+                  <td data-label="Aporte Fed." className="text-success fw-semibold">{formatearBs(c.monto_federacion)}</td>
+                  <td data-label="Total" className="fw-bold text-body">{formatearBs(c.total_consolidado)}</td>
+                  <td data-label="Cerrado Por">{c.cerrado_por}</td>
+                  <td data-label="Fecha" className="text-secondary">
+                    {new Date(c.fecha_cierre).toLocaleDateString('es-BO', {
+                      dateStyle: 'medium',
+                    })}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="small">
-                {historialCierres.map((c) => (
-                  <tr key={c.id}>
-                    <td className="fw-bold text-body">
-                      {NOMBRES_MESES[c.mes - 1]} {c.gestion}
-                    </td>
-                    <td className="text-primary fw-semibold">{formatearBs(c.monto_docentes)}</td>
-                    <td className="text-success fw-semibold">{formatearBs(c.monto_federacion)}</td>
-                    <td className="fw-bold text-body">{formatearBs(c.total_consolidado)}</td>
-                    <td>{c.cerrado_por}</td>
-                    <td className="text-secondary">
-                      {new Date(c.fecha_cierre).toLocaleDateString('es-BO', {
-                        dateStyle: 'medium',
-                      })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </TablaTarjetas>
         )}
       </div>
 
@@ -388,12 +366,13 @@ export const PlanillaDaf: React.FC = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">
-                      Monto Retenido Planilla DAF (Docentes) <span className="text-danger">*</span>
+                    <label htmlFor="planilla-monto-docentes" className="form-label small fw-semibold">
+                      Monto Retenido Planilla DAF (Docentes) 
                     </label>
                     <div className="input-group input-group-sm">
                       <span className="input-group-text bg-body">Bs.</span>
                       <input
+                        id="planilla-monto-docentes"
                         type="number"
                         step="0.01"
                         className={`form-control ${errors.monto_docentes ? 'is-invalid' : ''}`}
@@ -407,12 +386,13 @@ export const PlanillaDaf: React.FC = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="planilla-monto-federacion" className="form-label small fw-semibold">
                       Monto de Aportes Federación (Opcional)
                     </label>
                     <div className="input-group input-group-sm">
                       <span className="input-group-text bg-body">Bs.</span>
                       <input
+                        id="planilla-monto-federacion"
                         type="number"
                         step="0.01"
                         className={`form-control ${errors.monto_federacion ? 'is-invalid' : ''}`}

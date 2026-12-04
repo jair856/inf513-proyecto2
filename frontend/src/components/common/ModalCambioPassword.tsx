@@ -78,21 +78,15 @@ export const ModalCambioPassword: React.FC<ModalCambioPasswordProps> = ({ abiert
   };
 
   return (
-    <div
-      className="modal fade show d-block"
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)', zIndex: 10050 }}
-      onClick={cerrar}
-    >
-      <div
-        className="modal-dialog modal-dialog-centered modal-dialog-custom"
-        style={{ maxWidth: '480px' }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="modal-content shadow-lg border-0 rounded-3">
-          <div className="modal-header border-0 pb-0 pt-3 px-4">
+    <section className="container-fluid" aria-labelledby="cambiar-password-titulo">
+      <div className="d-flex align-items-center gap-2 mb-1">
+        <Lock className="text-primary" size={28} />
+        <h2 id="cambiar-password-titulo" className="fw-bold mb-0">Cambiar contraseña</h2>
+      </div>
+      <p className="text-secondary mb-4">Actualice la contraseña de acceso a su cuenta.</p>
+      <div className="card shadow-sm border-0">
+        <div className="card-body p-4">
+          <div className="d-none">
             <div className="d-flex align-items-center gap-2">
               <div
                 className="rounded-circle d-flex align-items-center justify-content-center bg-primary-subtle text-primary"
@@ -110,18 +104,19 @@ export const ModalCambioPassword: React.FC<ModalCambioPasswordProps> = ({ abiert
             />
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="px-4 py-3">
-            <div className="modal-body p-0">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div>
               <p className="text-secondary mb-3" style={{ fontSize: '0.92rem' }}>
                 Ingrese su contraseña actual y defina una nueva contraseña segura.
               </p>
 
               <div className="mb-3">
-                <label className="form-label fw-medium mb-1">
-                  Contraseña Actual <span className="text-danger">*</span>
+                <label htmlFor="cambio-password-actual" className="form-label fw-medium mb-1">
+                  Contraseña Actual 
                 </label>
                 <div className="input-group">
                   <input
+                    id="cambio-password-actual"
                     type={verPasswordActual ? 'text' : 'password'}
                     className={`form-control ${errors.current_password ? 'is-invalid' : ''}`}
                     placeholder="Contraseña actual"
@@ -145,11 +140,12 @@ export const ModalCambioPassword: React.FC<ModalCambioPasswordProps> = ({ abiert
               </div>
 
               <div className="mb-3">
-                <label className="form-label fw-medium mb-1">
-                  Nueva Contraseña <span className="text-danger">*</span>
+                <label htmlFor="cambio-password-nueva" className="form-label fw-medium mb-1">
+                  Nueva Contraseña 
                 </label>
                 <div className="input-group">
                   <input
+                    id="cambio-password-nueva"
                     type={verNuevaPassword ? 'text' : 'password'}
                     className={`form-control ${errors.new_password ? 'is-invalid' : ''}`}
                     placeholder="Al menos 4 caracteres"
@@ -173,10 +169,11 @@ export const ModalCambioPassword: React.FC<ModalCambioPasswordProps> = ({ abiert
               </div>
 
               <div className="mb-3">
-                <label className="form-label fw-medium mb-1">
-                  Confirmar Nueva Contraseña <span className="text-danger">*</span>
+                <label htmlFor="cambio-password-confirmar" className="form-label fw-medium mb-1">
+                  Confirmar Nueva Contraseña 
                 </label>
                 <input
+                  id="cambio-password-confirmar"
                   type={verNuevaPassword ? 'text' : 'password'}
                   className={`form-control ${errors.new_password_confirmation ? 'is-invalid' : ''}`}
                   placeholder="Repita la nueva contraseña"
@@ -202,7 +199,7 @@ export const ModalCambioPassword: React.FC<ModalCambioPasswordProps> = ({ abiert
               )}
             </div>
 
-            <div className="modal-footer border-0 p-0 pt-2 d-flex justify-content-end gap-2">
+            <div className="d-flex flex-wrap justify-content-end gap-2 mt-4">
               <button
                 type="button"
                 className="btn btn-outline-secondary px-3"
@@ -220,8 +217,8 @@ export const ModalCambioPassword: React.FC<ModalCambioPasswordProps> = ({ abiert
               </button>
             </div>
           </form>
-        </div>
       </div>
-    </div>
+      </div>
+    </section>
   );
 };

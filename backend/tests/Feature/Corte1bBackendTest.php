@@ -9,8 +9,8 @@ it('devuelve en /api/menu solo los ítems cuyo permiso tiene el rol activo', fun
     $esperadosPorCargo = [
         'presidente' => [
             '/dashboard', '/usuarios', '/auditoria', '/padron',
-            '/finanzas/egresos', '/mis-aportes', '/documentos',
-            '/comunicacion/pendientes', '/calendario', '/buzon',
+            '/finanzas/egresos', '/documentos',
+            '/comunicacion/pendientes', '/buzon',
         ],
         'secretario_general' => [
             '/dashboard', '/padron', '/finanzas/egresos', '/mis-aportes',
@@ -18,7 +18,7 @@ it('devuelve en /api/menu solo los ítems cuyo permiso tiene el rol activo', fun
         ],
         'secretario_hacienda' => [
             '/dashboard', '/padron', '/finanzas/planilla-daf', '/finanzas/egresos',
-            '/mis-aportes', '/documentos', '/calendario', '/buzon',
+            '/documentos', '/buzon',
         ],
         'docente_afiliado' => [
             '/mis-aportes', '/documentos', '/calendario', '/mi-buzon',
@@ -48,11 +48,11 @@ it('filtra /api/menu según el rol activo cuando un directivo cambia a modo doce
 
 it('registra login fallido con IP y sin contraseña, y login exitoso en audit_logs', function (): void {
     $user = AuthorizationTestHelper::user('presidente');
+    $user->forceFill(['codigo_acceso' => 'PRES-AUD-1'])->save();
 
     $this->withServerVariables(['REMOTE_ADDR' => '190.10.20.30'])
         ->postJson('/api/auth/login', [
-            'email' => $user->email,
-            'cargo' => 'presidente',
+            'codigo' => 'PRES-AUD-1',
             'password' => 'ClaveIncorrecta123!',
         ])
         ->assertUnauthorized();
@@ -60,13 +60,12 @@ it('registra login fallido con IP y sin contraseña, y login exitoso en audit_lo
     $logFallido = AuditLog::where('accion', 'Inicio de sesión fallido')->latest('id')->first();
     expect($logFallido)->not->toBeNull();
     expect($logFallido->ip)->toBe('190.10.20.30');
-    expect($logFallido->detalles)->toContain($user->email);
+    expect($logFallido->detalles)->toContain('PRES-AUD-1');
     expect($logFallido->detalles)->not->toContain('ClaveIncorrecta123!');
 
     $this->withServerVariables(['REMOTE_ADDR' => '190.10.20.31'])
         ->postJson('/api/auth/login', [
-            'email' => $user->email,
-            'cargo' => 'presidente',
+            'codigo' => 'PRES-AUD-1',
             'password' => 'Test-password-123',
         ])
         ->assertOk();

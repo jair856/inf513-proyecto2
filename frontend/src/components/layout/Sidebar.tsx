@@ -15,7 +15,7 @@ import {
   Inbox,
   MessageSquare,
   FileText,
-  LogOut,
+  KeyRound,
   X,
   LucideIcon,
 } from 'lucide-react';
@@ -26,6 +26,8 @@ import { useAuth } from '@/hooks/useAuth';
 interface SidebarProps {
   mobileAbierto: boolean;
   onCerrarMobile: () => void;
+  onAbrirCambioPassword: () => void;
+  onNavegar: () => void;
 }
 
 const iconoMap: Record<string, LucideIcon> = {
@@ -44,8 +46,13 @@ const iconoMap: Record<string, LucideIcon> = {
   MessageSquare,
 };
 
-export const Sidebar: React.FC<SidebarProps> = ({ mobileAbierto, onCerrarMobile }) => {
-  const { cargoActivo, logout } = useAuth();
+export const Sidebar: React.FC<SidebarProps> = ({
+  mobileAbierto,
+  onCerrarMobile,
+  onAbrirCambioPassword,
+  onNavegar,
+}) => {
+  const { cargoActivo, puede } = useAuth();
   const [items, setItems] = useState<MenuItemData[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
 
@@ -80,31 +87,32 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileAbierto, onCerrarMobile 
     <>
       {/* Fondo oscuro móvil */}
       {mobileAbierto && (
-        <div
-          className="sidebar-overlay d-lg-none position-fixed top-0 start-0 w-100 h-100"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1040 }}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Cerrar menú lateral"
+          className="sidebar-overlay d-lg-none position-fixed top-0 start-0 w-100 h-100 border-0 p-0"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
           onClick={onCerrarMobile}
         />
       )}
 
       <aside
         id="sidebar"
+        aria-label="Navegación lateral"
         className={`sidebar ${mobileAbierto ? 'mobile-open show' : ''}`}
-        style={{
-          transform: mobileAbierto ? 'translateX(0)' : undefined,
-        }}
       >
         {/* Cabecera del Sidebar */}
         <div className="sidebar-brand d-flex align-items-center justify-content-between">
           <NavLink
-            to="/dashboard"
+            to={puede('estadisticas.ver') ? '/dashboard' : '/mis-aportes'}
             className="d-flex align-items-center gap-2 text-decoration-none"
             onClick={onCerrarMobile}
           >
             <img
               src="/images/logo-horizontal.png"
               alt="Logo AUPFICH"
-              style={{ maxHeight: '42px', maxWidth: '180px', objectFit: 'contain' }}
+              className="sidebar-logo"
               onError={(e) => {
                 // Fallback si la imagen no carga
                 const target = e.currentTarget;
@@ -116,7 +124,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileAbierto, onCerrarMobile 
 
           <button
             type="button"
-            className="btn btn-sm text-white-50 d-lg-none p-1"
+            className="btn btn-sm text-white d-lg-none d-inline-flex align-items-center justify-content-center flex-shrink-0 border-0 p-2"
+            style={{ minWidth: '40px', minHeight: '40px' }}
             onClick={onCerrarMobile}
             aria-label="Cerrar barra lateral"
           >
@@ -135,13 +144,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileAbierto, onCerrarMobile 
               <div className="spinner-border spinner-border-sm me-2" role="status" />
               Cargando menú...
             </div>
-          ) : !Array.isArray(items) || items.length === 0 ? (
-            <div className="text-center py-3 text-white-50 small px-3">
-              No hay accesos disponibles para este rol.
-            </div>
           ) : (
             <ul className="list-unstyled mb-0 px-2">
-              {items.map((item) => (
+              {!Array.isArray(items) || items.length === 0 ? (
+                <li className="text-center py-3 text-white-50 small px-3">
+                  No hay accesos disponibles para este rol.
+                </li>
+              ) : items.map((item) => (
                 <li key={item.id} className="mb-1">
                   <NavLink
                     to={item.ruta}
@@ -150,28 +159,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileAbierto, onCerrarMobile 
                         isActive ? 'active fw-bold' : ''
                       }`
                     }
-                    onClick={onCerrarMobile}
+                    onClick={() => {
+                      onNavegar();
+                      onCerrarMobile();
+                    }}
                   >
                     {renderIcono(item.icono)}
-                    <span className="text-truncate">{item.etiqueta}</span>
+                    <span className="sidebar-item-label">{item.etiqueta}</span>
                   </NavLink>
                 </li>
               ))}
+              <li className="mb-1">
+                <button
+                  type="button"
+                  className="nav-item d-flex align-items-center gap-3 px-3 py-2 rounded-2 text-decoration-none w-100 border-0 bg-transparent text-white"
+                  onClick={() => {
+                    onAbrirCambioPassword();
+                    onCerrarMobile();
+                  }}
+                >
+                  <KeyRound size={20} className="flex-shrink-0" />
+                  <span className="sidebar-item-label">Cambiar contraseña</span>
+                </button>
+              </li>
             </ul>
           )}
         </nav>
 
         {/* Pie de Barra Lateral: Botón Cerrar Sesión */}
-        <div className="sidebar-footer p-3 border-top border-white-10 mt-auto">
-          <button
-            type="button"
-            className="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2 py-2"
-            onClick={() => void logout()}
-          >
-            <LogOut size={18} />
-            <span>Cerrar Sesión</span>
-          </button>
-        </div>
       </aside>
     </>
   );

@@ -16,6 +16,7 @@ import {
 import { api } from '@/services/api';
 import { useAviso } from '@/hooks/useAviso';
 import { EstadoVacio } from '@/components/common/EstadoVacio';
+import { TablaTarjetas } from '@/components/tablas/TablaTarjetas';
 
 interface AvisoItem {
   id: number;
@@ -104,7 +105,7 @@ export const RedaccionAvisos: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    cargarAvisos();
+    void cargarAvisos();
   }, [cargarAvisos]);
 
   const abrirModalCrear = () => {
@@ -137,23 +138,37 @@ export const RedaccionAvisos: React.FC = () => {
     setModalAbierto(true);
   };
 
-  const onSubmitAviso = async (valores: FormAviso) => {
+  const onSubmitAviso = async (valores: FormAviso, comoBorrador: boolean = false) => {
     setGuardando(true);
     setErrorServidor(null);
     try {
       if (avisoAEditar) {
-        const res = await api.put(`/avisos/${avisoAEditar.id}`, valores);
-        avisar(res.data.message || 'Aviso actualizado correctamente.', 'success');
-      } else {
-        const res = await api.post('/avisos', valores);
+        const res = await api.put(`/avisos/${avisoAEditar.id}`, {
+          ...valores,
+          enviar_aprobacion: !comoBorrador,
+        });
         avisar(
           res.data.message ||
-            'Aviso redactado y enviado a Presidencia para su revisión y aprobación.',
+            (comoBorrador
+              ? 'Borrador actualizado correctamente.'
+              : 'Aviso corregido y enviado a Presidencia para su aprobación.'),
+          'success'
+        );
+      } else {
+        const res = await api.post('/avisos', {
+          ...valores,
+          guardar_como_borrador: comoBorrador,
+        });
+        avisar(
+          res.data.message ||
+            (comoBorrador
+              ? 'Borrador guardado correctamente.'
+              : 'Aviso redactado y enviado a Presidencia para su revisión y aprobación.'),
           'success'
         );
       }
       setModalAbierto(false);
-      cargarAvisos();
+      await cargarAvisos();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'Error al guardar el comunicado o convocatoria.'
@@ -190,7 +205,7 @@ export const RedaccionAvisos: React.FC = () => {
             Redacción oficial por Secretaría General para asambleas, eventos gremiales y avisos docentes.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
@@ -233,71 +248,75 @@ export const RedaccionAvisos: React.FC = () => {
             explicacion="Presione 'Redactar Aviso' para crear una nueva convocatoria o comunicado."
           />
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-secondary small text-uppercase">
-                <tr>
-                  <th>Tipo y Título</th>
-                  <th>Fecha de Evento / Publicación</th>
-                  <th>Estado</th>
-                  <th className="text-end pe-4">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="small">
-                {avisos.map((av) => (
-                  <tr key={av.id}>
-                    <td>
-                      <div className="fw-semibold text-body">{av.titulo}</div>
-                      <div className="text-muted text-truncate" style={{ maxWidth: '380px', fontSize: '0.75rem' }}>
+          <TablaTarjetas className="table-hover">
+            <thead className="table-light text-secondary small text-uppercase">
+              <tr>
+                <th>Tipo y Título</th>
+                <th>Fecha de Evento / Publicación</th>
+                <th>Estado</th>
+                <th className="text-end pe-4">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="small">
+              {avisos.map((av) => (
+                <tr key={av.id}>
+                  <td data-label="Aviso">
+                    <div className="min-w-0">
+                      <div className="fw-semibold text-body text-break">{av.titulo}</div>
+                      <div className="text-muted text-break" style={{ fontSize: '0.75rem' }}>
                         {av.contenido}
                       </div>
                       {av.observacion && av.estado === 'devuelto' && (
-                        <div className="text-danger small mt-1">
+                        <div className="text-danger small mt-1 text-break">
                           <strong>Observación de Presidencia:</strong> {av.observacion}
                         </div>
                       )}
-                    </td>
-                    <td className="text-secondary">
-                      {av.fecha_evento ? (
-                        <div className="d-flex align-items-center gap-1">
-                          <Calendar size={13} className="text-primary" />
-                          <span>{new Date(av.fecha_evento).toLocaleDateString('es-BO', { dateStyle: 'medium' })}</span>
-                          {av.hora_evento && <span className="text-muted">({av.hora_evento})</span>}
-                        </div>
-                      ) : (
-                        <span className="text-muted">
-                          {new Date(av.created_at).toLocaleDateString('es-BO', { dateStyle: 'short' })}
-                        </span>
-                      )}
-                    </td>
-                    <td>{formatearBadgeEstado(av.estado)}</td>
-                    <td className="text-end pe-4">
-                      <div className="btn-group btn-group-sm">
+                    </div>
+                  </td>
+                  <td data-label="Fecha" className="text-secondary">
+                    {av.fecha_evento ? (
+                      <div className="d-flex flex-wrap align-items-center gap-1">
+                        <Calendar size={13} className="text-primary flex-shrink-0" />
+                        <span>{new Date(av.fecha_evento).toLocaleDateString('es-BO', { dateStyle: 'medium' })}</span>
+                        {av.hora_evento && <span className="text-muted">({av.hora_evento})</span>}
+                      </div>
+                    ) : (
+                      <span className="text-muted">
+                        {new Date(av.created_at).toLocaleDateString('es-BO', { dateStyle: 'short' })}
+                      </span>
+                    )}
+                  </td>
+                  <td data-label="Estado">{formatearBadgeEstado(av.estado)}</td>
+                  <td data-label="Acciones" className="text-end pe-4 celda-acciones">
+                    <div className="btn-group btn-group-sm">
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary d-inline-flex align-items-center gap-1"
+                        onClick={() => setAvisoVerDetalle(av)}
+                        title="Ver contenido completo"
+                        aria-label="Ver contenido completo"
+                      >
+                        <Eye size={14} />
+                        <span className="d-sm-none">Ver</span>
+                      </button>
+                      {(av.estado === 'borrador' || av.estado === 'devuelto') && (
                         <button
                           type="button"
-                          className="btn btn-outline-secondary"
-                          onClick={() => setAvisoVerDetalle(av)}
-                          title="Ver contenido completo"
+                          className="btn btn-outline-primary d-inline-flex align-items-center gap-1"
+                          onClick={() => abrirModalEditar(av)}
+                          title="Editar y reenviar"
+                          aria-label="Editar y reenviar"
                         >
-                          <Eye size={14} />
+                          <Edit3 size={14} />
+                          <span className="d-sm-none">Editar</span>
                         </button>
-                        {(av.estado === 'borrador' || av.estado === 'devuelto') && (
-                          <button
-                            type="button"
-                            className="btn btn-outline-primary"
-                            onClick={() => abrirModalEditar(av)}
-                            title="Editar y reenviar"
-                          >
-                            <Edit3 size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </TablaTarjetas>
         )}
       </div>
 
@@ -325,12 +344,12 @@ export const RedaccionAvisos: React.FC = () => {
                 />
               </div>
 
-              <form onSubmit={handleSubmit(onSubmitAviso)}>
+              <form onSubmit={handleSubmit((valores) => onSubmitAviso(valores, false))}>
                 <div className="modal-body px-4 py-3">
                   <div className="row g-3">
                     <div className="col-12 col-md-4">
-                      <label className="form-label small fw-semibold">Tipo <span className="text-danger">*</span></label>
-                      <select className="form-select form-select-sm" {...register('tipo')}>
+                      <label htmlFor="aviso-tipo" className="form-label small fw-semibold">Tipo </label>
+                      <select id="aviso-tipo" className="form-select form-select-sm" {...register('tipo')}>
                         {TIPOS_AVISO.map((t) => (
                           <option key={t.valor} value={t.valor}>
                             {t.etiqueta}
@@ -340,8 +359,9 @@ export const RedaccionAvisos: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-8">
-                      <label className="form-label small fw-semibold">Título <span className="text-danger">*</span></label>
+                      <label htmlFor="aviso-titulo" className="form-label small fw-semibold">Título </label>
                       <input
+                        id="aviso-titulo"
                         type="text"
                         className={`form-control form-control-sm ${errors.titulo ? 'is-invalid' : ''}`}
                         placeholder="Ej. Convocatoria a Asamblea General Ordinaria"
@@ -351,8 +371,9 @@ export const RedaccionAvisos: React.FC = () => {
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">Contenido Principal <span className="text-danger">*</span></label>
+                      <label htmlFor="aviso-contenido" className="form-label small fw-semibold">Contenido Principal </label>
                       <textarea
+                        id="aviso-contenido"
                         rows={4}
                         className={`form-control form-control-sm ${errors.contenido ? 'is-invalid' : ''}`}
                         placeholder="Redacte el texto del comunicado o convocatoria..."
@@ -364,16 +385,17 @@ export const RedaccionAvisos: React.FC = () => {
                     {esConvocatoriaOActividad && (
                       <>
                         <div className="col-12 col-md-4">
-                          <label className="form-label small fw-semibold">Fecha del Evento</label>
-                          <input type="date" className="form-control form-control-sm" {...register('fecha_evento')} />
+                          <label htmlFor="aviso-fecha-evento" className="form-label small fw-semibold">Fecha del Evento</label>
+                          <input id="aviso-fecha-evento" type="date" className="form-control form-control-sm" {...register('fecha_evento')} />
                         </div>
                         <div className="col-12 col-md-4">
-                          <label className="form-label small fw-semibold">Hora</label>
-                          <input type="time" className="form-control form-control-sm" {...register('hora_evento')} />
+                          <label htmlFor="aviso-hora-evento" className="form-label small fw-semibold">Hora</label>
+                          <input id="aviso-hora-evento" type="time" className="form-control form-control-sm" {...register('hora_evento')} />
                         </div>
                         <div className="col-12 col-md-4">
-                          <label className="form-label small fw-semibold">Lugar</label>
+                          <label htmlFor="aviso-lugar-evento" className="form-label small fw-semibold">Lugar</label>
                           <input
+                            id="aviso-lugar-evento"
                             type="text"
                             className="form-control form-control-sm"
                             placeholder="Ej. Auditorio de Informática"
@@ -381,8 +403,9 @@ export const RedaccionAvisos: React.FC = () => {
                           />
                         </div>
                         <div className="col-12">
-                          <label className="form-label small fw-semibold">Orden del Día / Puntos a Tratar</label>
+                          <label htmlFor="aviso-orden-dia" className="form-label small fw-semibold">Orden del Día / Puntos a Tratar</label>
                           <textarea
+                            id="aviso-orden-dia"
                             rows={3}
                             className="form-control form-control-sm"
                             placeholder="1. Verificación de quórum&#10;2. Informe de gestión&#10;3. Varios..."
@@ -411,13 +434,21 @@ export const RedaccionAvisos: React.FC = () => {
                     Cancelar
                   </button>
                   <button
+                    type="button"
+                    className="btn btn-sm btn-outline-primary"
+                    onClick={handleSubmit((valores) => onSubmitAviso(valores, true))}
+                    disabled={guardando}
+                  >
+                    Guardar Borrador
+                  </button>
+                  <button
                     type="submit"
                     className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
                     disabled={guardando}
                   >
                     {guardando && <span className="spinner-border spinner-border-sm" role="status" />}
                     <Send size={14} />
-                    <span>{avisoAEditar ? 'Guardar Cambios' : 'Enviar a Presidencia'}</span>
+                    <span>{avisoAEditar ? 'Guardar y Enviar a Presidencia' : 'Enviar a Presidencia'}</span>
                   </button>
                 </div>
               </form>

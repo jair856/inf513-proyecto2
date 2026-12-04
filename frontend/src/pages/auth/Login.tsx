@@ -14,7 +14,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const Login: React.FC = () => {
-  const { login, isLoggedIn } = useAuth();
+  const { login, isLoggedIn, puede } = useAuth();
   const navigate = useNavigate();
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [avisoSesion, setAvisoSesion] = useState<string | null>(null);
@@ -34,9 +34,9 @@ export const Login: React.FC = () => {
   });
 
   useEffect(() => {
-    // Si ya tiene sesión activa, redirigir al panel principal
+    // Si ya tiene sesión activa, redirigir a la pantalla inicial permitida para su rol
     if (isLoggedIn) {
-      navigate('/dashboard', { replace: true });
+      void navigate(puede('estadisticas.ver') ? '/dashboard' : '/mis-aportes', { replace: true });
     }
 
     try {
@@ -59,13 +59,13 @@ export const Login: React.FC = () => {
 
       const cargo = res.cargo_activo || res.user?.cargo;
       if (cargo === 'docente_afiliado') {
-        navigate('/mis-aportes');
+        void navigate('/mis-aportes');
       } else if (cargo === 'secretario_hacienda') {
-        navigate('/finanzas/planilla-daf');
+        void navigate('/finanzas/planilla-daf');
       } else if (cargo === 'secretario_general') {
-        navigate('/padron');
+        void navigate('/padron');
       } else {
-        navigate('/dashboard');
+        void navigate('/dashboard');
       }
     } catch (err: any) {
       if (err.response?.data?.message) {
@@ -79,10 +79,10 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="container py-5 d-flex align-items-center justify-content-center min-vh-75">
+    <div className="container py-3 py-sm-5 d-flex align-items-center justify-content-center min-vh-75">
       <div className="card shadow-lg border-0 rounded-4 overflow-hidden" style={{ maxWidth: '440px', width: '100%' }}>
         {/* Encabezado del Card */}
-        <div className="card-header bg-primary text-white text-center py-4 border-0">
+        <div className="card-header bg-primary text-white text-center py-4 border-0 d-flex flex-column align-items-center justify-content-center">
           <div className="mb-2">
             <img
               src="/images/logo-horizontal.png"
@@ -95,11 +95,11 @@ export const Login: React.FC = () => {
             />
           </div>
           <h4 className="fw-bold mb-1">Acceso al Sistema</h4>
-          <p className="mb-0 small text-white-50">Plataforma Gremial Docente — FICH UAGRM</p>
+          <p className="mb-0 small text-white text-opacity-75">Plataforma Gremial Docente — FICH UAGRM</p>
         </div>
 
         {/* Cuerpo del Formulario */}
-        <div className="card-body p-4 p-md-5">
+        <div className="card-body p-3 p-sm-4 p-md-5">
           {avisoSesion && (
             <div className="alert alert-info d-flex align-items-center gap-2 py-2 px-3 mb-3 small" role="alert">
               <Info size={18} className="flex-shrink-0" />
@@ -109,15 +109,16 @@ export const Login: React.FC = () => {
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <div className="mb-3">
-              <label className="form-label fw-medium mb-1">Código de Usuario o Email</label>
+              <label htmlFor="login-codigo" className="form-label fw-medium mb-1">Código de Usuario</label>
               <div className="input-group">
                 <span className="input-group-text bg-body-tertiary">
                   <User size={18} className="text-secondary" />
                 </span>
                 <input
+                  id="login-codigo"
                   type="text"
                   className={`form-control ${errors.codigo ? 'is-invalid' : ''}`}
-                  placeholder="Ej. 101, ADM01 o docente@uagrm.edu.bo"
+                  placeholder="Ingrese su código de usuario"
                   autoComplete="username"
                   disabled={cargando}
                   {...register('codigo')}
@@ -129,12 +130,13 @@ export const Login: React.FC = () => {
             </div>
 
             <div className="mb-3">
-              <label className="form-label fw-medium mb-1">Contraseña</label>
+              <label htmlFor="login-password" className="form-label fw-medium mb-1">Contraseña</label>
               <div className="input-group">
                 <span className="input-group-text bg-body-tertiary">
                   <Lock size={18} className="text-secondary" />
                 </span>
                 <input
+                  id="login-password"
                   type={verPassword ? 'text' : 'password'}
                   className={`form-control ${errors.password ? 'is-invalid' : ''}`}
                   placeholder="Ingrese su contraseña"

@@ -191,6 +191,7 @@ class BusquedaService
                     ->orWhere('contenido', 'like', "%{$q}%")
                     ->orWhere('tipo', 'like', "%{$q}%");
             })
+            ->orderByDesc('id')
             ->limit(10)
             ->get(['id', 'titulo', 'tipo', 'fecha_evento', 'created_at'])
             ->map(fn (Aviso $a): array => [

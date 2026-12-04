@@ -109,25 +109,25 @@ export const NotificacionesPushBanner: React.FC = () => {
 
   return (
     <div
-      className="position-fixed bottom-0 end-0 m-3 z-3 shadow-lg rounded-3 border bg-body p-3"
-      style={{ maxWidth: '380px' }}
+      className="position-fixed z-3 shadow-lg rounded-3 border bg-body p-2 p-sm-3"
+      style={{ right: '12px', bottom: '12px', maxWidth: 'calc(100vw - 24px)', width: 'min(370px, calc(100vw - 24px))' }}
       role="region"
       aria-label="Aviso de notificaciones push"
     >
-      <div className="d-flex align-items-start gap-3">
+      <div className="d-flex align-items-start gap-2 gap-sm-3">
         <div className="p-2 bg-primary-subtle text-primary rounded-circle flex-shrink-0">
           {esMovil ? <Smartphone size={22} /> : <Bell size={22} />}
         </div>
-        <div className="flex-grow-1">
-          <h6 className="fw-bold mb-1 text-body">
+        <div className="flex-grow-1 min-w-0">
+          <h6 className="fw-bold mb-1 text-body text-break">
             {esMovil
               ? '¿Deseas recibir avisos en tu celular?'
               : '¿Deseas recibir avisos en este equipo?'}
           </h6>
-          <p className="text-secondary small mb-3">
+          <p className="text-secondary small mb-3 text-break">
             Te notificaremos sobre comunicados oficiales, respuestas de tu buzón y novedades gremiales en tiempo real.
           </p>
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex flex-wrap align-items-center gap-2">
             <button
               type="button"
               className="btn btn-sm btn-outline-secondary"
@@ -149,11 +149,12 @@ export const NotificacionesPushBanner: React.FC = () => {
         </div>
         <button
           type="button"
-          className="btn-close p-1 flex-shrink-0"
+          className="btn btn-sm btn-outline-secondary border-0 rounded-circle flex-shrink-0 d-inline-flex align-items-center justify-content-center p-0"
+          style={{ width: '36px', height: '36px' }}
           onClick={handlePosponer}
           aria-label="Cerrar aviso"
         >
-          <X size={14} />
+          <X size={16} />
         </button>
       </div>
     </div>

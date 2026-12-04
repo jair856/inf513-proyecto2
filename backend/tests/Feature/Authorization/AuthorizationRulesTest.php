@@ -62,11 +62,11 @@ it('deniega marcar una notificación ajena con 403', function (): void {
 
 it('no expone ci ni password en login, me ni usuarios, y expone ci en docentes para el padrón', function (): void {
     $cuenta = AuthorizationTestHelper::user('presidente');
+    $cuenta->forceFill(['codigo_acceso' => 'PRES-QA-1'])->save();
     $docente = AuthorizationTestHelper::docente();
     AuthorizationTestHelper::user('docente_afiliado', $docente);
     $login = $this->postJson('/api/auth/login', [
-        'email' => $cuenta->email,
-        'cargo' => 'presidente',
+        'codigo' => 'PRES-QA-1',
         'password' => 'Test-password-123',
     ])->assertOk();
     $token = $login->json('token');

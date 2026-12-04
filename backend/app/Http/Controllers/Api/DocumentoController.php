@@ -95,7 +95,7 @@ class DocumentoController extends Controller
             'archivo_path' => $archivoPath,
             'publicado' => true,
             'es_reservado' => $esReservado,
-            'cargos_habilitados' => $esReservado ? ['secretario_general', 'secretario_hacienda'] : null,
+            'cargos_habilitados' => $esReservado ? ['presidente', 'secretario_general', 'secretario_hacienda'] : null,
             'subido_por' => $user->id,
         ]);
 
@@ -123,7 +123,7 @@ class DocumentoController extends Controller
         $request->validate([
             'es_reservado' => 'required|boolean',
             'cargos_habilitados' => 'nullable|array',
-            'cargos_habilitados.*' => 'in:secretario_general,secretario_hacienda',
+            'cargos_habilitados.*' => 'in:presidente,secretario_general,secretario_hacienda',
         ]);
 
         $condicionAnterior = $documento->es_reservado ? 'Reservado' : 'Público';

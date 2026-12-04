@@ -23,12 +23,12 @@ class ArchivoService
         }
 
         $filename = Str::random(30).'.'.$extension;
-        $path = $file->storeAs("public/{$carpeta}", $filename);
+        $path = $file->storeAs("public/{$carpeta}", $filename, 'local');
         if ($path === false) {
             throw new \RuntimeException('No se pudo almacenar el archivo.');
         }
 
-        return Storage::url($path);
+        return $path;
     }
 
     /**

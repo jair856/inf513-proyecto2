@@ -32,3 +32,7 @@ yarn-error.log
 jmeter.log
 ~$*
 
+# Material local de apoyo y caché de Laravel; no incluir en la entrega.
+/archivos AUPFICH/
+/backend/storage/framework/testing/disks/
+

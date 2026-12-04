@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AtenderMensajeBuzonRequest;
 use App\Http\Requests\StoreMensajeBuzonRequest;
 use App\Models\MensajeBuzon;
+use App\Models\NotificacionPortal;
 use App\Models\User;
 use App\Services\AuditoriaService;
 use App\Services\NotificacionService;
@@ -58,7 +59,7 @@ class MensajeBuzonController extends Controller
                 "Se recibió un mensaje de tipo {$mensaje->tipo} con asunto: {$mensaje->asunto}.",
                 $directivo->id,
                 null,
-                '/buzon'
+                '/buzon?mensaje='.$mensaje->id
             );
         }
 
@@ -107,9 +108,9 @@ class MensajeBuzonController extends Controller
     {
         $this->authorize('atender', $mensajeBuzon);
 
-        if ($mensajeBuzon->estado === 'resuelto') {
+        if ($mensajeBuzon->estado === 'resuelto' || filled($mensajeBuzon->respuesta)) {
             return response()->json([
-                'message' => 'Este mensaje ya fue resuelto y no admite cambios.',
+                'message' => 'Este mensaje ya fue respondido por la directiva y no admite otra respuesta.',
             ], 422);
         }
 
@@ -119,6 +120,11 @@ class MensajeBuzonController extends Controller
         $mensajeBuzon->respondido_por = $request->user()->id;
         $mensajeBuzon->fecha_respuesta = now();
         $mensajeBuzon->save();
+
+        NotificacionPortal::query()
+            ->where('enlace', '/buzon?mensaje='.$mensajeBuzon->id)
+            ->where('titulo', 'Nuevo mensaje en el buzón')
+            ->delete();
 
         $estadoLegible = str_replace('_', ' ', $mensajeBuzon->estado);
 

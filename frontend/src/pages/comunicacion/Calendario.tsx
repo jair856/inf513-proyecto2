@@ -76,7 +76,7 @@ export const Calendario: React.FC = () => {
   }, [anioActual, mesActual]);
 
   useEffect(() => {
-    cargarEventos();
+    void cargarEventos();
   }, [cargarEventos]);
 
   const cambiarMes = (delta: number) => {
@@ -163,22 +163,24 @@ export const Calendario: React.FC = () => {
       )}
 
       {/* Navegación de Mes */}
-      <div className="card shadow-sm border-0 rounded-3 mb-4 p-3 bg-body d-flex flex-row align-items-center justify-content-between">
+      <div className="card shadow-sm border-0 rounded-3 mb-4 p-2 p-sm-3 bg-body d-flex flex-row align-items-center justify-content-between gap-2">
         <button
           type="button"
           className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
           onClick={() => cambiarMes(-1)}
+          aria-label="Mes Anterior"
         >
           <ChevronLeft size={16} />
           <span className="d-none d-sm-inline">Mes Anterior</span>
         </button>
-        <h4 className="fw-bold mb-0 text-primary">
+        <h4 className="fw-bold mb-0 text-primary fs-5 fs-sm-4 text-center">
           {NOMBRES_MESES[mesActual]} {anioActual}
         </h4>
         <button
           type="button"
           className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
           onClick={() => cambiarMes(1)}
+          aria-label="Mes Siguiente"
         >
           <span className="d-none d-sm-inline">Mes Siguiente</span>
           <ChevronRight size={16} />
@@ -193,54 +195,58 @@ export const Calendario: React.FC = () => {
       ) : vistaModo === 'mes' ? (
         /* Cuadrícula de Mes */
         <div className="card shadow-sm border-0 rounded-3 overflow-hidden bg-body">
-          <div className="row g-0 border-bottom text-center text-secondary small fw-bold text-uppercase py-2 bg-body-tertiary">
-            {DIAS_SEMANA.map((dia) => (
-              <div key={dia} className="col">
-                {dia}
+          <div className="calendar-scroll-wrap">
+            <div className="calendar-scroll-grid">
+              <div className="row g-0 border-bottom text-center text-secondary small fw-bold text-uppercase py-2 bg-body-tertiary">
+                {DIAS_SEMANA.map((dia) => (
+                  <div key={dia} className="col">
+                    {dia}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <div className="row g-0">
-            {celdasCalendario.map((celda, idx) => {
-              const eventosDelDia = celda.fechaStr ? eventosPorFecha[celda.fechaStr] || [] : [];
-              return (
-                <div
-                  key={idx}
-                  className="col p-2 border-bottom border-end position-relative"
-                  style={{
-                    minWidth: '14.28%',
-                    maxWidth: '14.28%',
-                    minHeight: '100px',
-                    backgroundColor: celda.dia === null ? 'var(--bs-tertiary-bg)' : 'transparent',
-                  }}
-                >
-                  {celda.dia && (
-                    <>
-                      <div className="fw-semibold small text-secondary mb-1">{celda.dia}</div>
-                      <div className="d-flex flex-column gap-1">
-                        {eventosDelDia.map((ev) => (
-                          <button
-                            key={ev.id}
-                            type="button"
-                            className="btn btn-sm p-1 text-start text-truncate rounded-1 border-0"
-                            style={{
-                              fontSize: '0.72rem',
-                              backgroundColor: 'rgba(13, 110, 253, 0.12)',
-                              color: '#0d6efd',
-                            }}
-                            onClick={() => setEventoSeleccionado(ev)}
-                            title={ev.titulo}
-                          >
-                            <strong>{ev.hora_evento ? `${ev.hora_evento} ` : ''}</strong>
-                            {ev.titulo}
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+              <div className="row g-0">
+                {celdasCalendario.map((celda, idx) => {
+                  const eventosDelDia = celda.fechaStr ? eventosPorFecha[celda.fechaStr] || [] : [];
+                  return (
+                    <div
+                      key={idx}
+                      className="col p-2 border-bottom border-end position-relative"
+                      style={{
+                        minWidth: '14.28%',
+                        maxWidth: '14.28%',
+                        minHeight: '100px',
+                        backgroundColor: celda.dia === null ? 'var(--bs-tertiary-bg)' : 'transparent',
+                      }}
+                    >
+                      {celda.dia && (
+                        <>
+                          <div className="fw-semibold small text-secondary mb-1">{celda.dia}</div>
+                          <div className="d-flex flex-column gap-1">
+                            {eventosDelDia.map((ev) => (
+                              <button
+                                key={ev.id}
+                                type="button"
+                                className="btn btn-sm p-1 text-start text-truncate rounded-1 border-0"
+                                style={{
+                                  fontSize: '0.72rem',
+                                  backgroundColor: 'rgba(13, 110, 253, 0.12)',
+                                  color: '#0d6efd',
+                                }}
+                                onClick={() => setEventoSeleccionado(ev)}
+                                title={ev.titulo}
+                              >
+                                <strong>{ev.hora_evento ? `${ev.hora_evento} ` : ''}</strong>
+                                {ev.titulo}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       ) : (

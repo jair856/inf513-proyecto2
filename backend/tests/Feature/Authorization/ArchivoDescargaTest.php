@@ -2,6 +2,8 @@
 
 use App\Models\Documento;
 use App\Models\Egreso;
+use App\Services\ArchivoService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AuthorizationTestHelper;
@@ -50,6 +52,22 @@ function crearDocumentoDescargaPrivada(array $overrides = []): Documento
         'cargos_habilitados' => null,
     ], $overrides));
 }
+
+it('guarda cargas institucionales en el disco privado aunque el disco predeterminado sea público', function (): void {
+    Storage::fake('local');
+    Storage::fake('public');
+    config(['filesystems.default' => 'public']);
+
+    $ruta = ArchivoService::guardar(
+        UploadedFile::fake()->createWithContent('acta.pdf', "%PDF-1.4\n%%EOF\n"),
+        'documentos_institucionales',
+        ['pdf'],
+    );
+
+    expect($ruta)->toStartWith('public/documentos_institucionales/');
+    Storage::disk('local')->assertExists($ruta);
+    Storage::disk('public')->assertMissing($ruta);
+});
 
 it('devuelve 404 ante rutas manipuladas del comprobante de ejecución', function (string $ruta): void {
     $egreso = crearEgresoEjecucionDescargaPrivada(['comprobante_ejecucion_path' => $ruta]);

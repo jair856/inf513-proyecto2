@@ -39,11 +39,12 @@ it('al enviar un mensaje notifica a cada directivo activo con user_id y sin carg
 
     AuthorizationTestHelper::authenticate('docente_afiliado', AuthorizationTestHelper::docente());
 
-    $this->postJson('/api/buzon', [
+    $resp = $this->postJson('/api/buzon', [
         'tipo' => 'reclamo',
         'asunto' => 'Aporte no registrado',
         'mensaje' => 'Solicito revisar el aporte del mes de marzo.',
     ])->assertCreated();
+    $mensajeId = $resp->json('mensaje.id');
 
     $notificaciones = NotificacionPortal::where('titulo', 'Nuevo mensaje en el buzón')->get();
 
@@ -54,7 +55,7 @@ it('al enviar un mensaje notifica a cada directivo activo con user_id y sin carg
 
         expect($notificacion)->not->toBeNull()
             ->and($notificacion->cargo_destino)->toBeNull()
-            ->and($notificacion->enlace)->toBe('/buzon');
+            ->and($notificacion->enlace)->toBe("/buzon?mensaje={$mensajeId}");
     }
 });
 
@@ -93,7 +94,7 @@ it('un mensaje resuelto no admite nuevas respuestas', function (): void {
         'estado' => 'en_proceso',
         'respuesta' => 'Nueva respuesta.',
     ])->assertStatus(422)
-        ->assertJsonPath('message', 'Este mensaje ya fue resuelto y no admite cambios.');
+        ->assertJsonPath('message', 'Este mensaje ya fue respondido por la directiva y no admite otra respuesta.');
 });
 
 it('el listado de directivos no expone ci ni password del autor', function (): void {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '@/services/api';
 
@@ -24,10 +24,14 @@ const resolverPatronRuta = (pathname: string): string => {
 export const Footer: React.FC = () => {
   const location = useLocation();
   const lastTrackedKeyRef = useRef<string | null>(null);
+  const currentTrackingKeyRef = useRef<string | null>(null);
+  const [visitas, setVisitas] = useState<number | 'error' | null>(null);
 
   useEffect(() => {
     const patron = resolverPatronRuta(location.pathname);
     const trackingKey = `${patron}:${location.key || location.pathname}`;
+    currentTrackingKeyRef.current = trackingKey;
+    setVisitas(null);
 
     // Guarda contra el doble disparo de React StrictMode en desarrollo
     if (lastTrackedKeyRef.current === trackingKey) {
@@ -35,10 +39,39 @@ export const Footer: React.FC = () => {
     }
     lastTrackedKeyRef.current = trackingKey;
 
-    void api.post('/visitas', { ruta: patron }).catch(() => {
-      // En caso de fallo de red, silenciar
-    });
+    void api
+      .post<{ total: number }>('/visitas', { ruta: patron })
+      .then(({ data }) => {
+        if (
+          currentTrackingKeyRef.current === trackingKey &&
+          Number.isSafeInteger(data.total) &&
+          data.total >= 0
+        ) {
+          setVisitas(data.total);
+        }
+      })
+      .catch(() => {
+        if (currentTrackingKeyRef.current === trackingKey) {
+          setVisitas('error');
+        }
+      });
   }, [location.pathname, location.key]);
 
-  return null;
+  const textoVisitas =
+    visitas === null
+      ? 'Cargando contador de visitas…'
+      : visitas === 'error'
+        ? 'Contador de visitas no disponible.'
+        : `Visitas de esta página: ${new Intl.NumberFormat('es-BO').format(visitas)}`;
+
+  return (
+    <footer className="mt-auto border-top bg-body-tertiary">
+      <div className="container-fluid d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 px-3 px-md-4 py-3 text-center text-sm-start">
+        <span className="small text-body-secondary">© {new Date().getFullYear()} AUPFICH</span>
+        <span className="small text-body-secondary" role="status" aria-live="polite" aria-atomic="true">
+          {textoVisitas}
+        </span>
+      </div>
+    </footer>
+  );
 };

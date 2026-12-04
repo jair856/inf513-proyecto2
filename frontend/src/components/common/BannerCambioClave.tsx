@@ -31,10 +31,10 @@ export const BannerCambioClave: React.FC<BannerCambioClaveProps> = ({ onAbrirMod
 
   return (
     <div
-      className="alert alert-warning border-warning-subtle d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 shadow-sm"
+      className="alert alert-warning border-warning-subtle d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 p-3 mb-4 rounded-3 shadow-sm position-relative"
       role="alert"
     >
-      <div className="d-flex align-items-center gap-3">
+      <div className="d-flex align-items-start align-items-sm-center gap-3 pe-4 pe-md-0">
         <div
           className="rounded-circle d-flex align-items-center justify-content-center bg-warning text-dark flex-shrink-0"
           style={{ width: '36px', height: '36px' }}
@@ -51,10 +51,10 @@ export const BannerCambioClave: React.FC<BannerCambioClaveProps> = ({ onAbrirMod
         </div>
       </div>
 
-      <div className="d-flex align-items-center gap-2 flex-shrink-0 ms-3">
+      <div className="d-flex align-items-center gap-2 flex-shrink-0 align-self-stretch align-self-md-center justify-content-end ms-md-3">
         <button
           type="button"
-          className="btn btn-sm btn-warning d-flex align-items-center gap-1 fw-medium px-3"
+          className="btn btn-sm btn-warning d-inline-flex align-items-center justify-content-center gap-1 fw-medium px-3"
           onClick={onAbrirModal}
         >
           <KeyRound size={15} />

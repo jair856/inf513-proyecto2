@@ -26,7 +26,7 @@ export const AvisoProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const avisar = useCallback(
     (mensaje: string, tipo: AvisoTipo = 'info', persistente: boolean = false) => {
-      const id = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      const id = crypto.randomUUID();
       setAvisos((prev) => [...prev, { id, mensaje, tipo, persistente }]);
 
       if (!persistente) {

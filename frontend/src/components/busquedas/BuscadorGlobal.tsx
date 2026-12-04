@@ -110,7 +110,7 @@ export const BuscadorGlobal: React.FC<BuscadorGlobalProps> = ({
 
     setCargando(true);
     debounceTimerRef.current = setTimeout(() => {
-      realizarBusqueda(valor);
+      void realizarBusqueda(valor);
     }, 300);
   };
 
@@ -142,7 +142,7 @@ export const BuscadorGlobal: React.FC<BuscadorGlobalProps> = ({
   const seleccionarItem = (item: ResultadoBusquedaItem) => {
     setMostrarDropdown(false);
     if (item.url && item.url !== '/') {
-      navigate(item.url);
+      void navigate(item.url);
     }
   };
 
@@ -229,174 +229,79 @@ export const BuscadorGlobal: React.FC<BuscadorGlobalProps> = ({
             </div>
           ) : (
             <div className="py-2">
-              {/* Categoría: Docentes */}
-              {resultados?.docentes && resultados.docentes.length > 0 && (
-                <div className="mb-2">
-                  <div className="px-3 py-1 text-uppercase text-secondary fw-semibold small bg-body-tertiary d-flex align-items-center">
-                    <Users size={13} className="text-primary me-2" />
-                    Docentes ({resultados.docentes.length})
-                  </div>
-                  {resultados.docentes.map((item) => {
-                    const idx = itemsAplanados.indexOf(item);
-                    const activo = idx === itemIndexActivo;
-                    return (
-                      <div
-                        key={`doc-${item.id}`}
-                        className={`px-3 py-2 border-bottom d-flex align-items-center justify-content-between cursor-pointer ${
-                          activo ? 'bg-primary-subtle' : 'hover-bg-light'
-                        }`}
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => seleccionarItem(item)}
-                      >
-                        <div className="me-2 text-truncate">
-                          <div className="fw-semibold text-body small text-truncate">
-                            {item.titulo}
-                          </div>
-                          <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
-                            {item.subtitulo}
-                          </div>
-                        </div>
-                        <ArrowUpRight size={14} className="text-muted flex-shrink-0" />
+              {(
+                [
+                  {
+                    key: 'doc',
+                    items: resultados?.docentes,
+                    titulo: 'Docentes',
+                    icono: <Users size={13} className="text-primary me-2" />,
+                    ultimo: false,
+                  },
+                  {
+                    key: 'docu',
+                    items: resultados?.documentos,
+                    titulo: 'Documentos',
+                    icono: <FolderOpen size={13} className="text-info me-2" />,
+                    ultimo: false,
+                  },
+                  {
+                    key: 'aviso',
+                    items: resultados?.avisos,
+                    titulo: 'Avisos y Convocatorias',
+                    icono: <Megaphone size={13} className="text-warning me-2" />,
+                    ultimo: false,
+                  },
+                  {
+                    key: 'egreso',
+                    items: resultados?.egresos,
+                    titulo: 'Egresos Institucionales',
+                    icono: <Receipt size={13} className="text-danger me-2" />,
+                    ultimo: false,
+                  },
+                  {
+                    key: 'usr',
+                    items: resultados?.usuarios,
+                    titulo: 'Usuarios',
+                    icono: <Shield size={13} className="text-secondary me-2" />,
+                    ultimo: true,
+                  },
+                ] as const
+              ).map(
+                (cat) =>
+                  cat.items &&
+                  cat.items.length > 0 && (
+                    <div key={cat.key} className={cat.ultimo ? undefined : 'mb-2'}>
+                      <div className="px-3 py-1 text-uppercase text-secondary fw-semibold small bg-body-tertiary d-flex align-items-center">
+                        {cat.icono}
+                        {cat.titulo} ({cat.items.length})
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Categoría: Documentos */}
-              {resultados?.documentos && resultados.documentos.length > 0 && (
-                <div className="mb-2">
-                  <div className="px-3 py-1 text-uppercase text-secondary fw-semibold small bg-body-tertiary d-flex align-items-center">
-                    <FolderOpen size={13} className="text-info me-2" />
-                    Documentos ({resultados.documentos.length})
-                  </div>
-                  {resultados.documentos.map((item) => {
-                    const idx = itemsAplanados.indexOf(item);
-                    const activo = idx === itemIndexActivo;
-                    return (
-                      <div
-                        key={`docu-${item.id}`}
-                        className={`px-3 py-2 border-bottom d-flex align-items-center justify-content-between ${
-                          activo ? 'bg-primary-subtle' : 'hover-bg-light'
-                        }`}
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => seleccionarItem(item)}
-                      >
-                        <div className="me-2 text-truncate">
-                          <div className="fw-semibold text-body small text-truncate">
-                            {item.titulo}
-                          </div>
-                          <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
-                            {item.subtitulo}
-                          </div>
-                        </div>
-                        <ArrowUpRight size={14} className="text-muted flex-shrink-0" />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Categoría: Avisos */}
-              {resultados?.avisos && resultados.avisos.length > 0 && (
-                <div className="mb-2">
-                  <div className="px-3 py-1 text-uppercase text-secondary fw-semibold small bg-body-tertiary d-flex align-items-center">
-                    <Megaphone size={13} className="text-warning me-2" />
-                    Avisos y Convocatorias ({resultados.avisos.length})
-                  </div>
-                  {resultados.avisos.map((item) => {
-                    const idx = itemsAplanados.indexOf(item);
-                    const activo = idx === itemIndexActivo;
-                    return (
-                      <div
-                        key={`aviso-${item.id}`}
-                        className={`px-3 py-2 border-bottom d-flex align-items-center justify-content-between ${
-                          activo ? 'bg-primary-subtle' : 'hover-bg-light'
-                        }`}
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => seleccionarItem(item)}
-                      >
-                        <div className="me-2 text-truncate">
-                          <div className="fw-semibold text-body small text-truncate">
-                            {item.titulo}
-                          </div>
-                          <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
-                            {item.subtitulo}
-                          </div>
-                        </div>
-                        <ArrowUpRight size={14} className="text-muted flex-shrink-0" />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Categoría: Egresos */}
-              {resultados?.egresos && resultados.egresos.length > 0 && (
-                <div className="mb-2">
-                  <div className="px-3 py-1 text-uppercase text-secondary fw-semibold small bg-body-tertiary d-flex align-items-center">
-                    <Receipt size={13} className="text-danger me-2" />
-                    Egresos Institucionales ({resultados.egresos.length})
-                  </div>
-                  {resultados.egresos.map((item) => {
-                    const idx = itemsAplanados.indexOf(item);
-                    const activo = idx === itemIndexActivo;
-                    return (
-                      <div
-                        key={`egreso-${item.id}`}
-                        className={`px-3 py-2 border-bottom d-flex align-items-center justify-content-between ${
-                          activo ? 'bg-primary-subtle' : 'hover-bg-light'
-                        }`}
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => seleccionarItem(item)}
-                      >
-                        <div className="me-2 text-truncate">
-                          <div className="fw-semibold text-body small text-truncate">
-                            {item.titulo}
-                          </div>
-                          <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
-                            {item.subtitulo}
-                          </div>
-                        </div>
-                        <ArrowUpRight size={14} className="text-muted flex-shrink-0" />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Categoría: Usuarios */}
-              {resultados?.usuarios && resultados.usuarios.length > 0 && (
-                <div>
-                  <div className="px-3 py-1 text-uppercase text-secondary fw-semibold small bg-body-tertiary d-flex align-items-center">
-                    <Shield size={13} className="text-secondary me-2" />
-                    Usuarios ({resultados.usuarios.length})
-                  </div>
-                  {resultados.usuarios.map((item) => {
-                    const idx = itemsAplanados.indexOf(item);
-                    const activo = idx === itemIndexActivo;
-                    return (
-                      <div
-                        key={`usr-${item.id}`}
-                        className={`px-3 py-2 border-bottom d-flex align-items-center justify-content-between ${
-                          activo ? 'bg-primary-subtle' : 'hover-bg-light'
-                        }`}
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => seleccionarItem(item)}
-                      >
-                        <div className="me-2 text-truncate">
-                          <div className="fw-semibold text-body small text-truncate">
-                            {item.titulo}
-                          </div>
-                          <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
-                            {item.subtitulo}
-                          </div>
-                        </div>
-                        <ArrowUpRight size={14} className="text-muted flex-shrink-0" />
-                      </div>
-                    );
-                  })}
-                </div>
+                      {cat.items.map((item) => {
+                        const idx = itemsAplanados.indexOf(item);
+                        const activo = idx === itemIndexActivo;
+                        return (
+                          <button
+                            key={`${cat.key}-${item.id}`}
+                            type="button"
+                            className={`w-100 text-start border-0 border-bottom px-3 py-2 d-flex align-items-center justify-content-between ${
+                              activo ? 'bg-primary-subtle' : 'bg-transparent hover-bg-light'
+                            }`}
+                            onClick={() => seleccionarItem(item)}
+                          >
+                            <div className="me-2 text-truncate">
+                              <div className="fw-semibold text-body small text-truncate">
+                                {item.titulo}
+                              </div>
+                              <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
+                                {item.subtitulo}
+                              </div>
+                            </div>
+                            <ArrowUpRight size={14} className="text-muted flex-shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )
               )}
             </div>
           )}

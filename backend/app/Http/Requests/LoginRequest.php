@@ -17,13 +17,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'nullable|string',
-            'cargo' => 'nullable|string',
-            'numero_registro' => 'nullable|string',
-            'registro' => 'nullable|string',
-            'codigo' => 'nullable|string|max:20',
-            'password' => 'required|string',
-            'modo_acceso' => 'nullable|string',
+            'codigo' => 'required|string|max:20',
+            'password' => 'required|string|max:256',
         ];
     }
 }

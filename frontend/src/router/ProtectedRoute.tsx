@@ -32,8 +32,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   if (permisoRequerido && !puede(permisoRequerido)) {
-    // Si no tiene el permiso requerido por la ruta, redirigir a dashboard o mis-aportes
-    return <Navigate to="/dashboard" replace />;
+    const rutaFallback = puede('estadisticas.ver') ? '/dashboard' : '/mis-aportes';
+    if (location.pathname !== rutaFallback) {
+      return <Navigate to={rutaFallback} replace />;
+    }
   }
 
   return <>{children}</>;

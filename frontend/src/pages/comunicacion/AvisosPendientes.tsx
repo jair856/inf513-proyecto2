@@ -57,7 +57,7 @@ export const AvisosPendientes: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    cargarPendientes();
+    void cargarPendientes();
   }, [cargarPendientes]);
 
   const handleAprobar = async (aviso: AvisoPendienteItem) => {
@@ -72,7 +72,7 @@ export const AvisosPendientes: React.FC = () => {
     try {
       const res = await api.post(`/avisos/${aviso.id}/aprobar`);
       avisar(res.data.message || 'Aviso aprobado y publicado exitosamente.', 'success');
-      cargarPendientes();
+      await cargarPendientes();
     } catch (err: any) {
       avisar(err?.response?.data?.message || 'Error al aprobar el aviso.', 'danger');
     }
@@ -100,7 +100,7 @@ export const AvisosPendientes: React.FC = () => {
       });
       avisar(res.data.message || 'Aviso devuelto a Secretaría General.', 'success');
       setModalDevolverAbierto(false);
-      cargarPendientes();
+      await cargarPendientes();
     } catch (err: any) {
       setErrorServidor(err?.response?.data?.message || 'Error al devolver el aviso.');
     } finally {
@@ -161,7 +161,7 @@ export const AvisosPendientes: React.FC = () => {
               {pendientes.map((av) => (
                 <div key={av.id} className="col-12 col-lg-6">
                   <div className="card border rounded-3 p-3 h-100 bg-body-tertiary shadow-sm">
-                    <div className="d-flex align-items-center justify-content-between mb-2">
+                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                       <span className="badge bg-primary-subtle text-primary border border-primary-subtle text-capitalize">
                         {av.tipo}
                       </span>
@@ -205,12 +205,12 @@ export const AvisosPendientes: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="d-flex align-items-center justify-content-between pt-2 border-top mt-auto">
-                      <div className="small text-muted d-flex align-items-center gap-1">
-                        <User size={13} />
-                        <span>Por: {av.redactor?.name || 'Secretaría General'}</span>
+                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top mt-auto">
+                      <div className="small text-muted d-flex align-items-center gap-1 min-w-0">
+                        <User size={13} className="flex-shrink-0" />
+                        <span className="text-break">Por: {av.redactor?.name || 'Secretaría General'}</span>
                       </div>
-                      <div className="d-flex gap-2">
+                      <div className="d-flex flex-wrap gap-2">
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
@@ -267,10 +267,11 @@ export const AvisosPendientes: React.FC = () => {
                 </p>
 
                 <div className="mb-3">
-                  <label className="form-label small fw-semibold">
-                    Observación de Corrección <span className="text-danger">*</span>
+                  <label htmlFor="aviso-observacion" className="form-label small fw-semibold">
+                    Observación de Corrección 
                   </label>
                   <textarea
+                    id="aviso-observacion"
                     rows={3}
                     className="form-control form-control-sm"
                     placeholder="Escriba las observaciones o cambios solicitados..."

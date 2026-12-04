@@ -65,15 +65,15 @@ export const ControlesTema: React.FC = () => {
 
         {abierto && (
           <div
-            className="dropdown-menu dropdown-menu-end show position-absolute end-0 mt-2 shadow-lg border rounded-3 p-3 bg-body"
-            style={{ zIndex: 1060, width: '270px' }}
+            className="dropdown-menu dropdown-menu-end navbar-dropdown-panel show position-absolute end-0 mt-2 shadow-lg border rounded-3 p-3 bg-body"
+            style={{ zIndex: 1060, width: '290px', maxWidth: 'calc(100vw - 24px)' }}
           >
             {/* Perfil de Audiencia */}
             <div className="mb-3">
-              <label className="form-label small fw-bold text-secondary text-uppercase mb-2">
+              <div id="tema-perfil-label" className="form-label small fw-bold text-secondary text-uppercase mb-2">
                 Perfil de Audiencia
-              </label>
-              <div className="btn-group btn-group-sm w-100" role="group">
+              </div>
+              <div className="btn-group btn-group-sm w-100 controles-tema-grupo" role="group" aria-labelledby="tema-perfil-label">
                 <button
                   type="button"
                   className={`btn ${perfil === 'ninos' ? 'btn-primary' : 'btn-outline-secondary'}`}
@@ -100,10 +100,10 @@ export const ControlesTema: React.FC = () => {
 
             {/* Modo de Iluminación */}
             <div className="mb-3">
-              <label className="form-label small fw-bold text-secondary text-uppercase mb-2">
+              <div id="tema-modo-label" className="form-label small fw-bold text-secondary text-uppercase mb-2">
                 Modo de Color
-              </label>
-              <div className="btn-group btn-group-sm w-100" role="group">
+              </div>
+              <div className="btn-group btn-group-sm w-100" role="group" aria-labelledby="tema-modo-label">
                 <button
                   type="button"
                   className={`btn ${modo === 'light' ? 'btn-primary' : 'btn-outline-secondary'}`}
@@ -131,10 +131,10 @@ export const ControlesTema: React.FC = () => {
 
             {/* Tamaño del Texto (Accesibilidad) */}
             <div className="mb-3">
-              <label className="form-label small fw-bold text-secondary text-uppercase mb-2">
+              <div id="tema-texto-label" className="form-label small fw-bold text-secondary text-uppercase mb-2">
                 Tamaño del Texto
-              </label>
-              <div className="btn-group btn-group-sm w-100" role="group">
+              </div>
+              <div className="btn-group btn-group-sm w-100" role="group" aria-labelledby="tema-texto-label">
                 <button
                   type="button"
                   className={`btn ${fontSize === 'sm' ? 'btn-primary' : 'btn-outline-secondary'}`}

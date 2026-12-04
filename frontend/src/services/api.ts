@@ -1,7 +1,14 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 const rawBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
-export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
+const trimTrailingSlashes = (url: string): string => {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') {
+    end -= 1;
+  }
+  return url.slice(0, end);
+};
+export const API_BASE_URL = trimTrailingSlashes(rawBaseUrl);
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

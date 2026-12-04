@@ -15,10 +15,16 @@ it('inicia sesión con el código de docente y usa el cargo institucional de la 
 
     $response->assertOk()
         ->assertJsonPath('user.id', $user->id)
-        ->assertJsonPath('user.cargo', 'secretario_general');
+        ->assertJsonPath('user.cargo', 'secretario_general')
+        ->assertJsonMissingPath('user.docente.ci');
 
     expect($response->json('token'))->toBeString()->not->toBeEmpty();
     expect($user->tokens()->first()->abilities)->toContain('cargo:secretario_general');
+
+    $this->withToken($response->json('token'))
+        ->getJson('/api/auth/me')
+        ->assertOk()
+        ->assertJsonMissingPath('docente.ci');
 });
 
 it('inicia sesión con el código de acceso de una cuenta sin docente', function (): void {
@@ -37,17 +43,31 @@ it('rechaza un código inexistente y una contraseña incorrecta con el mensaje d
     $user = AuthorizationTestHelper::user('docente_afiliado');
     $user->forceFill(['codigo_acceso' => 'DOC-002'])->save();
 
-    $this->postJson('/api/auth/login', [
+    $codigoDesconocido = $this->postJson('/api/auth/login', [
         'codigo' => 'NO-EXISTE',
         'password' => 'Test-password-123',
     ])->assertStatus(401)
         ->assertJsonPath('message', 'Credenciales incorrectas o cuenta inactiva.');
 
-    $this->postJson('/api/auth/login', [
+    $claveIncorrecta = $this->postJson('/api/auth/login', [
         'codigo' => 'DOC-002',
         'password' => 'clave-incorrecta',
     ])->assertStatus(401)
         ->assertJsonPath('message', 'Credenciales incorrectas o cuenta inactiva.');
+
+    expect($codigoDesconocido->json())->toBe($claveIncorrecta->json());
+});
+
+it('no devuelve el CI de docente anidado en la lista de cuentas', function (): void {
+    $docente = AuthorizationTestHelper::docente();
+    $cuenta = AuthorizationTestHelper::user('docente_afiliado', $docente);
+    AuthorizationTestHelper::authenticate('presidente');
+
+    $response = $this->getJson('/api/usuarios')->assertOk();
+    $cuentaDevuelta = collect($response->json())->firstWhere('id', $cuenta->id);
+
+    expect(data_get($cuentaDevuelta, 'docente.ci'))->toBeNull()
+        ->and(data_get($cuentaDevuelta, 'docente.codigo_docente'))->toBe($docente->codigo_docente);
 });
 
 it('en un relevo entra la cuenta activa y no la anterior', function (): void {

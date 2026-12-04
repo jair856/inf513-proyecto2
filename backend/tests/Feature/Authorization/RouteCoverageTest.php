@@ -43,6 +43,7 @@ it('cubre todas las rutas API protegidas y rechaza entradas obsoletas en la matr
         'POST api/auth/login' => 'El cliente debe poder iniciar sesión antes de tener un token Sanctum.',
         'POST api/visitas' => 'El contador de visitas registra accesos públicos al portal y login.',
         'GET api/publico/buscar' => 'Búsqueda pública de documentos y avisos oficiales para el portal.',
+        'GET api/publico/portada' => 'Información institucional pública de portada (avisos publicados y presidencia).',
     ];
 
     $missing = array_diff_key($protectedRoutes, $matrixRoutes);

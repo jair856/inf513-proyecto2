@@ -5,7 +5,7 @@ import {
   Wallet,
   ArrowDownLeft,
   ArrowUpRight,
-  FileText,
+  Eye,
   AlertTriangle,
   Receipt,
   Calendar,
@@ -13,6 +13,7 @@ import {
 import { api } from '@/services/api';
 import { useArchivo } from '@/hooks/useArchivo';
 import { EstadoVacio } from '@/components/common/EstadoVacio';
+import { TablaTarjetas } from '@/components/tablas/TablaTarjetas';
 
 interface TransparenciaEgresoItem {
   id: number;
@@ -84,7 +85,7 @@ export const MisAportes: React.FC = () => {
   }, [mesSeleccionado, gestionSeleccionada]);
 
   useEffect(() => {
-    cargarTransparencia();
+    void cargarTransparencia();
   }, [cargarTransparencia]);
 
   const formatearBs = (val: number | undefined) => {
@@ -116,11 +117,12 @@ export const MisAportes: React.FC = () => {
             Rendición de cuentas pública para docentes afiliados y directiva: saldo inicial acumulado, recaudaciones y egresos ejecutados con respaldo descargable.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2 w-100 w-sm-auto">
           {/* Selector de Mes */}
           <select
-            className="form-select form-select-sm"
-            style={{ width: '130px' }}
+            className="form-select form-select-sm flex-grow-1 flex-sm-grow-0"
+            style={{ minWidth: '125px', width: 'auto' }}
+            aria-label="Seleccionar mes"
             value={mesSeleccionado}
             onChange={(e) => setMesSeleccionado(Number(e.target.value))}
           >
@@ -134,7 +136,8 @@ export const MisAportes: React.FC = () => {
           {/* Selector de Gestión */}
           <select
             className="form-select form-select-sm"
-            style={{ width: '95px' }}
+            style={{ width: '92px' }}
+            aria-label="Seleccionar gestión"
             value={gestionSeleccionada}
             onChange={(e) => setGestionSeleccionada(Number(e.target.value))}
           >
@@ -234,9 +237,9 @@ export const MisAportes: React.FC = () => {
 
       {/* Detalle de Egresos y Comprobantes del Mes */}
       <div className="card shadow-sm border-0 rounded-3 overflow-hidden bg-body">
-        <div className="card-header bg-body border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+        <div className="card-header bg-body border-bottom py-3 px-3 px-sm-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div className="d-flex align-items-center gap-2">
-            <Receipt size={18} className="text-primary" />
+            <Receipt size={18} className="text-primary flex-shrink-0" />
             <h5 className="fw-bold mb-0">
               Egresos Ejecutados en {NOMBRES_MESES[mesSeleccionado - 1]} {gestionSeleccionada}
             </h5>
@@ -258,56 +261,54 @@ export const MisAportes: React.FC = () => {
             explicacion={`No se registraron desembolsos financieros ejecutados durante el mes de ${NOMBRES_MESES[mesSeleccionado - 1]} ${gestionSeleccionada}.`}
           />
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-secondary small text-uppercase">
-                <tr>
-                  <th>Fecha de Ejecución</th>
-                  <th>Concepto del Desembolso</th>
-                  <th>Monto Ejecutado</th>
-                  <th className="text-end pe-4">Comprobante de Respaldo</th>
+          <TablaTarjetas className="table-hover">
+            <thead className="table-light text-secondary small text-uppercase">
+              <tr>
+                <th>Fecha de Ejecución</th>
+                <th>Concepto del Desembolso</th>
+                <th>Monto Ejecutado</th>
+                <th className="text-end pe-4">Comprobante de Respaldo</th>
+              </tr>
+            </thead>
+            <tbody className="small">
+              {egresosList.map((eg) => (
+                <tr key={eg.id}>
+                  <td data-label="Fecha" className="text-secondary fw-semibold">
+                    <div className="d-flex align-items-center justify-content-end justify-content-sm-start gap-1">
+                      <Calendar size={13} className="text-muted flex-shrink-0" />
+                      <span>
+                        {eg.fecha_ejecucion || eg.fecha
+                          ? new Date(eg.fecha_ejecucion || eg.fecha!).toLocaleDateString('es-BO', {
+                              dateStyle: 'medium',
+                            })
+                          : '—'}
+                      </span>
+                    </div>
+                  </td>
+                  <td data-label="Concepto" className="fw-semibold text-body">{eg.concepto}</td>
+                  <td data-label="Monto" className="fw-bold text-danger">{formatearBs(Number(eg.monto_real))}</td>
+                  <td className="text-end pe-4 celda-acciones">
+                    {eg.tiene_comprobante || Boolean(eg.comprobante_ejecucion_path) ? (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                        disabled={descargando}
+                        onClick={() =>
+                          abrirArchivo(`/finanzas/egresos/${eg.id}/comprobante-ejecucion`)
+                        }
+                        title="Ver comprobante"
+                      >
+                        <Eye size={14} />
+                        <span>Ver Comprobante</span>
+                      </button>
+                    ) : (
+                      <span className="text-muted fst-italic">Sin archivo adjunto</span>
+                    )}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="small">
-                {egresosList.map((eg) => (
-                  <tr key={eg.id}>
-                    <td className="text-secondary fw-semibold">
-                      <div className="d-flex align-items-center gap-1">
-                        <Calendar size={13} className="text-muted" />
-                        <span>
-                          {eg.fecha_ejecucion || eg.fecha
-                            ? new Date(eg.fecha_ejecucion || eg.fecha!).toLocaleDateString('es-BO', {
-                                dateStyle: 'medium',
-                              })
-                            : '—'}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="fw-semibold text-body">{eg.concepto}</td>
-                    <td className="fw-bold text-danger">{formatearBs(Number(eg.monto_real))}</td>
-                    <td className="text-end pe-4">
-                      {eg.tiene_comprobante || Boolean(eg.comprobante_ejecucion_path) ? (
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
-                          disabled={descargando}
-                          onClick={() =>
-                            abrirArchivo(`/finanzas/egresos/${eg.id}/comprobante-ejecucion`)
-                          }
-                          title="Descargar y verificar comprobante"
-                        >
-                          <FileText size={14} />
-                          <span>Ver Comprobante</span>
-                        </button>
-                      ) : (
-                        <span className="text-muted fst-italic">Sin archivo adjunto</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </TablaTarjetas>
         )}
       </div>
     </div>

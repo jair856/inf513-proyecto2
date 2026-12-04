@@ -58,12 +58,18 @@ export const ConfirmProvider: React.FC<{ children: React.ReactNode }> = ({ child
           tabIndex={-1}
           role="dialog"
           style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)', zIndex: 10050 }}
-          onClick={() => responder(false)}
+          onClick={(e) => {
+            if (
+              e.target === e.currentTarget ||
+              (e.target instanceof HTMLElement && e.target.classList.contains('modal-dialog'))
+            ) {
+              responder(false);
+            }
+          }}
         >
           <div
             className="modal-dialog modal-dialog-centered modal-dialog-custom"
             style={{ maxWidth: '440px' }}
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-content shadow-lg border-0 rounded-3">
               <div className="modal-header border-0 pb-0 pt-3 px-4">
@@ -101,7 +107,7 @@ export const ConfirmProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 </p>
               </div>
 
-              <div className="modal-footer border-0 px-4 pb-3 pt-0 d-flex justify-content-end gap-2">
+              <div className="modal-footer border-0 px-4 pb-3 pt-0 d-flex flex-wrap justify-content-end gap-2">
                 <button
                   type="button"
                   className="btn btn-outline-secondary px-3"

@@ -41,6 +41,11 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    'trusted_proxies' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('TRUSTED_PROXIES', '')),
+    ), static fn (string $proxy): bool => $proxy !== '' && ! in_array($proxy, ['*', '**'], true))),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

@@ -78,7 +78,7 @@ export const MiBuzon: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    cargarMensajes();
+    void cargarMensajes();
   }, [cargarMensajes]);
 
   const abrirModalNuevo = () => {
@@ -101,7 +101,7 @@ export const MiBuzon: React.FC = () => {
         'success'
       );
       setModalAbierto(false);
-      cargarMensajes();
+      await cargarMensajes();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'Ocurrió un error al enviar el mensaje al buzón.'
@@ -163,7 +163,7 @@ export const MiBuzon: React.FC = () => {
             Canal directo y confidencial para que los docentes afiliados envíen sugerencias, consultas o reclamos a la directiva.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
@@ -212,11 +212,11 @@ export const MiBuzon: React.FC = () => {
                 <div key={m.id} className="col-12">
                   <div className="card border rounded-3 p-3 bg-body shadow-sm">
                     <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
-                      <div className="d-flex align-items-center gap-2">
+                      <div className="d-flex flex-wrap align-items-center gap-2">
                         {formatearBadgeTipo(m.tipo)}
                         <h5 className="fw-bold mb-0 text-body">{m.asunto}</h5>
                       </div>
-                      <div className="d-flex align-items-center gap-2">
+                      <div className="d-flex flex-wrap align-items-center gap-2">
                         {formatearBadgeEstado(m.estado)}
                         <span className="small text-muted">
                           {new Date(m.created_at).toLocaleDateString('es-BO', {
@@ -233,7 +233,7 @@ export const MiBuzon: React.FC = () => {
                     {/* Respuesta de la Directiva si existe */}
                     {m.respuesta ? (
                       <div className="p-3 rounded-3 bg-body-tertiary border border-start-4 border-start-primary">
-                        <div className="d-flex align-items-center justify-content-between mb-1">
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
                           <strong className="small text-primary d-flex align-items-center gap-1">
                             <CheckCircle2 size={14} />
                             Respuesta de la Directiva Institucional:
@@ -291,10 +291,10 @@ export const MiBuzon: React.FC = () => {
                 <div className="modal-body px-4 py-3">
                   <div className="row g-3">
                     <div className="col-12 col-md-4">
-                      <label className="form-label small fw-semibold">
-                        Tipo de Mensaje <span className="text-danger">*</span>
+                      <label htmlFor="mibuzon-tipo" className="form-label small fw-semibold">
+                        Tipo de Mensaje 
                       </label>
-                      <select className="form-select form-select-sm" {...register('tipo')}>
+                      <select id="mibuzon-tipo" className="form-select form-select-sm" {...register('tipo')}>
                         <option value="sugerencia">Sugerencia</option>
                         <option value="reclamo">Reclamo o Inquietud</option>
                         <option value="felicitacion">Felicitación</option>
@@ -302,10 +302,11 @@ export const MiBuzon: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-8">
-                      <label className="form-label small fw-semibold">
-                        Asunto <span className="text-danger">*</span>
+                      <label htmlFor="mibuzon-asunto" className="form-label small fw-semibold">
+                        Asunto 
                       </label>
                       <input
+                        id="mibuzon-asunto"
                         type="text"
                         className={`form-control form-control-sm ${errors.asunto ? 'is-invalid' : ''}`}
                         placeholder="Ej. Solicitud de información sobre aportes o asambleas"
@@ -315,10 +316,11 @@ export const MiBuzon: React.FC = () => {
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">
-                        Mensaje Detallado <span className="text-danger">*</span>
+                      <label htmlFor="mibuzon-mensaje" className="form-label small fw-semibold">
+                        Mensaje Detallado 
                       </label>
                       <textarea
+                        id="mibuzon-mensaje"
                         rows={5}
                         className={`form-control form-control-sm ${errors.mensaje ? 'is-invalid' : ''}`}
                         placeholder="Describa claramente su sugerencia, inquietud o mensaje..."

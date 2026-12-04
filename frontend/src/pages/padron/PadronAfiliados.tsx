@@ -31,6 +31,8 @@ interface PaginacionResponse {
 
 export const PadronAfiliados: React.FC = () => {
   const { puede, isSecretarioGeneral } = usePermisos();
+  const mostrarColumnaAcciones =
+    puede('docentes.ver-historial') || puede('docentes.editar') || puede('docentes.cambiar-estado');
 
   const [docentes, setDocentes] = useState<DocenteItem[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
@@ -176,7 +178,7 @@ export const PadronAfiliados: React.FC = () => {
             {/* Filtros de estado */}
             <div className="col-12 col-sm-8 col-md-4">
               <div
-                className="btn-group btn-group-sm w-100"
+                className="btn-group btn-group-sm btn-group-responsive w-100"
                 role="group"
                 aria-label="Filtrar por estado de afiliación"
               >
@@ -258,36 +260,40 @@ export const PadronAfiliados: React.FC = () => {
                 <th style={{ width: '110px' }} className="text-center">
                   Estado
                 </th>
-                <th style={{ width: '160px' }} className="text-end">
-                  Acciones
-                </th>
+                {mostrarColumnaAcciones && (
+                  <th style={{ width: '160px' }} className="text-end">
+                    Acciones
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
               {docentes.map((docente) => (
                 <tr key={docente.id}>
                   {/* Código */}
-                  <td>
+                  <td data-label="Código">
                     <span className="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fs-6">
                       {docente.codigo_docente}
                     </span>
                   </td>
 
                   {/* Docente */}
-                  <td>
-                    <div className="fw-semibold text-body">
-                      {docente.nombres} {docente.apellidos}
-                    </div>
-                    <div className="small text-secondary">
-                      CI: {docente.ci || <span className="text-muted fst-italic">Sin CI</span>}
+                  <td data-label="Docente / CI">
+                    <div className="min-w-0">
+                      <div className="fw-semibold text-body">
+                        {docente.nombres} {docente.apellidos}
+                      </div>
+                      <div className="small text-secondary">
+                        CI: {docente.ci || <span className="text-muted fst-italic">Sin CI</span>}
+                      </div>
                     </div>
                   </td>
 
                   {/* Carrera */}
-                  <td>
+                  <td data-label="Carrera">
                     {docente.carrera ? (
-                      <div className="small d-flex align-items-center gap-1 text-secondary">
-                        <GraduationCap size={15} />
+                      <div className="small d-flex align-items-center justify-content-end justify-content-sm-start gap-1 text-secondary">
+                        <GraduationCap size={15} className="flex-shrink-0" />
                         <span>{docente.carrera}</span>
                       </div>
                     ) : (
@@ -296,17 +302,17 @@ export const PadronAfiliados: React.FC = () => {
                   </td>
 
                   {/* Contacto */}
-                  <td>
-                    <div className="small">
+                  <td data-label="Contacto">
+                    <div className="small min-w-0">
                       {docente.email && (
-                        <div className="d-flex align-items-center gap-1 text-secondary">
-                          <Mail size={13} />
+                        <div className="d-flex align-items-center justify-content-end justify-content-sm-start gap-1 text-secondary text-break">
+                          <Mail size={13} className="flex-shrink-0" />
                           <span>{docente.email}</span>
                         </div>
                       )}
                       {docente.celular && (
-                        <div className="d-flex align-items-center gap-1 text-secondary">
-                          <Phone size={13} />
+                        <div className="d-flex align-items-center justify-content-end justify-content-sm-start gap-1 text-secondary">
+                          <Phone size={13} className="flex-shrink-0" />
                           <span>{docente.celular}</span>
                         </div>
                       )}
@@ -317,7 +323,7 @@ export const PadronAfiliados: React.FC = () => {
                   </td>
 
                   {/* Estado */}
-                  <td className="text-center">
+                  <td data-label="Estado" className="text-center">
                     <span
                       className={`badge rounded-pill ${
                         docente.estado === 'activo'
@@ -331,48 +337,50 @@ export const PadronAfiliados: React.FC = () => {
                   </td>
 
                   {/* Acciones */}
-                  <td className="text-end">
-                    <div className="btn-group btn-group-sm" role="group">
-                      {/* Historial */}
-                      {puede('docentes.ver-historial') && (
-                        <button
-                          type="button"
-                          className="btn btn-outline-secondary"
-                          title="Ver historial de cambios de estado"
-                          onClick={() => setDocenteHistorial(docente)}
-                        >
-                          <History size={15} />
-                        </button>
-                      )}
+                  {mostrarColumnaAcciones && (
+                    <td className="text-end celda-acciones">
+                      <div className="btn-group btn-group-sm" role="group">
+                        {/* Historial */}
+                        {puede('docentes.ver-historial') && (
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary"
+                            title="Ver historial de cambios de estado"
+                            onClick={() => setDocenteHistorial(docente)}
+                          >
+                            <History size={15} />
+                          </button>
+                        )}
 
-                      {/* Editar */}
-                      {puede('docentes.editar') && (
-                        <button
-                          type="button"
-                          className="btn btn-outline-primary"
-                          title="Editar datos del docente"
-                          onClick={() => {
-                            setDocenteAEditar(docente);
-                            setModalRegistroAbierto(true);
-                          }}
-                        >
-                          <Edit2 size={15} />
-                        </button>
-                      )}
+                        {/* Editar */}
+                        {puede('docentes.editar') && (
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary"
+                            title="Editar datos del docente"
+                            onClick={() => {
+                              setDocenteAEditar(docente);
+                              setModalRegistroAbierto(true);
+                            }}
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                        )}
 
-                      {/* Cambiar Estado */}
-                      {puede('docentes.cambiar-estado') && (
-                        <button
-                          type="button"
-                          className="btn btn-outline-warning"
-                          title="Cambiar estado de afiliación"
-                          onClick={() => setDocenteACambiarEstado(docente)}
-                        >
-                          <ArrowLeftRight size={15} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
+                        {/* Cambiar Estado */}
+                        {puede('docentes.cambiar-estado') && (
+                          <button
+                            type="button"
+                            className="btn btn-outline-warning"
+                            title="Cambiar estado de afiliación"
+                            onClick={() => setDocenteACambiarEstado(docente)}
+                          >
+                            <ArrowLeftRight size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

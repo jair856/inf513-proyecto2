@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 
 export type ModoColor = 'light' | 'dark' | 'auto';
 export type PerfilTema = 'ninos' | 'jovenes' | 'adultos';
@@ -82,6 +82,12 @@ export const useTema = () => {
 
   useEffect(() => {
     aplicarConfiguracion(modo, perfil, fontSize, altoContraste);
+  }, [modo, perfil, fontSize, altoContraste, aplicarConfiguracion]);
+
+  useEffect(() => {
+    if (modo !== 'auto') return;
+    const timer = window.setInterval(() => aplicarConfiguracion(modo, perfil, fontSize, altoContraste), 60000);
+    return () => window.clearInterval(timer);
   }, [modo, perfil, fontSize, altoContraste, aplicarConfiguracion]);
 
   return {

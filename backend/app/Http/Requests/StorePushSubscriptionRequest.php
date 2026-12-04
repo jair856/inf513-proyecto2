@@ -35,6 +35,26 @@ class StorePushSubscriptionRequest extends FormRequest
                         return;
                     }
 
+                    $hostsPermitidos = [
+                        'fcm.googleapis.com',
+                        'updates.push.services.mozilla.com',
+                    ];
+                    $sufijosPermitidos = [
+                        '.push.services.mozilla.com',
+                        '.notify.windows.com',
+                        '.push.apple.com',
+                    ];
+                    $hostPermitido = in_array($host, $hostsPermitidos, true);
+                    foreach ($sufijosPermitidos as $sufijo) {
+                        $hostPermitido = $hostPermitido || str_ends_with($host, $sufijo);
+                    }
+
+                    if (! $hostPermitido) {
+                        $fail('El servicio de notificaciones no está permitido.');
+
+                        return;
+                    }
+
                     if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local') || str_ends_with($host, '.internal')) {
                         $fail('El endpoint de notificación no puede apuntar a una red local.');
 

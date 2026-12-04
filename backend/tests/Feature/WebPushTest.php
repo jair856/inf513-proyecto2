@@ -62,6 +62,14 @@ it('rechaza endpoints HTTP no seguros o locales para evitar SSRF', function (): 
             'auth' => str_repeat('B', 22),
         ],
     ])->assertUnprocessable();
+
+    $this->postJson('/api/push/subscriptions', [
+        'endpoint' => 'https://rebind.attacker.example/push',
+        'keys' => [
+            'p256dh' => str_repeat('A', 65),
+            'auth' => str_repeat('B', 22),
+        ],
+    ])->assertUnprocessable();
 });
 
 it('genera claves VAPID válidas y crea notificaciones al aprobar aviso y registrar aporte', function (): void {

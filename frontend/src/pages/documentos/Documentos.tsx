@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Search,
   FileText,
-  Download,
+  Eye,
   Lock,
   Unlock,
   AlertTriangle,
@@ -21,6 +21,7 @@ import { useAviso } from '@/hooks/useAviso';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useArchivo } from '@/hooks/useArchivo';
 import { EstadoVacio } from '@/components/common/EstadoVacio';
+import { TablaTarjetas } from '@/components/tablas/TablaTarjetas';
 
 interface DocumentoItem {
   id: number;
@@ -125,7 +126,7 @@ export const Documentos: React.FC = () => {
   }, [busqueda, filtroTipo, filtroGestion]);
 
   useEffect(() => {
-    cargarDocumentos();
+    void cargarDocumentos();
   }, [cargarDocumentos]);
 
   const abrirModalSubir = () => {
@@ -174,7 +175,7 @@ export const Documentos: React.FC = () => {
       });
       avisar(res.data.message || 'Documento institucional publicado exitosamente.', 'success');
       setModalSubirAbierto(false);
-      cargarDocumentos();
+      await cargarDocumentos();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'Ocurrió un error al subir el documento.'
@@ -218,7 +219,7 @@ export const Documentos: React.FC = () => {
           : [],
       });
       avisar(res.data.message || 'Condición de reservado actualizada correctamente.', 'success');
-      cargarDocumentos();
+      await cargarDocumentos();
     } catch (err: any) {
       avisar(
         err?.response?.data?.message || 'Error al cambiar la condición de reservado.',
@@ -253,7 +254,7 @@ export const Documentos: React.FC = () => {
             Repositorio digital de actas, resoluciones, balances y documentos gremiales auditables.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
@@ -301,7 +302,7 @@ export const Documentos: React.FC = () => {
               />
             </div>
           </div>
-          <div className="col-6 col-md-3">
+          <div className="col-12 col-sm-6 col-md-3">
             <select
               className="form-select form-select-sm"
               value={filtroTipo}
@@ -315,7 +316,7 @@ export const Documentos: React.FC = () => {
               ))}
             </select>
           </div>
-          <div className="col-6 col-md-2">
+          <div className="col-12 col-sm-6 col-md-2">
             <select
               className="form-select form-select-sm"
               value={filtroGestion}
@@ -361,94 +362,100 @@ export const Documentos: React.FC = () => {
             explicacion="No existen documentos que coincidan con los criterios de búsqueda especificados."
           />
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-secondary small text-uppercase">
-                <tr>
-                  <th>Documento y Etiquetas</th>
-                  <th>Tipo</th>
-                  <th>Fecha</th>
-                  <th>Gestión</th>
-                  <th>Acceso</th>
-                  <th className="text-end pe-4">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="small">
-                {documentos.map((doc) => (
-                  <tr key={doc.id}>
-                    <td>
-                      <div className="fw-semibold text-body d-flex align-items-center gap-2">
+          <TablaTarjetas className="table-hover">
+            <thead className="table-light text-secondary small text-uppercase">
+              <tr>
+                <th>Documento y Etiquetas</th>
+                <th>Tipo</th>
+                <th>Fecha</th>
+                <th>Gestión</th>
+                <th>Acceso</th>
+                <th className="text-end pe-4">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="small">
+              {documentos.map((doc) => (
+                <tr key={doc.id}>
+                  <td data-label="Documento">
+                    <div className="min-w-0">
+                      <div className="fw-semibold text-body d-flex align-items-center justify-content-end justify-content-sm-start gap-2">
                         <FileText size={16} className="text-primary flex-shrink-0" />
                         <span>{doc.titulo}</span>
                       </div>
                       {doc.etiquetas && (
-                        <div className="text-muted d-flex align-items-center gap-1 mt-1" style={{ fontSize: '0.75rem' }}>
-                          <Tag size={12} />
+                        <div className="text-muted d-flex align-items-center justify-content-end justify-content-sm-start gap-1 mt-1" style={{ fontSize: '0.75rem' }}>
+                          <Tag size={12} className="flex-shrink-0" />
                           <span>{doc.etiquetas}</span>
                         </div>
                       )}
-                    </td>
-                    <td>{formatearBadgeTipo(doc.tipo)}</td>
-                    <td className="text-secondary">
-                      <div className="d-flex align-items-center gap-1">
-                        <Calendar size={13} className="text-muted" />
-                        <span>
-                          {new Date(doc.fecha).toLocaleDateString('es-BO', { dateStyle: 'medium' })}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="fw-bold text-secondary">{doc.gestion}</td>
-                    <td>
-                      {doc.es_reservado ? (
-                        <span className="badge bg-danger-subtle text-danger border border-danger-subtle d-inline-flex align-items-center gap-1">
-                          <Lock size={12} />
-                          <span>Reservado Directiva</span>
-                        </span>
-                      ) : (
-                        <span className="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1">
-                          <Unlock size={12} />
-                          <span>Público Docentes</span>
-                        </span>
-                      )}
-                    </td>
-                    <td className="text-end pe-4">
-                      <div className="btn-group btn-group-sm">
-                        {/* Descargar o abrir archivo */}
+                    </div>
+                  </td>
+                  <td data-label="Tipo">{formatearBadgeTipo(doc.tipo)}</td>
+                  <td data-label="Fecha" className="text-secondary">
+                    <div className="d-flex align-items-center justify-content-end justify-content-sm-start gap-1">
+                      <Calendar size={13} className="text-muted flex-shrink-0" />
+                      <span>
+                        {new Date(doc.fecha).toLocaleDateString('es-BO', { dateStyle: 'medium' })}
+                      </span>
+                    </div>
+                  </td>
+                  <td data-label="Gestión" className="fw-bold text-secondary">{doc.gestion}</td>
+                  <td data-label="Acceso">
+                    {doc.es_reservado ? (
+                      <span className="badge bg-danger-subtle text-danger border border-danger-subtle d-inline-flex align-items-center gap-1">
+                        <Lock size={12} />
+                        <span>Reservado Directiva</span>
+                      </span>
+                    ) : (
+                      <span className="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1">
+                        <Unlock size={12} />
+                        <span>Público Docentes</span>
+                      </span>
+                    )}
+                  </td>
+                  <td className="text-end pe-4 celda-acciones">
+                    <div className="btn-group btn-group-sm">
+                      {/* Ver archivo sin descargarlo */}
+                      <button
+                        type="button"
+                        className="btn btn-primary d-inline-flex align-items-center gap-1"
+                        disabled={descargando}
+                        onClick={() => abrirArchivo(`/documentos/${doc.id}/archivo`)}
+                        title="Ver documento"
+                      >
+                        <Eye size={14} />
+                        <span>Ver</span>
+                      </button>
+
+                      {/* Cambiar reservado/público */}
+                      {puedeCambiarReservado && (
                         <button
                           type="button"
-                          className="btn btn-primary d-inline-flex align-items-center gap-1"
-                          disabled={descargando}
-                          onClick={() => abrirArchivo(`/documentos/${doc.id}/archivo`)}
-                          title="Descargar o visualizar archivo digital"
+                          className={`btn d-inline-flex align-items-center gap-1 ${
+                            doc.es_reservado ? 'btn-outline-success' : 'btn-outline-warning'
+                          }`}
+                          onClick={() => handleToggleReservado(doc)}
+                          title={
+                            doc.es_reservado
+                              ? 'Liberar documento para todos los docentes'
+                              : 'Reservar documento solo para directiva'
+                          }
+                          aria-label={
+                            doc.es_reservado
+                              ? 'Liberar documento para todos los docentes'
+                              : 'Reservar documento solo para directiva'
+                          }
                         >
-                          <Download size={14} />
-                          <span className="d-none d-md-inline">Abrir</span>
+                          {doc.es_reservado ? <Unlock size={14} /> : <Lock size={14} />}
+                          <span className="d-sm-none">{doc.es_reservado ? 'Liberar' : 'Reservar'}</span>
                         </button>
-
-                        {/* Cambiar reservado/público */}
-                        {puedeCambiarReservado && (
-                          <button
-                            type="button"
-                            className={`btn ${
-                              doc.es_reservado ? 'btn-outline-success' : 'btn-outline-warning'
-                            }`}
-                            onClick={() => handleToggleReservado(doc)}
-                            title={
-                              doc.es_reservado
-                                ? 'Liberar documento para todos los docentes'
-                                : 'Reservar documento solo para directiva'
-                            }
-                          >
-                            {doc.es_reservado ? <Unlock size={14} /> : <Lock size={14} />}
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </TablaTarjetas>
         )}
       </div>
 
@@ -480,10 +487,11 @@ export const Documentos: React.FC = () => {
                 <div className="modal-body px-4 py-3">
                   <div className="row g-3">
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">
-                        Título Oficial del Documento <span className="text-danger">*</span>
+                      <label htmlFor="doc-titulo" className="form-label small fw-semibold">
+                        Título Oficial del Documento 
                       </label>
                       <input
+                        id="doc-titulo"
                         type="text"
                         className={`form-control form-control-sm ${errors.titulo ? 'is-invalid' : ''}`}
                         placeholder="Ej. Acta de Asamblea General Extraordinaria N° 03/2026"
@@ -493,10 +501,11 @@ export const Documentos: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Tipo de Documento <span className="text-danger">*</span>
+                      <label htmlFor="doc-tipo" className="form-label small fw-semibold">
+                        Tipo de Documento 
                       </label>
                       <select
+                        id="doc-tipo"
                         className={`form-select form-select-sm ${errors.tipo ? 'is-invalid' : ''}`}
                         {...register('tipo')}
                       >
@@ -509,26 +518,33 @@ export const Documentos: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-3">
-                      <label className="form-label small fw-semibold">Fecha <span className="text-danger">*</span></label>
+                      <label htmlFor="doc-fecha" className="form-label small fw-semibold">Fecha </label>
                       <input
+                        id="doc-fecha"
                         type="date"
+                        readOnly
+                        aria-readonly="true"
                         className={`form-control form-control-sm ${errors.fecha ? 'is-invalid' : ''}`}
                         {...register('fecha')}
                       />
                     </div>
 
                     <div className="col-12 col-md-3">
-                      <label className="form-label small fw-semibold">Gestión <span className="text-danger">*</span></label>
+                      <label htmlFor="doc-gestion" className="form-label small fw-semibold">Gestión </label>
                       <input
+                        id="doc-gestion"
                         type="number"
+                        readOnly
+                        aria-readonly="true"
                         className={`form-control form-control-sm ${errors.gestion ? 'is-invalid' : ''}`}
                         {...register('gestion', { valueAsNumber: true })}
                       />
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">Etiquetas Temáticas (Opcional)</label>
+                      <label htmlFor="doc-etiquetas" className="form-label small fw-semibold">Etiquetas Temáticas (Opcional)</label>
                       <input
+                        id="doc-etiquetas"
                         type="text"
                         className="form-control form-control-sm"
                         placeholder="Ej. asamblea, sueldos, elecciones, estatutos"
@@ -537,10 +553,11 @@ export const Documentos: React.FC = () => {
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">
-                        Archivo Digital (Hasta 20 MB) <span className="text-danger">*</span>
+                      <label htmlFor="doc-archivo" className="form-label small fw-semibold">
+                        Archivo Digital (Hasta 20 MB) 
                       </label>
                       <input
+                        id="doc-archivo"
                         type="file"
                         className="form-control form-control-sm"
                         accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.txt,.csv,.rtf"

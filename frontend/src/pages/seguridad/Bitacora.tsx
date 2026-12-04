@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   FileClock,
-  Search,
   Filter,
   RefreshCw,
   AlertTriangle,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/api';
 import { EstadoVacio } from '@/components/common/EstadoVacio';
+import { TablaTarjetas } from '@/components/tablas/TablaTarjetas';
 
 interface AuditLogItem {
   id: number;
@@ -21,7 +21,6 @@ interface AuditLogItem {
   detalles: string | null;
   ip: string | null;
   user_agent: string | null;
-  ruta: string | null;
   created_at: string;
   user?: {
     id: number;
@@ -60,7 +59,6 @@ export const Bitacora: React.FC = () => {
   const [fechaDesde, setFechaDesde] = useState<string>('');
   const [fechaHasta, setFechaHasta] = useState<string>('');
   const [accionSeleccionada, setAccionSeleccionada] = useState<string>('');
-  const [filtroIp, setFiltroIp] = useState<string>('');
   const [pagina, setPagina] = useState<number>(1);
   const [perPage, setPerPage] = useState<number>(20);
 
@@ -77,7 +75,6 @@ export const Bitacora: React.FC = () => {
           fecha_desde: fechaDesde || undefined,
           fecha_hasta: fechaHasta || undefined,
           accion: accionSeleccionada || undefined,
-          ip: filtroIp || undefined,
         },
       });
       setDatos(res.data);
@@ -90,17 +87,16 @@ export const Bitacora: React.FC = () => {
     } finally {
       setCargando(false);
     }
-  }, [perPage, fechaDesde, fechaHasta, accionSeleccionada, filtroIp]);
+  }, [perPage, fechaDesde, fechaHasta, accionSeleccionada]);
 
   useEffect(() => {
-    cargarBitacora(1);
+    void cargarBitacora(1);
   }, [cargarBitacora]);
 
   const handleLimpiarFiltros = () => {
     setFechaDesde('');
     setFechaHasta('');
     setAccionSeleccionada('');
-    setFiltroIp('');
     setPagina(1);
   };
 
@@ -192,7 +188,7 @@ export const Bitacora: React.FC = () => {
               {datos.resumen_intentos_fallidos.map((item, idx) => (
                 <div
                   key={idx}
-                  className="badge bg-body text-body border p-2 d-flex align-items-center gap-2"
+                  className="badge bg-body text-body border p-2 d-flex flex-wrap align-items-center gap-2 text-wrap mw-100"
                   style={{ fontSize: '0.82rem' }}
                 >
                   <Globe size={14} className="text-secondary" />
@@ -220,10 +216,11 @@ export const Bitacora: React.FC = () => {
         </div>
         <div className="row g-2 align-items-end">
           <div className="col-12 col-sm-6 col-md-3">
-            <label className="form-label small fw-semibold text-secondary mb-1">
+            <label htmlFor="bitacora-fecha-desde" className="form-label small fw-semibold text-secondary mb-1">
               Fecha Desde
             </label>
             <input
+              id="bitacora-fecha-desde"
               type="date"
               className="form-control form-control-sm"
               value={fechaDesde}
@@ -231,10 +228,11 @@ export const Bitacora: React.FC = () => {
             />
           </div>
           <div className="col-12 col-sm-6 col-md-3">
-            <label className="form-label small fw-semibold text-secondary mb-1">
+            <label htmlFor="bitacora-fecha-hasta" className="form-label small fw-semibold text-secondary mb-1">
               Fecha Hasta
             </label>
             <input
+              id="bitacora-fecha-hasta"
               type="date"
               className="form-control form-control-sm"
               value={fechaHasta}
@@ -242,10 +240,11 @@ export const Bitacora: React.FC = () => {
             />
           </div>
           <div className="col-12 col-sm-6 col-md-3">
-            <label className="form-label small fw-semibold text-secondary mb-1">
+            <label htmlFor="bitacora-accion" className="form-label small fw-semibold text-secondary mb-1">
               Acción / Operación
             </label>
             <select
+              id="bitacora-accion"
               className="form-select form-select-sm"
               value={accionSeleccionada}
               onChange={(e) => setAccionSeleccionada(e.target.value)}
@@ -258,26 +257,9 @@ export const Bitacora: React.FC = () => {
               ))}
             </select>
           </div>
-          <div className="col-12 col-sm-6 col-md-3">
-            <label className="form-label small fw-semibold text-secondary mb-1">
-              Dirección IP
-            </label>
-            <div className="input-group input-group-sm">
-              <span className="input-group-text bg-body">
-                <Search size={14} />
-              </span>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Ej. 192.168.1..."
-                value={filtroIp}
-                onChange={(e) => setFiltroIp(e.target.value)}
-              />
-            </div>
-          </div>
         </div>
 
-        {(fechaDesde || fechaHasta || accionSeleccionada || filtroIp) && (
+        {(fechaDesde || fechaHasta || accionSeleccionada) && (
           <div className="d-flex justify-content-end mt-3 pt-2 border-top">
             <button
               type="button"
@@ -312,97 +294,89 @@ export const Bitacora: React.FC = () => {
             explicacion="No hay registros de auditoría que coincidan con los filtros especificados."
           />
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-secondary small text-uppercase">
-                <tr>
-                  <th style={{ width: '150px' }}>Fecha y Hora</th>
-                  <th style={{ width: '180px' }}>Usuario</th>
-                  <th style={{ width: '160px' }}>Acción</th>
-                  <th>Detalles del Evento</th>
-                  <th style={{ width: '140px' }}>Dirección IP</th>
-                  <th style={{ width: '140px' }}>Ruta API</th>
-                </tr>
-              </thead>
-              <tbody className="small">
-                {datos.logs.data.map((log) => {
-                  const expandido = detalleExpandido === log.id;
-                  return (
-                    <tr key={log.id}>
-                      <td className="text-secondary fw-semibold">
-                        {formatearFechaHora(log.created_at)}
-                      </td>
-                      <td>
-                        {log.user ? (
-                          <div>
-                            <div className="fw-semibold text-body d-flex align-items-center gap-1">
-                              <UserIcon size={12} className="text-primary" />
-                              <span>{log.user.name}</span>
-                            </div>
-                            <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                              {log.user.email}
-                            </div>
+          <TablaTarjetas className="table-hover">
+            <thead className="table-light text-secondary small text-uppercase">
+              <tr>
+                <th style={{ width: '150px' }}>Fecha y Hora</th>
+                <th style={{ width: '180px' }}>Usuario</th>
+                <th style={{ width: '160px' }}>Acción</th>
+                <th>Detalles del Evento</th>
+                <th style={{ width: '140px' }}>Dirección IP</th>
+              </tr>
+            </thead>
+            <tbody className="small">
+              {datos.logs.data.map((log) => {
+                const expandido = detalleExpandido === log.id;
+                return (
+                  <tr key={log.id}>
+                    <td data-label="Fecha y Hora" className="text-secondary fw-semibold">
+                      {formatearFechaHora(log.created_at)}
+                    </td>
+                    <td data-label="Usuario">
+                      {log.user ? (
+                        <div className="min-w-0">
+                          <div className="fw-semibold text-body d-flex align-items-center gap-1">
+                            <UserIcon size={12} className="text-primary flex-shrink-0" />
+                            <span className="text-break">{log.user.name}</span>
                           </div>
-                        ) : (
-                          <span className="text-muted fst-italic">Sistema / Anónimo</span>
-                        )}
-                      </td>
-                      <td>{renderBadgeAccion(log.accion)}</td>
-                      <td>
-                        {log.detalles ? (
-                          <div>
-                            <div
-                              className="text-body text-break"
-                              style={{
-                                maxHeight: expandido ? 'none' : '48px',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}
+                          <div className="text-muted text-break" style={{ fontSize: '0.72rem' }}>
+                            {log.user.email}
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-muted fst-italic">Sistema / Anónimo</span>
+                      )}
+                    </td>
+                    <td data-label="Acción">{renderBadgeAccion(log.accion)}</td>
+                    <td data-label="Detalles">
+                      {log.detalles ? (
+                        <div className="min-w-0">
+                          <div
+                            className="text-body text-break"
+                            style={{
+                              maxHeight: expandido ? 'none' : '48px',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {log.detalles}
+                          </div>
+                          {log.detalles.length > 80 && (
+                            <button
+                              type="button"
+                              className="btn btn-link btn-sm p-0 text-primary text-decoration-none mt-1"
+                              style={{ fontSize: '0.75rem' }}
+                              onClick={() => setDetalleExpandido(expandido ? null : log.id)}
                             >
-                              {log.detalles}
-                            </div>
-                            {log.detalles.length > 80 && (
-                              <button
-                                type="button"
-                                className="btn btn-link btn-sm p-0 text-primary text-decoration-none mt-1"
-                                style={{ fontSize: '0.75rem' }}
-                                onClick={() => setDetalleExpandido(expandido ? null : log.id)}
-                              >
-                                {expandido ? 'Ver menos' : 'Ver detalles completos'}
-                              </button>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted fst-italic">Sin detalles adicionales</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className="font-monospace text-secondary" style={{ fontSize: '0.78rem' }}>
-                          {log.ip || '-'}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="text-muted text-truncate d-inline-block" style={{ maxWidth: '130px', fontSize: '0.75rem' }}>
-                          {log.ruta || '-'}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                              {expandido ? 'Ver menos' : 'Ver detalles completos'}
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-muted fst-italic">Sin detalles adicionales</span>
+                      )}
+                    </td>
+                    <td data-label="Dirección IP">
+                      <span className="font-monospace text-secondary" style={{ fontSize: '0.78rem' }}>
+                        {log.ip || '-'}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </TablaTarjetas>
         )}
 
         {/* Paginación */}
         {datos?.logs && datos.logs.last_page > 1 && (
           <div className="card-footer bg-body border-top d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 p-3">
-            <span className="small text-secondary">
+            <span className="small text-secondary text-center text-sm-start">
               Mostrando registros del <strong>{datos.logs.from}</strong> al{' '}
               <strong>{datos.logs.to}</strong> de un total de{' '}
               <strong>{datos.logs.total}</strong>
             </span>
-            <div className="d-flex align-items-center gap-2">
+            <div className="d-flex flex-wrap align-items-center justify-content-center gap-2">
               <select
                 className="form-select form-select-sm"
                 style={{ width: '85px' }}

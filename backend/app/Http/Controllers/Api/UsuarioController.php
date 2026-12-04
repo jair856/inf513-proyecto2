@@ -24,7 +24,7 @@ class UsuarioController extends Controller
     {
         $this->authorize('index', User::class);
 
-        $users = User::with('docente')
+        $users = User::with('docente:id,nombres,apellidos,codigo_docente,estado')
             ->orderByRaw("
                 CASE cargo 
                     WHEN 'presidente' THEN 1 

@@ -89,12 +89,18 @@ export const ModalCambiarEstadoDocente: React.FC<ModalCambiarEstadoProps> = ({
       role="dialog"
       aria-modal="true"
       style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)', zIndex: 10050 }}
-      onClick={cerrar}
+      onClick={(e) => {
+        if (
+          e.target === e.currentTarget ||
+          (e.target instanceof HTMLElement && e.target.classList.contains('modal-dialog'))
+        ) {
+          cerrar();
+        }
+      }}
     >
       <div
         className="modal-dialog modal-dialog-centered modal-dialog-custom"
         style={{ maxWidth: '480px' }}
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-content shadow-lg border-0 rounded-3">
           <div className="modal-header border-0 pb-0 pt-3 px-4">
@@ -150,10 +156,10 @@ export const ModalCambiarEstadoDocente: React.FC<ModalCambiarEstadoProps> = ({
               )}
 
               <div className="mb-3">
-                <label className="form-label fw-medium mb-1">
-                  Nuevo Estado <span className="text-danger">*</span>
+                <label htmlFor="docente-nuevo-estado" className="form-label fw-medium mb-1">
+                  Nuevo Estado 
                 </label>
-                <select className="form-select" {...register('nuevo_estado')}>
+                <select id="docente-nuevo-estado" className="form-select" {...register('nuevo_estado')}>
                   <option value="activo">Activo</option>
                   <option value="inactivo">Inactivo</option>
                 </select>
@@ -165,8 +171,9 @@ export const ModalCambiarEstadoDocente: React.FC<ModalCambiarEstadoProps> = ({
               </div>
 
               <div className="mb-3">
-                <label className="form-label fw-medium mb-1">Motivo del Cambio</label>
+                <label htmlFor="docente-motivo-estado" className="form-label fw-medium mb-1">Motivo del Cambio</label>
                 <textarea
+                  id="docente-motivo-estado"
                   className={`form-control ${errors.motivo ? 'is-invalid' : ''}`}
                   rows={3}
                   placeholder="Ej. Año sabático, jubilación, renuncia gremial, reincorporación..."

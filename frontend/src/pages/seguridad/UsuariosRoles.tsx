@@ -19,6 +19,7 @@ import { api } from '@/services/api';
 import { useAviso } from '@/hooks/useAviso';
 import { useConfirm } from '@/hooks/useConfirm';
 import { EstadoVacio } from '@/components/common/EstadoVacio';
+import { TablaTarjetas } from '@/components/tablas/TablaTarjetas';
 import { BuscadorDocente, DocenteItem } from '@/components/busquedas/BuscadorDocente';
 
 interface UsuarioItem {
@@ -127,7 +128,7 @@ export const UsuariosRoles: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    cargarUsuarios();
+    void cargarUsuarios();
   }, [cargarUsuarios]);
 
   const handleSeleccionarDocente = (docente: DocenteItem) => {
@@ -168,7 +169,7 @@ export const UsuariosRoles: React.FC = () => {
       const res = await api.post('/usuarios', valores);
       avisar(res.data.message || 'Cuenta de usuario creada exitosamente.', 'success');
       setModalCrearAbierto(false);
-      cargarUsuarios();
+      await cargarUsuarios();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'Ocurrió un error al crear la cuenta de usuario.'
@@ -209,7 +210,7 @@ export const UsuariosRoles: React.FC = () => {
       });
       avisar(res.data.message || 'Cargo reasignado con éxito.', 'success');
       setModalCargoAbierto(false);
-      cargarUsuarios();
+      await cargarUsuarios();
     } catch (err: any) {
       setErrorServidor(
         err?.response?.data?.message || 'No se pudo reasignar el cargo al usuario.'
@@ -235,7 +236,7 @@ export const UsuariosRoles: React.FC = () => {
     try {
       const res = await api.post(`/usuarios/${u.id}/toggle-activo`);
       avisar(res.data.message || 'Estado de la cuenta actualizado con éxito.', 'success');
-      cargarUsuarios();
+      await cargarUsuarios();
     } catch (err: any) {
       avisar(
         err?.response?.data?.message || 'Error al modificar el estado de la cuenta.',
@@ -272,7 +273,7 @@ export const UsuariosRoles: React.FC = () => {
             Administración de cuentas directivas, asignación de cargos RBAC y control de acceso.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
@@ -315,94 +316,96 @@ export const UsuariosRoles: React.FC = () => {
             explicacion="Actualmente no existen cuentas de usuario adicionales en el sistema."
           />
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-secondary small text-uppercase">
-                <tr>
-                  <th>Usuario</th>
-                  <th>Cargo Institucional</th>
-                  <th>Credencial de Acceso</th>
-                  <th>Docente Vinculado</th>
-                  <th>Estado</th>
-                  <th className="text-end pe-3">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="small">
-                {usuarios.map((u) => (
-                  <tr key={u.id}>
-                    <td>
-                      <div className="fw-semibold text-body">{u.name}</div>
-                      <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+          <TablaTarjetas className="table-hover">
+            <thead className="table-light text-secondary small text-uppercase">
+              <tr>
+                <th>Usuario</th>
+                <th>Cargo Institucional</th>
+                <th>Credencial de Acceso</th>
+                <th>Docente Vinculado</th>
+                <th>Estado</th>
+                <th className="text-end pe-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="small">
+              {usuarios.map((u) => (
+                <tr key={u.id}>
+                  <td data-label="Usuario">
+                    <div className="min-w-0">
+                      <div className="fw-semibold text-body text-break">{u.name}</div>
+                      <div className="text-muted text-break" style={{ fontSize: '0.75rem' }}>
                         {u.email}
                       </div>
-                    </td>
-                    <td>{formatearBadgeCargo(u.cargo)}</td>
-                    <td>
-                      {u.codigo_acceso ? (
-                        <span className="badge bg-dark-subtle text-dark border font-monospace">
-                          {u.codigo_acceso}
+                    </div>
+                  </td>
+                  <td data-label="Cargo">{formatearBadgeCargo(u.cargo)}</td>
+                  <td data-label="Credencial">
+                    {u.codigo_acceso ? (
+                      <span className="badge bg-dark-subtle text-dark border font-monospace">
+                        {u.codigo_acceso}
+                      </span>
+                    ) : u.docente?.codigo_docente ? (
+                      <span className="badge bg-secondary-subtle text-secondary font-monospace">
+                        Cód: {u.docente.codigo_docente}
+                      </span>
+                    ) : (
+                      <span className="text-muted fst-italic">CI Inicial</span>
+                    )}
+                  </td>
+                  <td data-label="Docente">
+                    {u.docente ? (
+                      <div className="d-flex align-items-center gap-1 min-w-0">
+                        <GraduationCap size={14} className="text-primary flex-shrink-0" />
+                        <span className="text-break">
+                          {u.docente.nombres} {u.docente.apellidos}
                         </span>
-                      ) : u.docente?.codigo_docente ? (
-                        <span className="badge bg-secondary-subtle text-secondary font-monospace">
-                          Cód: {u.docente.codigo_docente}
-                        </span>
-                      ) : (
-                        <span className="text-muted fst-italic">CI Inicial</span>
-                      )}
-                    </td>
-                    <td>
-                      {u.docente ? (
-                        <div className="d-flex align-items-center gap-1">
-                          <GraduationCap size={14} className="text-primary flex-shrink-0" />
-                          <span className="text-truncate" style={{ maxWidth: '180px' }}>
-                            {u.docente.nombres} {u.docente.apellidos}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-muted fst-italic">Sin vincular</span>
-                      )}
-                    </td>
-                    <td>
-                      {u.is_active ? (
-                        <span className="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1">
-                          <UserCheck size={12} />
-                          <span>Activa</span>
-                        </span>
-                      ) : (
-                        <span className="badge bg-danger-subtle text-danger border border-danger-subtle d-inline-flex align-items-center gap-1">
-                          <UserX size={12} />
-                          <span>Inactiva</span>
-                        </span>
-                      )}
-                    </td>
-                    <td className="text-end pe-3">
-                      <div className="btn-group btn-group-sm">
-                        <button
-                          type="button"
-                          className="btn btn-outline-secondary"
-                          onClick={() => abrirModalReasignarCargo(u)}
-                          title="Reasignar cargo directivo"
-                        >
-                          <ArrowLeftRight size={14} />
-                          <span className="d-none d-md-inline ms-1">Cargo</span>
-                        </button>
-                        <button
-                          type="button"
-                          className={`btn ${
-                            u.is_active ? 'btn-outline-danger' : 'btn-outline-success'
-                          }`}
-                          onClick={() => handleToggleActivo(u)}
-                          title={u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'}
-                        >
-                          <Power size={14} />
-                        </button>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    ) : (
+                      <span className="text-muted fst-italic">Sin vincular</span>
+                    )}
+                  </td>
+                  <td data-label="Estado">
+                    {u.is_active ? (
+                      <span className="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1">
+                        <UserCheck size={12} />
+                        <span>Activa</span>
+                      </span>
+                    ) : (
+                      <span className="badge bg-danger-subtle text-danger border border-danger-subtle d-inline-flex align-items-center gap-1">
+                        <UserX size={12} />
+                        <span>Inactiva</span>
+                      </span>
+                    )}
+                  </td>
+                  <td data-label="Acciones" className="text-end pe-3 celda-acciones">
+                    <div className="btn-group btn-group-sm">
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary d-inline-flex align-items-center gap-1"
+                        onClick={() => abrirModalReasignarCargo(u)}
+                        title="Reasignar cargo directivo"
+                      >
+                        <ArrowLeftRight size={14} />
+                        <span>Cargo</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn d-inline-flex align-items-center gap-1 ${
+                          u.is_active ? 'btn-outline-danger' : 'btn-outline-success'
+                        }`}
+                        onClick={() => handleToggleActivo(u)}
+                        title={u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'}
+                        aria-label={u.is_active ? 'Desactivar cuenta' : 'Activar cuenta'}
+                      >
+                        <Power size={14} />
+                        <span className="d-sm-none">{u.is_active ? 'Desactivar' : 'Activar'}</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </TablaTarjetas>
         )}
       </div>
 
@@ -469,10 +472,11 @@ export const UsuariosRoles: React.FC = () => {
 
                   <div className="row g-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Nombre Completo <span className="text-danger">*</span>
+                      <label htmlFor="usuario-name" className="form-label small fw-semibold">
+                        Nombre Completo 
                       </label>
                       <input
+                        id="usuario-name"
                         type="text"
                         className={`form-control form-control-sm ${errors.name ? 'is-invalid' : ''}`}
                         placeholder="Ej. Juan Pérez López"
@@ -484,10 +488,11 @@ export const UsuariosRoles: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Correo Electrónico <span className="text-danger">*</span>
+                      <label htmlFor="usuario-email" className="form-label small fw-semibold">
+                        Correo Electrónico 
                       </label>
                       <input
+                        id="usuario-email"
                         type="email"
                         className={`form-control form-control-sm ${errors.email ? 'is-invalid' : ''}`}
                         placeholder="juan.perez@uagrm.edu.bo"
@@ -499,10 +504,11 @@ export const UsuariosRoles: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Cargo Directivo <span className="text-danger">*</span>
+                      <label htmlFor="usuario-cargo" className="form-label small fw-semibold">
+                        Cargo Directivo 
                       </label>
                       <select
+                        id="usuario-cargo"
                         className={`form-select form-select-sm ${errors.cargo ? 'is-invalid' : ''}`}
                         {...register('cargo')}
                       >
@@ -518,10 +524,11 @@ export const UsuariosRoles: React.FC = () => {
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Cédula de Identidad (CI) {!docenteVinculado && <span className="text-danger">*</span>}
+                      <label htmlFor="usuario-ci" className="form-label small fw-semibold">
+                        Cédula de Identidad (CI)
                       </label>
                       <input
+                        id="usuario-ci"
                         type="text"
                         className={`form-control form-control-sm ${errors.ci ? 'is-invalid' : ''}`}
                         placeholder="Número de CI del titular"
@@ -535,10 +542,11 @@ export const UsuariosRoles: React.FC = () => {
 
                     {cargoSeleccionadoEnForm !== 'docente_afiliado' && !docenteVinculado && (
                       <div className="col-12 col-md-6">
-                        <label className="form-label small fw-semibold">
-                          Código de Acceso Directivo <span className="text-danger">*</span>
+                        <label htmlFor="usuario-codigo-acceso" className="form-label small fw-semibold">
+                          Código de Acceso Directivo 
                         </label>
                         <input
+                          id="usuario-codigo-acceso"
                           type="text"
                           className={`form-control form-control-sm ${
                             errors.codigo_acceso ? 'is-invalid' : ''
@@ -629,8 +637,9 @@ export const UsuariosRoles: React.FC = () => {
                 </p>
 
                 <div className="mb-3">
-                  <label className="form-label small fw-semibold">Nuevo Cargo</label>
+                  <label htmlFor="usuario-nuevo-cargo" className="form-label small fw-semibold">Nuevo Cargo</label>
                   <select
+                    id="usuario-nuevo-cargo"
                     className="form-select form-select-sm"
                     value={nuevoCargo}
                     onChange={(e) => setNuevoCargo(e.target.value)}

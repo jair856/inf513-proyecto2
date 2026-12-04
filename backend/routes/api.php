@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\MensajeBuzonController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\NotificacionController;
 use App\Http\Controllers\Api\PlanillaAportesController;
+use App\Http\Controllers\Api\PublicoController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\UsuarioController;
 use App\Http\Controllers\Api\VisitaController;
@@ -27,9 +28,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login'); // HU-01
 Route::post('visitas', [VisitaController::class, 'registrar'])->middleware('throttle:60,1');
 Route::get('publico/buscar', [BusquedaController::class, 'buscarPublico'])->middleware('throttle:30,1');
+Route::get('publico/portada', [PublicoController::class, 'portada'])->middleware('throttle:60,1');
 
 // Rutas Autenticadas
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api-user'])->group(function () {
     // Búsqueda global y estadísticas
     Route::get('buscar', [BusquedaController::class, 'buscar']);
     Route::get('estadisticas', [EstadisticaController::class, 'index'])->middleware('permiso:estadisticas.ver');
@@ -52,7 +54,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/config', [PushSubscriptionController::class, 'config']);
         Route::post('/subscriptions', [PushSubscriptionController::class, 'store']);
         Route::delete('/subscriptions', [PushSubscriptionController::class, 'destroy']);
-        Route::post('/test', [PushSubscriptionController::class, 'test']);
+        Route::post('/test', [PushSubscriptionController::class, 'test'])->middleware('throttle:push-test');
     });
 
     // M1: Seguridad y Acceso (Presidente)

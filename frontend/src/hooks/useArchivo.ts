@@ -8,17 +8,27 @@ export const useArchivo = () => {
 
   const abrirArchivo = useCallback(
     async (endpoint: string) => {
+      // Abrir dentro del gesto del usuario evita que el navegador bloquee la pestaña.
+      const ventana = window.open('', '_blank');
+      if (!ventana) {
+        avisar('El navegador bloqueó la pestaña. Permita ventanas emergentes e inténtelo otra vez.', 'danger');
+        return;
+      }
+
+      ventana.document.title = 'Cargando documento';
+      ventana.document.body.innerHTML = '<p style="font:16px sans-serif;padding:24px">Cargando documento…</p>';
       setDescargando(true);
       try {
         const response = await api.get(endpoint, { responseType: 'blob' });
-        const contentType = String(response.headers['content-type'] || 'application/pdf');
+        const contentType = String(response.headers['content-type'] || response.data.type || 'application/octet-stream');
         const blob = new Blob([response.data], {
           type: contentType,
         });
         const url = window.URL.createObjectURL(blob);
-        window.open(url, '_blank');
+        ventana.location.href = url;
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
       } catch {
+        ventana.close();
         avisar('No se pudo abrir el archivo. Verifique sus permisos.', 'danger');
       } finally {
         setDescargando(false);

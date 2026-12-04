@@ -62,12 +62,18 @@ export const ModalHistorialEstadosDocente: React.FC<ModalHistorialEstadosProps> 
       role="dialog"
       aria-modal="true"
       style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)', zIndex: 10050 }}
-      onClick={onCerrar}
+      onClick={(e) => {
+        if (
+          e.target === e.currentTarget ||
+          (e.target instanceof HTMLElement && e.target.classList.contains('modal-dialog'))
+        ) {
+          onCerrar();
+        }
+      }}
     >
       <div
         className="modal-dialog modal-dialog-centered modal-dialog-custom modal-lg"
         style={{ maxWidth: '640px' }}
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-content shadow-lg border-0 rounded-3">
           <div className="modal-header border-0 pb-0 pt-3 px-4">

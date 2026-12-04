@@ -93,7 +93,7 @@ export const Dashboard: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    cargarEstadisticas();
+    void cargarEstadisticas();
   }, [cargarEstadisticas]);
 
   const formatearMontoBs = (valor: number | string | undefined): string => {
@@ -238,7 +238,7 @@ export const Dashboard: React.FC = () => {
         {/* Gráfico 1: Aportes por mes */}
         <div className="col-12 col-lg-7">
           <div className="card shadow-sm border-0 rounded-3 p-3 bg-body h-100">
-            <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
               <div className="d-flex align-items-center gap-2">
                 <BarChart3 size={20} className="text-primary" />
                 <h5 className="fw-bold mb-0">Aportes Recaudados por Mes</h5>
@@ -295,7 +295,7 @@ export const Dashboard: React.FC = () => {
         {/* Gráfico 2: Egresos por estado */}
         <div className="col-12 col-lg-5">
           <div className="card shadow-sm border-0 rounded-3 p-3 bg-body h-100">
-            <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
               <div className="d-flex align-items-center gap-2">
                 <PieIcon size={20} className="text-warning" />
                 <h5 className="fw-bold mb-0">Egresos por Estado</h5>
@@ -353,7 +353,7 @@ export const Dashboard: React.FC = () => {
         {/* Gráfico 3: Vistas más visitadas */}
         <div className="col-12 col-lg-6">
           <div className="card shadow-sm border-0 rounded-3 p-3 bg-body h-100">
-            <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
               <div className="d-flex align-items-center gap-2">
                 <TrendingUp size={20} className="text-info" />
                 <h5 className="fw-bold mb-0">Vistas más Visitadas</h5>
@@ -405,7 +405,7 @@ export const Dashboard: React.FC = () => {
         {/* Gráfico 4: Logins por día */}
         <div className="col-12 col-lg-6">
           <div className="card shadow-sm border-0 rounded-3 p-3 bg-body h-100">
-            <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
               <div className="d-flex align-items-center gap-2">
                 <Calendar size={20} className="text-success" />
                 <h5 className="fw-bold mb-0">Inicios de Sesión Diarios</h5>
