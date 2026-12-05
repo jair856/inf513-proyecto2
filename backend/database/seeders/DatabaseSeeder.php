@@ -100,5 +100,7 @@ class DatabaseSeeder extends Seeder
         User::whereIn('email', $emailsDirectiva)->each(function (User $user): void {
             $user->sincronizarRolesPorCargo();
         });
+
+        $this->call(DocentesSeeder::class);
     }
 }
